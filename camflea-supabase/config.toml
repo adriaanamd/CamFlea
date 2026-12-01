@@ -1,1 +1,49 @@
 project_id = "wpialtewgumrssopqyfb"
+
+[functions.auth-session]
+verify_jwt = false
+
+[functions.listings-create]
+verify_jwt = false
+
+[functions.listings-get]
+verify_jwt = false
+
+[functions.listings-list]
+verify_jwt = false
+
+[functions.marketplace-bootstrap]
+verify_jwt = false
+
+[functions.messages-send]
+verify_jwt = false
+
+[functions.notifications-read]
+verify_jwt = false
+
+[functions.profiles-lookup]
+verify_jwt = false
+
+[functions.reports-submit]
+verify_jwt = false
+
+[functions.staff-reports]
+verify_jwt = false
+
+[functions.storage-remove-uploads]
+verify_jwt = false
+
+[functions.storage-signed-urls]
+verify_jwt = false
+
+[functions.storage-upload-urls]
+verify_jwt = false
+
+[functions.transactions-cart-add]
+verify_jwt = false
+
+[functions.transactions-request]
+verify_jwt = false
+
+[functions.transactions-transition]
+verify_jwt = false
