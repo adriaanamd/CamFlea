@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ListingDetail } from "@/features/listings/listing-detail";
 import { CamFleaPageShell } from "@/components/camflea-page-shell";
 import { FeedbackState } from "@/components/feedback-state";
-import { supabase } from "@/integrations/supabase/client";
+import { camfleaApi } from "@/lib/camflea-api";
 import type { Tables } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/listing/$listingId")({ component: ListingRoute });
@@ -15,32 +15,21 @@ function ListingRoute() {
   useEffect(() => {
     let active = true;
     void (async () => {
-      const { data, error } = await supabase
-        .from("marketplace_listings")
-        .select(
-          "id,title,description,category,condition,meeting_place,price_type,price,price_min,price_max,photos,seller_id,status,created_at,updated_at",
-        )
-        .eq("id", listingId)
-        .maybeSingle();
-      if (!active) return;
-      if (error) {
-        setState("error");
+      let result;
+      try {
+        result = await camfleaApi.getListing(listingId);
+      } catch {
+        if (active) setState("error");
         return;
       }
-      if (!data) {
+      if (!active) return;
+      if (!result.listing) {
         setState("missing");
         return;
       }
-      setListing(data);
-      const { data: profile } = await supabase
-        .from("student_profiles")
-        .select("first_name,last_name")
-        .eq("user_id", data.seller_id)
-        .maybeSingle();
-      if (active) {
-        if (profile) setSeller(`${profile.first_name} ${profile.last_name}`.trim());
-        setState("ready");
-      }
+      setListing(result.listing);
+      if (result.seller) setSeller(result.seller);
+      setState("ready");
     })();
     return () => {
       active = false;

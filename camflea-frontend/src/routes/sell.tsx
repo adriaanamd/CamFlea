@@ -8,7 +8,7 @@ import {
 } from "@/features/listings/listing-actions";
 import type { ListingPhoto } from "@/features/listings/listing-actions";
 import { CamFleaPageShell } from "@/components/camflea-page-shell";
-import { supabase } from "@/integrations/supabase/client";
+import { currentUserId, discardUploads, uploadListingPhotos } from "@/lib/camflea-api";
 import type { ListingInput } from "@/lib/validation/listing";
 
 function SellPage() {
@@ -17,8 +17,7 @@ function SellPage() {
   async function save(input: ListingInput, files: File[]) {
     setSaving(true);
     setError("");
-    const { data: authData } = await supabase.auth.getUser();
-    const userId = authData.user?.id;
+    const userId = await currentUserId();
     if (!userId) {
       window.location.assign("/auth");
       setSaving(false);
@@ -38,20 +37,12 @@ function SellPage() {
         ) {
           throw new Error("Choose JPEG, PNG, or WebP images under 5 MB each.");
         }
-        const extension =
-          file.name
-            .split(".")
-            .pop()
-            ?.replace(/[^a-z0-9]/gi, "") || "jpg";
-        const path = `${userId}/${listingId}/${crypto.randomUUID()}.${extension}`;
-        const { error: uploadError } = await supabase.storage
-          .from("camflea-listings")
-          .upload(path, file, { contentType: file.type, upsert: false });
-        if (uploadError) throw uploadError;
+      }
+      for (const uploaded of await uploadListingPhotos(listingId, files)) {
         uploadedPhotos.push({
-          path,
-          mimeType: file.type as ListingPhoto["mimeType"],
-          byteSize: file.size,
+          path: uploaded.path,
+          mimeType: uploaded.file.type as ListingPhoto["mimeType"],
+          byteSize: uploaded.file.size,
         });
       }
       if (uploadedPhotos.length) {
@@ -60,9 +51,7 @@ function SellPage() {
       window.location.assign("/browse");
     } catch {
       if (uploadedPhotos.length) {
-        await supabase.storage
-          .from("camflea-listings")
-          .remove(uploadedPhotos.map((photo) => photo.path));
+        await discardUploads(uploadedPhotos.map((photo) => photo.path));
       }
       if (listingId) {
         await deleteListing({ data: { id: listingId } }).catch(() => undefined);
