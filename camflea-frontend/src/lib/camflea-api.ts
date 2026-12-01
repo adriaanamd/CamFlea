@@ -1,0 +1,207 @@
+// Typed browser client for CamFlea's Supabase Edge Functions.
+// .tsx components call these domain methods instead of querying Supabase directly.
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+import type { TransactionAction } from "@/lib/camflea-workflow";
+import { invokeFunction } from "@/lib/api/transport";
+
+const BUCKET = "camflea-listings";
+
+export type Listing = Tables<"marketplace_listings">;
+export type Profile = Omit<Tables<"student_profiles">, "email">;
+export type Transaction = Tables<"marketplace_transactions">;
+export type Notification = Tables<"marketplace_notifications">;
+export type Message = Tables<"marketplace_messages">;
+export type Report = Tables<"marketplace_reports">;
+
+export type SessionSnapshot =
+  | { user: null }
+  | {
+      user: { id: string; firstName: string; profileImage: string | null };
+      unreadCount: number;
+      isAdmin: boolean;
+      isStaff: boolean;
+      roleCheckFailed: boolean;
+      account: {
+        status: string;
+        reason: string | null;
+        restriction_expires_at: string | null;
+        warning_count: number;
+      } | null;
+    };
+
+export type Bootstrap = {
+  userId: string | null;
+  profile: Profile | null;
+  profiles: Record<string, Profile>;
+  listings: Listing[];
+  transactions: Transaction[];
+  notifications: Notification[];
+  messages: Message[];
+};
+
+export const camfleaApi = {
+  session: () => invokeFunction<SessionSnapshot>("auth-session"),
+  roleRedirect: () =>
+    invokeFunction<{ user: { id: string } | null; isAdmin?: boolean; roleCheckFailed?: boolean }>(
+      "auth-session",
+    ),
+  bootstrap: () => invokeFunction<Bootstrap>("marketplace-bootstrap"),
+  landingListings: () =>
+    invokeFunction<Listing[]>("listings-list", { searchParams: { scope: "landing" } }),
+  browseListings: () =>
+    invokeFunction<{
+      listings: Listing[];
+      sellers: Record<string, { name: string; school: string | null }>;
+    }>("listings-list", { searchParams: { scope: "browse" } }),
+  getListing: (id: string) =>
+    invokeFunction<{ listing: Listing | null; seller: string | null }>("listings-get", {
+      searchParams: { id },
+    }),
+  listingTitles: (ids: string[]) =>
+    ids.length
+      ? invokeFunction<Record<string, string>>("listings-get", {
+          searchParams: { ids: ids.join(",") },
+        })
+      : Promise.resolve({}),
+  profileNames: (ids: string[]) =>
+    ids.length
+      ? invokeFunction<Record<string, string>>("profiles-lookup", {
+          method: "POST",
+          body: { ids },
+        })
+      : Promise.resolve({}),
+  createListing: (input: {
+    id?: string;
+    title: string;
+    description: string;
+    category: string;
+    condition: string;
+    meetingPlace: string;
+    priceType: string;
+    price: number | null;
+    priceMin: number | null;
+    priceMax: number | null;
+    photos: string[];
+  }) => invokeFunction<{ id: string }>("listings-create", { method: "POST", body: input }),
+  signedUrls: (paths: string[]) =>
+    paths.length
+      ? invokeFunction<Record<string, string>>("storage-signed-urls", {
+          method: "POST",
+          body: { paths },
+        })
+      : Promise.resolve({}),
+  addToCart: (listingId: string) =>
+    invokeFunction<{ ok: true }>("transactions-cart-add", {
+      method: "POST",
+      body: { listingId },
+    }),
+  requestPurchase: (transactionId: string) =>
+    invokeFunction<{ ok: true }>("transactions-request", {
+      method: "POST",
+      body: { transactionId },
+    }),
+  transitionTransaction: (transactionId: string, action: TransactionAction, reason?: string) =>
+    invokeFunction<{ ok: true }>("transactions-transition", {
+      method: "POST",
+      body: { transactionId, action, ...(reason ? { reason } : {}) },
+    }),
+  sendMessage: (recipientId: string, body: string, listingId?: string) =>
+    invokeFunction<{ ok: true }>("messages-send", {
+      method: "POST",
+      body: { recipientId, body, ...(listingId ? { listingId } : {}) },
+    }),
+  submitReport: (listingId: string, reportedUserId: string, reason: string) =>
+    invokeFunction<{ ok: true }>("reports-submit", {
+      method: "POST",
+      body: { listingId, reportedUserId, reason },
+    }),
+  markNotificationRead: (id: string) =>
+    invokeFunction<{ ok: true }>("notifications-read", { method: "POST", body: { id } }),
+  markAllNotificationsRead: () =>
+    invokeFunction<{ ok: true }>("notifications-read", { method: "POST", body: { all: true } }),
+  staffReports: () => invokeFunction<{ allowed: boolean; reports: Report[] }>("staff-reports"),
+  reviewReport: (id: string) =>
+    invokeFunction<{ ok: true }>("staff-reports", { method: "POST", body: { id } }),
+};
+
+/** Resolves listing photo references (storage paths or absolute URLs) to displayable URLs. */
+export async function resolvePhotoUrls(photos: string[]): Promise<(string | null)[]> {
+  const storagePaths = photos.filter((photo) => !/^https?:\/\//i.test(photo));
+  const signed = storagePaths.length ? await camfleaApi.signedUrls(storagePaths).catch(() => ({})) : {};
+  return photos.map((photo) =>
+    /^https?:\/\//i.test(photo) ? photo : (signed as Record<string, string>)[photo] ?? null,
+  );
+}
+
+/** Uploads files through short-lived signed upload URLs issued by `storage-upload-urls`. */
+export async function uploadListingPhotos(listingId: string, files: File[]) {
+  if (!files.length) return [];
+  const { uploads } = await invokeFunction<{ uploads: { path: string; token: string }[] }>(
+    "storage-upload-urls",
+    {
+      method: "POST",
+      body: { listingId, fileNames: files.map((file) => file.name) },
+    },
+  );
+  const done: { path: string; file: File }[] = [];
+  try {
+    for (const [index, file] of files.entries()) {
+      const upload = uploads[index]!;
+      const { error } = await supabase.storage
+        .from(BUCKET)
+        .uploadToSignedUrl(upload.path, upload.token, file, { contentType: file.type });
+      if (error) throw error;
+      done.push({ path: upload.path, file });
+    }
+  } catch (error) {
+    await discardUploads(uploads.map((upload) => upload.path));
+    throw error;
+  }
+  return done;
+}
+
+export async function discardUploads(paths: string[]) {
+  if (paths.length) {
+    await invokeFunction("storage-remove-uploads", {
+      method: "POST",
+      body: { paths },
+    }).catch(() => undefined);
+  }
+}
+
+// ---- Auth and realtime plumbing (no table queries) ------------------------------------------
+
+export async function currentUserId(): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user.id ?? null;
+}
+
+export const authClient = {
+  signIn: (email: string, password: string) => supabase.auth.signInWithPassword({ email, password }),
+  signUp: (email: string, password: string, metadata: { first_name: string; last_name: string }) =>
+    supabase.auth.signUp({
+      email,
+      password,
+      options: { data: metadata, emailRedirectTo: window.location.origin },
+    }),
+  signOut: () => supabase.auth.signOut(),
+  resetPassword: (email: string) =>
+    supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth` }),
+  onChange(callback: (event: string) => void) {
+    const { data } = supabase.auth.onAuthStateChange((event) => callback(event));
+    return () => data.subscription.unsubscribe();
+  },
+};
+
+/** Fires `onChange` whenever one of the given marketplace tables changes. Returns an unsubscribe. */
+export function subscribeToTables(name: string, tables: string[], onChange: (payload?: unknown) => void) {
+  let channel = supabase.channel(name);
+  for (const table of tables) {
+    channel = channel.on("postgres_changes", { event: "*", schema: "public", table }, onChange);
+  }
+  channel.subscribe();
+  return () => {
+    void supabase.removeChannel(channel);
+  };
+}
