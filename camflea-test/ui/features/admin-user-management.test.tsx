@@ -79,4 +79,29 @@ describe("AdminUserManagement", () => {
     expect(screen.getByRole("button", { name: "Unban" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Ban", exact: true })).not.toBeInTheDocument();
   });
+
+  it("opens the user detail dialog and displays restriction metadata", () => {
+    render(
+      <AdminUserManagement
+        users={[
+          {
+            ...adminUserFixture,
+            status: "restricted",
+            reason: "Spamming listings",
+            bio: "Senior CS student",
+          },
+        ]}
+        onAction={vi.fn()}
+        warnUser={vi.fn()}
+        setAccountStatus={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(/Spamming listings/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Inspect A Student" }));
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("Senior CS student");
+    expect(dialog).toHaveTextContent("Indefinite");
+  });
 });

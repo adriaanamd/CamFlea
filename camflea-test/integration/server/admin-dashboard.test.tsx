@@ -576,6 +576,48 @@ describe("AdminDashboard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Dismiss report" }));
     await waitFor(() => expect(reviewReport).toHaveBeenCalledTimes(1));
   });
+
+  it("shows seller attribution, price, and flag filters in item management", async () => {
+    const pinnedListing: AdminListing = {
+      ...listing,
+      is_pinned: true,
+      is_verified: true,
+    };
+    const otherListing: AdminListing = {
+      ...hiddenPriceListing,
+      is_pinned: false,
+      is_verified: false,
+    };
+    renderItemsDashboard({
+      users: [user],
+      listings: [pinnedListing, otherListing],
+    });
+
+    expect(await screen.findByText("Calculus book")).toBeVisible();
+    expect(screen.getAllByText(/Student Example/)[0]).toBeVisible();
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Filter items by moderation flags" }), {
+      target: { value: "pinned" },
+    });
+
+    expect(screen.getByText("Calculus book")).toBeVisible();
+    expect(screen.queryByText("Campus jacket")).not.toBeInTheDocument();
+  });
+
+  it("shows report targets and opens the reported listing preview", async () => {
+    render(
+      <AdminDashboard
+        tab="reports"
+        loadWorkspace={vi.fn().mockResolvedValue(destructiveWorkspace)}
+      />,
+    );
+
+    expect(await screen.findByText("Calculus book")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Preview listing" }));
+
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveAccessibleName(listing.title);
+  });
 });
 
 describe("buildAdminAnalytics", () => {
