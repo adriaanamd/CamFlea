@@ -81,8 +81,8 @@ export function RestrictUserAction({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="space-y-4">
-          <div className="space-y-2">
-            <label htmlFor="restrict-duration" className="text-sm font-medium">
+          <div className="space-y-1.5">
+            <label htmlFor="restrict-duration" className="block text-sm font-semibold text-foreground">
               Restriction duration
             </label>
             <select
@@ -94,6 +94,7 @@ export function RestrictUserAction({
                 setError("");
               }}
               disabled={pending}
+              className="h-10 w-full rounded-lg border border-input bg-white px-3 text-sm text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
             >
               {DURATION_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -103,8 +104,8 @@ export function RestrictUserAction({
             </select>
           </div>
           {duration === "custom" ? (
-            <div className="space-y-2">
-              <label htmlFor="restrict-custom-expires" className="text-sm font-medium">
+            <div className="space-y-1.5">
+              <label htmlFor="restrict-custom-expires" className="block text-sm font-semibold text-foreground">
                 Custom expiration
               </label>
               <input
@@ -114,17 +115,24 @@ export function RestrictUserAction({
                 value={customExpiresAt}
                 onChange={(event) => setCustomExpiresAt(event.target.value)}
                 disabled={pending}
+                className="h-10 w-full rounded-lg border border-input bg-white px-3 text-sm text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               />
             </div>
           ) : null}
-          <Textarea
-            aria-label="Restriction reason"
-            placeholder="Reason (optional)"
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            disabled={pending}
-          />
-          {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+          <div className="space-y-1.5">
+            <label htmlFor="restrict-reason" className="block text-sm font-semibold text-foreground">
+              Reason (optional)
+            </label>
+            <Textarea
+              id="restrict-reason"
+              aria-label="Restriction reason"
+              placeholder="Explain why this account is being restricted…"
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              disabled={pending}
+            />
+          </div>
+          {error ? <p role="alert" className="text-sm font-medium text-destructive">{error}</p> : null}
         </div>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Go back</AlertDialogCancel>
