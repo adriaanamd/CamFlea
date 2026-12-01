@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 import { AccountStatusProvider } from "@/components/account-status-context";
 import { BannedAccountModal } from "@/components/banned-account-modal";
-import { supabase } from "@/integrations/supabase/client";
+import { authClient, camfleaApi } from "@/lib/camflea-api";
 import {
   effectiveAccountStatus,
   type AccountStatusSnapshot,
@@ -21,11 +21,9 @@ export type ShellData = {
 };
 
 export async function loadShellData(): Promise<ShellData> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const session = await camfleaApi.session();
 
-  if (!user) {
+  if (!session.user) {
     return {
       user: null,
       unreadCount: 0,
@@ -40,18 +38,7 @@ export async function loadShellData(): Promise<ShellData> {
     };
   }
 
-  const [profileResult, notificationsResult, adminRoleResult, moderatorRoleResult, accountStatusResult] = await Promise.all([
-    supabase
-      .from("student_profiles")
-      .select("first_name,profile_image")
-      .eq("user_id", user.id)
-      .maybeSingle(),
-    supabase.from("marketplace_notifications").select("id").eq("is_read", false),
-    supabase.rpc("has_role", { _user_id: user.id, _role: "admin" }),
-    supabase.rpc("has_role", { _user_id: user.id, _role: "moderator" }),
-    supabase.rpc("marketplace_get_my_account_status"),
-  ]);
-  const account = accountStatusResult.data?.[0];
+  const account = session.account;
   // Role checks must remain available if the optional moderation status RPC is temporarily unavailable.
   // Marketplace mutations still enforce account status in Supabase.
   const status = (account?.status ?? "active") as AccountStatus;
@@ -62,23 +49,16 @@ export async function loadShellData(): Promise<ShellData> {
     warningCount: account?.warning_count ?? 0,
   };
 
-  const metadata = user.user_metadata as { first_name?: string } | undefined;
-  const firstName = profileResult.data?.first_name || metadata?.first_name || "Student";
-  const isAdmin = adminRoleResult.data === true;
-  const isStaff = isAdmin || moderatorRoleResult.data === true;
-
   return {
     user: {
-      firstName,
-      ...(profileResult.data?.profile_image !== undefined
-        ? { profileImage: profileResult.data.profile_image }
-        : {}),
+      firstName: session.user.firstName,
+      ...(session.user.profileImage !== undefined ? { profileImage: session.user.profileImage } : {}),
     },
-    unreadCount: notificationsResult.data?.length ?? 0,
-    isStaff,
-    isAdmin,
+    unreadCount: session.unreadCount,
+    isStaff: session.isStaff,
+    isAdmin: session.isAdmin,
     accountStatus,
-    roleCheckFailed: Boolean(adminRoleResult.error || moderatorRoleResult.error),
+    roleCheckFailed: session.roleCheckFailed,
   };
 }
 
@@ -143,7 +123,7 @@ export function CamFleaPageShell({
   }
 
   async function signOutBannedUser() {
-    const { error } = await supabase.auth.signOut();
+    const { error } = await authClient.signOut();
     if (!error) await navigate({ to: "/auth", replace: true });
   }
 

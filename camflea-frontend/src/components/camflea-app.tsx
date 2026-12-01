@@ -29,24 +29,28 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
-import type { Tables } from "@/integrations/supabase/types";
+import {
+  authClient,
+  camfleaApi,
+  discardUploads,
+  resolvePhotoUrls,
+  subscribeToTables,
+  uploadListingPhotos,
+  type Listing,
+  type Message,
+  type Notification,
+  type Profile,
+  type Report,
+  type Transaction,
+} from "@/lib/camflea-api";
 import { canTakeTransactionAction, formatPeso, type TransactionAction } from "@/lib/camflea-workflow";
 import { authInputSchema } from "@/lib/validation/auth";
 import { updateOwnProfile } from "@/server/profile";
-
-type Listing = Tables<"marketplace_listings">;
-type Profile = Omit<Tables<"student_profiles">, "email">;
-type Transaction = Tables<"marketplace_transactions">;
-type Notification = Tables<"marketplace_notifications">;
-type Message = Tables<"marketplace_messages">;
 
 type RouteView = "browse" | "auth" | "sell" | "transactions" | "messages" | "notifications" | "profile" | "admin";
 
 const categories = ["All items", "Books & School Supplies", "Clothes & Accessories", "Gadgets & Electronics", "Sports & Outdoors", "Crafted & Collectibles", "Other"];
 const conditions = ["New", "Like new", "Good", "Fair"];
-const profileProjection =
-  "user_id,first_name,last_name,school,program,year_level,profile_image,bio,is_banned,created_at,updated_at";
 function nameOf(profile?: Profile | null) {
   if (!profile) return "Campus student";
   return [profile.first_name, profile.last_name].filter(Boolean).join(" ") || "Campus student";
@@ -87,76 +91,37 @@ export function CamFleaApp({ view }: { view: RouteView }) {
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    const { data: authData } = await supabase.auth.getUser();
-    const id = authData.user?.id ?? null;
-    setUserId(id);
-
-    const [{ data: availableListings, error: listingError }] = await Promise.all([
-      supabase.from("marketplace_listings").select("*").order("created_at", { ascending: false }),
-    ]);
-    if (listingError) console.error("Unable to load listings", listingError);
-    setListings(availableListings ?? []);
-
-    if (id) {
-      const [profileResult, txResult, notificationResult, messageResult] = await Promise.all([
-        supabase.from("student_profiles").select(profileProjection).eq("user_id", id).maybeSingle(),
-        supabase.from("marketplace_transactions").select("*").order("created_at", { ascending: false }),
-        supabase.from("marketplace_notifications").select("*").order("created_at", { ascending: false }).limit(40),
-        supabase.from("marketplace_messages").select("*").order("created_at", { ascending: true }).limit(200),
-      ]);
-      setProfile(profileResult.data ?? null);
-      setTransactions(txResult.data ?? []);
-      setNotifications(notificationResult.data ?? []);
-      setMessages(messageResult.data ?? []);
-      const linkedIds = new Set<string>();
-      (availableListings ?? []).forEach((listing) => linkedIds.add(listing.seller_id));
-      (txResult.data ?? []).forEach((transaction) => {
-        linkedIds.add(transaction.buyer_id);
-        linkedIds.add(transaction.seller_id);
-      });
-      (messageResult.data ?? []).forEach((message) => {
-        linkedIds.add(message.sender_id);
-        linkedIds.add(message.recipient_id);
-      });
-      linkedIds.add(id);
-      const profileResultAll = await supabase
-        .from("student_profiles")
-        .select(profileProjection)
-        .in("user_id", [...linkedIds]);
-      const profileMap = Object.fromEntries((profileResultAll.data ?? []).map((row) => [row.user_id, row]));
-      setProfiles(profileMap);
-      setProfile(profileMap[id] ?? profileResult.data ?? null);
-    } else {
-      setProfile(null);
-      setTransactions([]);
-      setNotifications([]);
-      setMessages([]);
-      setProfiles({});
+    try {
+      const data = await camfleaApi.bootstrap();
+      setUserId(data.userId);
+      setListings(data.listings);
+      setProfile(data.profile);
+      setProfiles(data.profiles);
+      setTransactions(data.transactions);
+      setNotifications(data.notifications);
+      setMessages(data.messages);
+    } catch (error) {
+      console.error("Unable to load marketplace data", error);
     }
     setLoading(false);
   }, []);
 
   useEffect(() => {
     void loadData();
-    const { data: subscription } = supabase.auth.onAuthStateChange((event) => {
+    return authClient.onChange((event) => {
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
         window.setTimeout(() => void loadData(), 0);
       }
     });
-    return () => subscription.subscription.unsubscribe();
   }, [loadData]);
 
   useEffect(() => {
     if (!userId) return;
-    const channel = supabase
-      .channel(`camflea-${userId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "marketplace_transactions" }, () => void loadData())
-      .on("postgres_changes", { event: "*", schema: "public", table: "marketplace_messages" }, () => void loadData())
-      .on("postgres_changes", { event: "*", schema: "public", table: "marketplace_notifications" }, () => void loadData())
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
+    return subscribeToTables(
+      `camflea-${userId}`,
+      ["marketplace_transactions", "marketplace_messages", "marketplace_notifications"],
+      () => void loadData(),
+    );
   }, [userId, loadData]);
 
   useEffect(() => {
@@ -189,21 +154,21 @@ export function CamFleaApp({ view }: { view: RouteView }) {
   }
 
   async function navigateAfterAuth() {
-    const { data: authData } = await supabase.auth.getUser();
-    const id = authData.user?.id;
-    if (!id) {
+    let result;
+    try {
+      result = await camfleaApi.roleRedirect();
+    } catch {
+      result = null;
+    }
+    if (result && !result.user) {
       await navigate({ to: "/browse" });
       return;
     }
-    const { data: isAdmin, error } = await supabase.rpc("has_role", {
-      _user_id: id,
-      _role: "admin",
-    });
-    if (error) {
+    if (!result || result.roleCheckFailed) {
       toast.error("Your account is signed in, but administrator access is still being verified.");
       return;
     }
-    await navigate({ to: isAdmin ? "/admin" : "/browse" });
+    await navigate({ to: result.isAdmin ? "/admin" : "/browse" });
   }
 
   async function handleAuth(event: FormEvent<HTMLFormElement>) {
@@ -225,7 +190,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
     }
     setBusy(true);
     if (authMode === "sign-in") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await authClient.signIn(email, password);
       if (error) toast.error(error.message);
       else {
         toast.success("Welcome back to CamFlea");
@@ -236,11 +201,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
         first_name: String(form.get("first_name") ?? "").trim(),
         last_name: String(form.get("last_name") ?? "").trim(),
       };
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { data: metadata, emailRedirectTo: window.location.origin },
-      });
+      const { data, error } = await authClient.signUp(email, password, metadata);
       if (error) toast.error(error.message);
       else if (!data.session) toast.success("Check your email to confirm your student account.");
       else {
@@ -257,11 +218,12 @@ export function CamFleaApp({ view }: { view: RouteView }) {
       toast.error("You can’t add your own listing");
       return;
     }
-    const { error } = await supabase.rpc("marketplace_add_to_cart", { _listing_id: listing.id });
-    if (error) toast.error(error.message);
-    else {
+    try {
+      await camfleaApi.addToCart(listing.id);
       toast.success("Added to your cart");
       await loadData();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not add to cart.");
     }
   }
 
@@ -275,19 +237,16 @@ export function CamFleaApp({ view }: { view: RouteView }) {
       return;
     }
     setBusy(true);
-    if (action === "request") {
-      const { error } = await supabase.rpc("marketplace_request_purchase", { _transaction_id: transaction.id });
-      if (error) toast.error(error.message);
-      else toast.success("Purchase request sent to the seller");
-    } else {
-      const { error } = await supabase.rpc(
-        "marketplace_transition_transaction",
-        reason
-          ? { _transaction_id: transaction.id, _action: action, _reason: reason }
-          : { _transaction_id: transaction.id, _action: action },
-      );
-      if (error) toast.error(error.message);
-      else toast.success(action === "complete" ? "Sale completed" : "Transaction updated");
+    try {
+      if (action === "request") {
+        await camfleaApi.requestPurchase(transaction.id);
+        toast.success("Purchase request sent to the seller");
+      } else {
+        await camfleaApi.transitionTransaction(transaction.id, action, reason);
+        toast.success(action === "complete" ? "Sale completed" : "Transaction updated");
+      }
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "That step could not be completed.");
     }
     await loadData();
     setBusy(false);
@@ -298,12 +257,14 @@ export function CamFleaApp({ view }: { view: RouteView }) {
     if (!(await requireSignIn("Sign in to message a student"))) return;
     const body = String(new FormData(event.currentTarget).get("body") ?? "").trim();
     if (!body || !userId) return;
-    const { error } = await supabase.from("marketplace_messages").insert({ sender_id: userId, recipient_id: recipientId, listing_id: listingId ?? null, body });
-    if (error) toast.error(error.message);
-    else {
-      event.currentTarget.reset();
+    const form = event.currentTarget;
+    try {
+      await camfleaApi.sendMessage(recipientId, body, listingId);
+      form.reset();
       await loadData();
       toast.success("Message sent");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not send your message.");
     }
   }
 
@@ -313,45 +274,34 @@ export function CamFleaApp({ view }: { view: RouteView }) {
     const form = new FormData(event.currentTarget);
     const priceType = String(form.get("price_type") ?? "single");
     const id = crypto.randomUUID();
-    const uploadedPaths: string[] = [];
     setBusy(true);
-    for (const [index, file] of draftFiles.entries()) {
-      const extension = file.name.split(".").pop()?.replace(/[^a-z0-9]/gi, "") || "jpg";
-      const path = `${userId}/${id}/${crypto.randomUUID()}.${extension}`;
-      const { error } = await supabase.storage.from("camflea-listings").upload(path, file, { upsert: false, contentType: file.type });
-      if (error) {
-        toast.error(error.message);
-        setBusy(false);
-        return;
-      }
-      uploadedPaths.push(path);
-      if (index === draftFiles.length - 1) break;
-    }
-    const price = priceType === "single" ? Number(form.get("price")) : null;
-    const priceMin = priceType === "range" ? Number(form.get("price_min")) : null;
-    const priceMax = priceType === "range" ? Number(form.get("price_max")) : null;
-    const { error } = await supabase.from("marketplace_listings").insert({
-      id,
-      seller_id: userId,
-      title: String(form.get("title") ?? "").trim(),
-      description: String(form.get("description") ?? "").trim(),
-      category: String(form.get("category") ?? categories[1]),
-      condition: String(form.get("condition") ?? "Good"),
-      meeting_place: String(form.get("meeting_place") ?? "").trim(),
-      price_type: priceType,
-      price: Number.isFinite(price) ? price : null,
-      price_min: Number.isFinite(priceMin) ? priceMin : null,
-      price_max: Number.isFinite(priceMax) ? priceMax : null,
-      photos: uploadedPaths,
-    });
-    if (error) {
-      if (uploadedPaths.length) await supabase.storage.from("camflea-listings").remove(uploadedPaths);
-      toast.error(error.message);
-    } else {
+    let uploadedPaths: string[] = [];
+    try {
+      const uploaded = await uploadListingPhotos(id, draftFiles);
+      uploadedPaths = uploaded.map((item) => item.path);
+      const price = priceType === "single" ? Number(form.get("price")) : null;
+      const priceMin = priceType === "range" ? Number(form.get("price_min")) : null;
+      const priceMax = priceType === "range" ? Number(form.get("price_max")) : null;
+      await camfleaApi.createListing({
+        id,
+        title: String(form.get("title") ?? "").trim(),
+        description: String(form.get("description") ?? "").trim(),
+        category: String(form.get("category") ?? categories[1]),
+        condition: String(form.get("condition") ?? "Good"),
+        meetingPlace: String(form.get("meeting_place") ?? "").trim(),
+        priceType,
+        price: price !== null && Number.isFinite(price) ? price : null,
+        priceMin: priceMin !== null && Number.isFinite(priceMin) ? priceMin : null,
+        priceMax: priceMax !== null && Number.isFinite(priceMax) ? priceMax : null,
+        photos: uploadedPaths,
+      });
       toast.success("Your item is now listed");
       setDraftFiles([]);
       await loadData();
       await navigate({ to: "/browse" });
+    } catch (error) {
+      await discardUploads(uploadedPaths);
+      toast.error(error instanceof Error ? error.message : "Could not post your item.");
     }
     setBusy(false);
   }
@@ -382,22 +332,30 @@ export function CamFleaApp({ view }: { view: RouteView }) {
     if (!(await requireSignIn("Sign in to report a listing")) || !userId) return;
     const reason = window.prompt("What is the concern with this listing?");
     if (!reason?.trim()) return;
-    const { error } = await supabase.from("marketplace_reports").insert({ reporter_id: userId, listing_id: listing.id, reported_user_id: listing.seller_id, reason: reason.trim() });
-    if (error) toast.error(error.message);
-    else toast.success("Your report was sent for review");
+    try {
+      await camfleaApi.submitReport(listing.id, listing.seller_id, reason.trim());
+      toast.success("Your report was sent for review");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not send your report.");
+    }
   }
 
   async function markNotificationRead(notification: Notification) {
-    const { error } = await supabase.rpc("marketplace_mark_notification_read", {
-      _notification_id: notification.id,
-    });
-    if (!error) await loadData();
+    try {
+      await camfleaApi.markNotificationRead(notification.id);
+      await loadData();
+    } catch {
+      /* Keep the unread state; the next refresh will retry. */
+    }
   }
 
   async function markAllNotificationsRead() {
-    const { error } = await supabase.rpc("marketplace_mark_all_notifications_read");
-    if (error) toast.error("Could not mark notifications as read.");
-    else await loadData();
+    try {
+      await camfleaApi.markAllNotificationsRead();
+      await loadData();
+    } catch {
+      toast.error("Could not mark notifications as read.");
+    }
   }
 
   const avatarUrl = profile?.profile_image || "/camflea-assets/avatar-placeholder.png";
@@ -421,7 +379,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
             {authMode === "sign-in" && <button className="text-command auth-forgot" onClick={async () => {
               const email = window.prompt("Enter your account email to receive a reset link");
               if (!email) return;
-              const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth` });
+              const { error } = await authClient.resetPassword(email);
               if (error) toast.error(error.message); else toast.success("Password reset link sent");
             }}>Forgot password?</button>}
             <p className="auth-switch">{authMode === "sign-in" ? "New to CamFlea?" : "Already have an account?"} <button className="text-command" onClick={() => setAuthMode(authMode === "sign-in" ? "sign-up" : "sign-in")}>{authMode === "sign-in" ? "Create an account" : "Log in"}</button></p>
@@ -490,7 +448,7 @@ function ListingCard({ listing, seller, onOpen, onCart, onFavorite }: { listing:
     const path = listing.photos?.[0];
     if (!path) { setImage(null); return; }
     if (/^https?:\/\//.test(path)) { setImage(path); return; }
-    void supabase.storage.from("camflea-listings").createSignedUrl(path, 3600).then(({ data }) => { if (active) setImage(data?.signedUrl ?? null); });
+    void resolvePhotoUrls([path]).then(([url]) => { if (active) setImage(url ?? null); });
     return () => { active = false; };
   }, [listing.photos]);
   return <article className="listing-card"><button className="listing-image-button" onClick={onOpen} aria-label={`View ${listing.title}`}><div className={`listing-image ${image ? "has-image" : ""}`}>{image ? <img src={image} alt={listing.title} /> : <span className="image-placeholder"><Tag size={25} /></span>}<span className="condition-pill">{listing.condition}</span></div></button><div className="listing-card-body"><button className="listing-name" onClick={onOpen}>{listing.title}</button><div className="listing-price">{priceOf(listing)}</div><div className="listing-card-meta"><span>{listing.category.split(" & ")[0]}</span><span className="meta-dot">·</span><span>{shortDate(listing.created_at)}</span></div><div className="seller-line"><img src={seller?.profile_image || "/camflea-assets/avatar-placeholder.png"} alt="" /><span>{nameOf(seller)}</span><button className="favorite-button" onClick={onFavorite} aria-label="Save listing"><Heart size={16} /></button></div><Button size="sm" variant="outline" className="listing-action" onClick={onCart}><ShoppingCart size={15} /> Add to cart</Button></div></article>;
@@ -502,7 +460,7 @@ function ListingDetail({ listing, seller, currentUser, onClose, onCart, onReport
     const path = listing.photos?.[0];
     if (!path) { setImage(null); return; }
     if (/^https?:\/\//.test(path)) { setImage(path); return; }
-    void supabase.storage.from("camflea-listings").createSignedUrl(path, 3600).then(({ data }) => setImage(data?.signedUrl ?? null));
+    void resolvePhotoUrls([path]).then(([url]) => setImage(url ?? null));
   }, [listing.photos]);
   return <div className="detail-scrim" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}><section className="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title"><Button variant="ghost" size="icon" aria-label="Close item details" className="detail-close" onClick={onClose}><X /></Button><div className="detail-photo">{image ? <img src={image} alt={listing.title} /> : <Tag size={38} />}</div><div className="detail-content"><span className="eyebrow">{listing.category} · {listing.condition}</span><h2 id="detail-title">{listing.title}</h2><strong className="detail-price">{priceOf(listing)}</strong><p className="detail-description">{listing.description}</p><div className="detail-seller"><img src={seller?.profile_image || "/camflea-assets/avatar-placeholder.png"} alt="" /><span><strong>{nameOf(seller)}</strong><span>{seller?.school || "CamFlea student"}</span></span><span className="seller-rating"><Star size={14} /> Campus seller</span></div><div className="meetup-line"><span>MEET-UP PLACE</span><strong>{listing.meeting_place}</strong></div>{currentUser && currentUser !== listing.seller_id && <><Button className="w-full" onClick={onCart}><ShoppingCart size={16} /> Add to cart</Button><form className="message-seller-form" onSubmit={onSendMessage}><Label htmlFor="seller-message">Message the seller</Label><div><Input id="seller-message" name="body" placeholder="Ask a question or suggest a meet-up" required /><Button variant="outline" type="submit" aria-label="Send seller a message"><MessageCircle size={16} /></Button></div></form></>}{!currentUser && <p className="detail-signin">Log in to start a conversation or add this item to your cart.</p>}<button className="text-command report-command" onClick={onReport}>Report this listing</button></div></section></div>;
 }
@@ -531,7 +489,7 @@ function TransactionActionButton({ action, transaction, itemTitle, busy, onActio
 
 function TransactionImage({ path, label }: { path: string; label: string }) {
   const [url, setUrl] = useState<string | null>(/^https?:\/\//.test(path) ? path : null);
-  useEffect(() => { if (/^https?:\/\//.test(path)) return; let active = true; void supabase.storage.from("camflea-listings").createSignedUrl(path, 3600).then(({ data }) => { if (active) setUrl(data?.signedUrl ?? null); }); return () => { active = false; }; }, [path]);
+  useEffect(() => { if (/^https?:\/\//.test(path)) return; let active = true; void resolvePhotoUrls([path]).then(([signed]) => { if (active) setUrl(signed ?? null); }); return () => { active = false; }; }, [path]);
   return url ? <img src={url} alt={label} /> : <Tag size={22} />;
 }
 
@@ -551,24 +509,16 @@ function MessageCenter({ messages, profiles, listings, currentUser, onSend }: { 
 
 function AdminDesk({ listings, transactions }: { listings: Listing[]; transactions: Transaction[] }) {
   const [allowed, setAllowed] = useState<boolean | null>(null);
-  const [reports, setReports] = useState<Tables<"marketplace_reports">[]>([]);
+  const [reports, setReports] = useState<Report[]>([]);
   useEffect(() => {
-    void supabase.auth.getUser().then(async ({ data }) => {
-      const id = data.user?.id;
-      if (!id) { setAllowed(false); return; }
-      const [adminRole, moderatorRole] = await Promise.all([
-        supabase.rpc("has_role", { _user_id: id, _role: "admin" }),
-        supabase.rpc("has_role", { _user_id: id, _role: "moderator" }),
-      ]);
-      if (!adminRole.data && !moderatorRole.data) { setAllowed(false); return; }
-      setAllowed(true);
-      const reportResult = await supabase.from("marketplace_reports").select("*").order("created_at", { ascending: false }).limit(100);
-      setReports(reportResult.data ?? []);
-    });
+    void camfleaApi.staffReports().then((result) => {
+      setAllowed(result.allowed);
+      setReports(result.reports);
+    }).catch(() => setAllowed(false));
   }, []);
   if (allowed === null) return <EmptyState icon={<ShieldCheck size={24} />} title="Checking staff access…" copy="Only designated CamFlea staff can review reports." />;
   if (!allowed) return <EmptyState icon={<ShieldCheck size={24} />} title="Staff access only." copy="This desk is available to CamFlea administrators." />;
-  return <><div className="stat-grid"><StatCard label="Live listings" value={String(listings.filter((item) => item.status === "available").length)} icon={<Tag size={18} />} /><StatCard label="Transactions" value={String(transactions.length)} icon={<ShoppingBag size={18} />} /><StatCard label="Open reports" value={String(reports.filter((report) => report.status === "open").length)} icon={<ShieldCheck size={18} />} /></div><div className="form-section admin-reports"><h2>Community reports</h2>{reports.length ? reports.map((report) => <div className="report-row" key={report.id}><div><strong>{report.reason}</strong><p>{report.details || "No additional details"}</p><small>{shortDate(report.created_at)} · {report.status}</small></div><Button variant="outline" size="sm" onClick={() => void supabase.from("marketplace_reports").update({ status: "reviewed" }).eq("id", report.id).then(({ error }) => { if (error) toast.error(error.message); else setReports((rows) => rows.map((row) => row.id === report.id ? { ...row, status: "reviewed" } : row)); })}>Mark reviewed</Button></div>) : <p className="muted-copy">No reports to review.</p>}</div></>;
+  return <><div className="stat-grid"><StatCard label="Live listings" value={String(listings.filter((item) => item.status === "available").length)} icon={<Tag size={18} />} /><StatCard label="Transactions" value={String(transactions.length)} icon={<ShoppingBag size={18} />} /><StatCard label="Open reports" value={String(reports.filter((report) => report.status === "open").length)} icon={<ShieldCheck size={18} />} /></div><div className="form-section admin-reports"><h2>Community reports</h2>{reports.length ? reports.map((report) => <div className="report-row" key={report.id}><div><strong>{report.reason}</strong><p>{report.details || "No additional details"}</p><small>{shortDate(report.created_at)} · {report.status}</small></div><Button variant="outline" size="sm" onClick={() => void camfleaApi.reviewReport(report.id).then(() => setReports((rows) => rows.map((row) => row.id === report.id ? { ...row, status: "reviewed" } : row))).catch((error: unknown) => toast.error(error instanceof Error ? error.message : "Could not update the report."))}>Mark reviewed</Button></div>) : <p className="muted-copy">No reports to review.</p>}</div></>;
 }
 
 function StatCard({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {

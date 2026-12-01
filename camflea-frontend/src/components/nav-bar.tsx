@@ -5,7 +5,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 
 import { ConfirmAction } from "@/components/confirm-action";
 import { Navigation } from "@/components/navigation";
-import { supabase } from "@/integrations/supabase/client";
+import { authClient } from "@/lib/camflea-api";
 
 export type NavBarProps = {
   children?: ReactNode;
@@ -23,7 +23,7 @@ export function NavBar({ children, user, unreadCount, isStaff, isAdmin = false }
 
   async function handleLogout() {
     setSigningOut(true);
-    const { error } = await supabase.auth.signOut();
+    const { error } = await authClient.signOut();
     setSigningOut(false);
     if (!error) await navigate({ to: "/auth", replace: true });
   }
