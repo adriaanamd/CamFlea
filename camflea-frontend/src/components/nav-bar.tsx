@@ -44,8 +44,8 @@ export function NavBar({ children, user, unreadCount, isStaff, isAdmin = false }
           <img src="/camflea-assets/logo-white.png" alt="CamFlea" />
         </Link>
         <div className="camflea-header-title">
-          <span>Campus marketplace</span>
-          <strong>Good finds stay local.</strong>
+          <span>{isAdmin ? "Admin workspace" : "Campus marketplace"}</span>
+          <strong>{isAdmin ? "Campus safety & operations." : "Good finds stay local."}</strong>
         </div>
         <div className="camflea-header-account">
           {user ? (

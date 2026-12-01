@@ -41,12 +41,25 @@ const groups = [
   },
 ] as const;
 
-const adminItems = [
-  { to: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/admin/users", label: "User Management", icon: Users },
-  { to: "/admin/items", label: "Post & Item Management", icon: FileText },
-  { to: "/admin/transactions", label: "Transaction Monitoring", icon: ReceiptText },
-  { to: "/admin/reports", label: "Reports & Violations Center", icon: Flag },
+const adminGroups = [
+  {
+    label: "Overview",
+    items: [{ to: "/admin", label: "Dashboard", icon: LayoutDashboard }],
+  },
+  {
+    label: "Moderation",
+    items: [
+      { to: "/admin/users", label: "User Management", icon: Users },
+      { to: "/admin/items", label: "Post & Item Management", icon: FileText },
+    ],
+  },
+  {
+    label: "Operations",
+    items: [
+      { to: "/admin/transactions", label: "Transaction Monitoring", icon: ReceiptText },
+      { to: "/admin/reports", label: "Reports & Violations Center", icon: Flag },
+    ],
+  },
 ] as const;
 
 export function Navigation({ unreadCount, isStaff, isAdmin = false }: NavigationProps) {
@@ -56,24 +69,29 @@ export function Navigation({ unreadCount, isStaff, isAdmin = false }: Navigation
   if (isAdmin) {
     return (
       <nav aria-label="Primary navigation" className="camflea-nav">
-        <div className="camflea-nav-group" role="group" aria-label="Administration">
-          {adminItems.map(({ to, label, icon: Icon }) => {
-            const active = isActiveRoute(to);
-            return (
-              <Link
-                key={to}
-                to={to}
-                className={`camflea-nav-link camflea-nav-link-staff${active ? " is-active" : ""}`}
-                aria-current={active ? "page" : undefined}
-              >
-                <span className="camflea-nav-icon">
-                  <Icon aria-hidden="true" size={18} strokeWidth={1.8} />
-                </span>
-                <span className="camflea-nav-text">{label}</span>
-              </Link>
-            );
-          })}
-        </div>
+        {adminGroups.map((group) => (
+          <div key={group.label} className="camflea-nav-group" role="group" aria-label={group.label}>
+            <span className="camflea-nav-group-label" aria-hidden="true">
+              {group.label}
+            </span>
+            {group.items.map(({ to, label, icon: Icon }) => {
+              const active = isActiveRoute(to);
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  className={`camflea-nav-link camflea-nav-link-admin${active ? " is-active" : ""}`}
+                  aria-current={active ? "page" : undefined}
+                >
+                  <span className="camflea-nav-icon">
+                    <Icon aria-hidden="true" size={18} strokeWidth={1.8} />
+                  </span>
+                  <span className="camflea-nav-text">{label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
     );
   }
