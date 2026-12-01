@@ -1,6 +1,6 @@
 ## Application architecture
 
-- Keep the marketplace in the existing TanStack Start React app; use authenticated TanStack server functions and Supabase RLS/RPC for internal actions because this host does not run Supabase Edge Functions as its application server.
+- Keep the marketplace UI in the existing TanStack Start React app. Per the project owner, `.tsx` files must contain NO database, storage, or RPC queries: every query lives in domain-scoped Supabase Edge Functions under `camflea-supabase/functions/` (`_shared/` + individual `<domain>-<action>` functions), which act as the backend. Components call them only through `camflea-frontend/src/lib/camflea-api.ts` and `camflea-frontend/src/lib/api/transport.ts`. Edge Functions forward the caller's JWT so Supabase RLS/RPC stay the authority for every action.
 - Keep marketplace roles in `public.user_roles`, separate from editable student profiles, and authorize staff actions from Supabase rather than browser state.
 
 ## Repository layout
