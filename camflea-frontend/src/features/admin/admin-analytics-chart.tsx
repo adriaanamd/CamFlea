@@ -227,9 +227,10 @@ function renderDonutChart(values: AdminDistribution[]): ReactNode {
         data={values}
         dataKey="count"
         nameKey="label"
-        innerRadius={52}
-        outerRadius={78}
+        innerRadius={54}
+        outerRadius={80}
         paddingAngle={3}
+        cornerRadius={4}
         stroke="var(--cf-surface)"
         strokeWidth={3}
         isAnimationActive={false}
@@ -277,6 +278,8 @@ function renderAreaChart(
         stroke="var(--cf-green)"
         strokeWidth={2.5}
         fill="url(#admin-listing-trend-fill)"
+        dot={{ r: 3.5, fill: "var(--cf-green)", stroke: "#fff", strokeWidth: 2 }}
+        activeDot={{ r: 5.5, fill: "var(--cf-green-deep)", stroke: "#fff", strokeWidth: 2 }}
         isAnimationActive={false}
       />
     </AreaChart>
