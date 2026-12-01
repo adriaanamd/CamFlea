@@ -1,19 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
   AlertCircle,
-  Ban,
+  ArrowRight,
+  Calendar,
   Check,
-  CircleAlert,
+  CheckCircle2,
+  Copy,
+  Eye,
+  Flag,
+  Package,
   Pin,
   RefreshCw,
+  RotateCcw,
+  Search,
   ShieldCheck,
-  Trash2,
   UserRound,
+  X,
+  XCircle,
 } from "lucide-react";
 
 import { ConfirmAction } from "@/components/confirm-action";
-
+import { StatusPill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -23,6 +31,7 @@ import {
   type AdminChartKind,
   type AdminChartLabelKind,
 } from "@/features/admin/admin-analytics-chart";
+import { AdminItemManagement } from "@/features/admin/admin-item-management";
 import { AdminListingPreview } from "@/features/admin/admin-listing-preview";
 import { AdminUserManagement } from "@/features/admin/admin-user-management";
 import {
@@ -40,6 +49,7 @@ import type {
   AdminTransaction,
   AdminUser,
 } from "@/features/admin/admin-dashboard-data";
+import { formatListingPrice } from "@/features/browse/domain";
 import { showSuccessToast } from "@/lib/notifications";
 import { reviewAdminReport } from "@/features/admin/report-actions";
 
@@ -95,6 +105,7 @@ export function AdminDashboard({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -102,7 +113,10 @@ export function AdminDashboard({
     setError(null);
     void loadWorkspace()
       .then((data) => {
-        if (active) setWorkspace(data);
+        if (active) {
+          setWorkspace(data);
+          setLastUpdated(new Date());
+        }
       })
       .catch(() => {
         if (active)
@@ -137,19 +151,27 @@ export function AdminDashboard({
           <p className="eyebrow">CAMFLEA ADMINISTRATION</p>
           <h1>Admin dashboard</h1>
           <p className="page-intro">
-            Manage the student marketplace from one secure workspace, with the same operational
-            areas as the legacy admin panel.
+            Monitor campus marketplace health, moderate accounts and listings, and resolve
+            community reports from one workspace.
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => setRefreshKey((key) => key + 1)}
-          disabled={loading}
-        >
-          <RefreshCw aria-hidden="true" className={loading ? "animate-spin" : undefined} />
-          Refresh
-        </Button>
+        <div className="admin-header-actions">
+          {lastUpdated ? (
+            <span className="admin-last-updated">
+              Updated{" "}
+              {new Intl.DateTimeFormat("en-PH", { timeStyle: "short" }).format(lastUpdated)}
+            </span>
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setRefreshKey((key) => key + 1)}
+            disabled={loading}
+          >
+            <RefreshCw aria-hidden="true" className={loading ? "animate-spin" : undefined} />
+            Refresh
+          </Button>
+        </div>
       </header>
 
       {error ? (
@@ -162,7 +184,8 @@ export function AdminDashboard({
           </Button>
         </div>
       ) : null}
-      {loading && !workspace ? <p role="status">Loading admin dashboard…</p> : null}
+
+      {loading && !workspace ? <AdminWorkspaceSkeleton /> : null}
       {!loading && !workspace && !error ? <p role="status">No admin data is available.</p> : null}
 
       {workspace ? (
@@ -177,8 +200,9 @@ export function AdminDashboard({
             />
           ) : null}
           {activeTab === "items" ? (
-            <ItemManagement
+            <AdminItemManagement
               listings={workspace.listings}
+              users={workspace.users}
               onAction={runAction}
               setListingFlags={setListingFlags}
               deleteListing={deleteListing}
@@ -194,6 +218,8 @@ export function AdminDashboard({
           {activeTab === "reports" ? (
             <ReportsCenter
               reports={workspace.reports}
+              users={workspace.users}
+              listings={workspace.listings}
               onAction={runAction}
               reviewReport={reviewReport}
             />
@@ -204,35 +230,89 @@ export function AdminDashboard({
   );
 }
 
+function AdminWorkspaceSkeleton() {
+  return (
+    <div className="admin-skeleton" role="status" aria-busy="true">
+      <span className="sr-only">Loading admin dashboard…</span>
+      <div className="admin-kpi-grid">
+        {Array.from({ length: 4 }, (_, index) => (
+          <Card key={index} className="admin-metric-card admin-skeleton-card">
+            <div className="h-9 w-9 animate-pulse rounded-xl bg-muted" />
+            <div className="space-y-2">
+              <div className="h-3 w-20 animate-pulse rounded bg-muted" />
+              <div className="h-6 w-14 animate-pulse rounded bg-muted" />
+            </div>
+          </Card>
+        ))}
+      </div>
+      <Card className="p-6 space-y-4">
+        <div className="h-4 w-36 animate-pulse rounded bg-muted" />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="h-52 animate-pulse rounded-xl bg-muted" />
+          <div className="h-52 animate-pulse rounded-xl bg-muted" />
+        </div>
+      </Card>
+    </div>
+  );
+}
+
 function DashboardOverview({ data }: { data: AdminWorkspaceData }) {
   const { analytics } = data;
+  const activeUsers = data.users.filter((u) => u.status === "active").length;
+  const flaggedUsers = data.users.filter((u) => u.status !== "active").length;
+  const availableItems = data.listings.filter((l) => l.status === "available").length;
+  const soldItems = data.listings.filter((l) => l.status === "sold").length;
+  const completedTx = data.transactions.filter((t) => t.status === "completed").length;
+  const activeTx = data.transactions.filter(
+    (t) => t.status === "pending" || t.status === "accepted",
+  ).length;
+  const cancelledTx = data.transactions.filter((t) => t.status === "cancelled").length;
+  const openReports = data.reports.filter((r) => r.status === "open").length;
+  const completionRate = data.transactions.length
+    ? Math.round((completedTx / data.transactions.length) * 100)
+    : 0;
+
   return (
     <div className="admin-dashboard-content">
       <div className="admin-kpi-grid">
         <MetricCard
           label="Total users"
           value={data.users.length}
+          hint={
+            flaggedUsers > 0
+              ? `${activeUsers} active · ${flaggedUsers} restricted/banned`
+              : `${activeUsers} active accounts`
+          }
+          tone="green"
           icon={<UserRound aria-hidden="true" />}
         />
         <MetricCard
           label="Available items"
-          value={data.listings.filter((listing) => listing.status === "available").length}
+          value={availableItems}
+          hint={`${data.listings.length} total · ${soldItems} sold`}
+          tone="teal"
           icon={<Pin aria-hidden="true" />}
         />
         <MetricCard
           label="Transactions"
           value={data.transactions.length}
+          hint={`${completedTx} completed · ${activeTx} in progress`}
+          tone="blue"
           icon={<Check aria-hidden="true" />}
         />
         <MetricCard
           label="Open reports"
-          value={data.reports.filter((report) => report.status === "open").length}
+          value={openReports}
+          hint={openReports > 0 ? `${openReports} awaiting review` : "All caught up"}
+          tone={openReports > 0 ? "amber" : "green"}
           icon={<ShieldCheck aria-hidden="true" />}
         />
       </div>
 
       <AnalyticsSection
+        eyebrow="Campus demographics"
         title="User analytics"
+        note={`${data.users.length} student ${data.users.length === 1 ? "profile" : "profiles"}`}
         distributions={[analytics.usersByYear, analytics.studentsByProgram]}
         labels={["Users by year level", "Students by program"]}
         kinds={["column", "bar"]}
@@ -241,7 +321,10 @@ function DashboardOverview({ data }: { data: AdminWorkspaceData }) {
         labelKinds={["default", "default"]}
       />
       <AnalyticsSection
+        eyebrow="Inventory breakdown"
         title="Marketplace analytics"
+        note={`${data.listings.length} total ${data.listings.length === 1 ? "listing" : "listings"}`}
+        columns={3}
         distributions={[
           analytics.listingsByCategory,
           analytics.listingsByStatus,
@@ -254,6 +337,7 @@ function DashboardOverview({ data }: { data: AdminWorkspaceData }) {
         labelKinds={["default", "listing-status", "default"]}
       />
       <AnalyticsSection
+        eyebrow="Pricing distribution"
         title="Pricing analytics"
         distributions={[analytics.listingsByPriceRange, analytics.listingsByPriceType]}
         labels={["Items by price range", "Price type distribution"]}
@@ -262,20 +346,61 @@ function DashboardOverview({ data }: { data: AdminWorkspaceData }) {
         categoryLabels={["Price range", "Price type"]}
         labelKinds={["default", "price-type"]}
       />
-      <AnalyticsSection
-        title="Transaction analytics"
-        distributions={[analytics.transactionsByStatus]}
-        labels={["Transaction status"]}
-        kinds={["donut"]}
-        valueLabels={["Transactions"]}
-        categoryLabels={["Transaction status"]}
-        labelKinds={["transaction-status"]}
-      />
+      <section className="admin-analytics-section" aria-labelledby="section-Transaction analytics">
+        <div className="admin-section-heading">
+          <div>
+            <p className="eyebrow">Purchase funnel</p>
+            <h2 id="section-Transaction analytics">Transaction analytics</h2>
+          </div>
+          <span className="admin-analytics-note">
+            {data.transactions.length
+              ? `${completionRate}% completion rate`
+              : "No transactions yet"}
+          </span>
+        </div>
+        <div className="admin-analytics-grid">
+          <DistributionCard
+            title="Transaction status"
+            values={analytics.transactionsByStatus}
+            kind="donut"
+            valueLabel="Transactions"
+            categoryLabel="Transaction status"
+            labelKind="transaction-status"
+          />
+          <Card className="admin-distribution-card admin-funnel-summary-card">
+            <h3>Fulfillment snapshot</h3>
+            <div className="admin-funnel-stats">
+              <div className="admin-funnel-stat">
+                <span>Completion rate</span>
+                <strong>{completionRate}%</strong>
+              </div>
+              <div className="admin-funnel-stat">
+                <span>Completed</span>
+                <strong>{completedTx}</strong>
+              </div>
+              <div className="admin-funnel-stat">
+                <span>Active (pending / accepted)</span>
+                <strong>{activeTx}</strong>
+              </div>
+              <div className="admin-funnel-stat">
+                <span>Cancelled</span>
+                <strong>{cancelledTx}</strong>
+              </div>
+            </div>
+            <p className="admin-funnel-footnote">
+              {analytics.averageDaysToSell === null
+                ? "Average time to sell appears once the first purchase completes."
+                : `Completed listings sell in ${analytics.averageDaysToSell} days on average.`}
+            </p>
+          </Card>
+        </div>
+      </section>
+
       <section className="admin-analytics-section" aria-labelledby="admin-trends-heading">
         <div className="admin-section-heading">
           <div>
-            <p className="eyebrow">Trends & reports</p>
-            <h2 id="admin-trends-heading">Trends & reports</h2>
+            <p className="eyebrow">Growth &amp; safety</p>
+            <h2 id="admin-trends-heading">Trends &amp; reports</h2>
           </div>
           <span className="admin-analytics-note">
             {analytics.averageDaysToSell === null
@@ -306,7 +431,10 @@ function DashboardOverview({ data }: { data: AdminWorkspaceData }) {
 }
 
 function AnalyticsSection({
+  eyebrow = "Analytics",
   title,
+  note,
+  columns = 2,
   distributions,
   labels,
   kinds,
@@ -314,7 +442,10 @@ function AnalyticsSection({
   categoryLabels,
   labelKinds,
 }: {
+  eyebrow?: string;
   title: string;
+  note?: string;
+  columns?: 2 | 3;
   distributions: AdminDistribution[][];
   labels: string[];
   kinds: AdminChartKind[];
@@ -326,15 +457,16 @@ function AnalyticsSection({
     <section className="admin-analytics-section" aria-labelledby={`section-${title}`}>
       <div className="admin-section-heading">
         <div>
-          <p className="eyebrow">Analytics</p>
+          <p className="eyebrow">{eyebrow}</p>
           <h2 id={`section-${title}`}>{title}</h2>
         </div>
+        {note ? <span className="admin-analytics-note">{note}</span> : null}
       </div>
-      <div className="admin-analytics-grid">
+      <div className={`admin-analytics-grid${columns === 3 ? " admin-analytics-grid-3" : ""}`}>
         {distributions.map((values, index) => (
           <DistributionCard
-            key={labels[index]}
-            title={labels[index]}
+            key={labels[index] ?? index}
+            title={labels[index] ?? "Distribution"}
             values={values}
             kind={kinds[index] ?? "bar"}
             valueLabel={valueLabels[index] ?? "Values"}
@@ -353,14 +485,14 @@ function DistributionCard({
   kind,
   valueLabel,
   categoryLabel,
-  labelKind,
+  labelKind = "default",
 }: {
   title: string;
   values: AdminDistribution[];
   kind: AdminChartKind;
   valueLabel: string;
   categoryLabel: string;
-  labelKind?: AdminChartLabelKind;
+  labelKind?: AdminChartLabelKind | undefined;
 }) {
   return (
     <Card className="admin-distribution-card">
@@ -377,372 +509,36 @@ function DistributionCard({
   );
 }
 
-function MetricCard({ label, value, icon }: { label: string; value: number; icon: ReactNode }) {
+function MetricCard({
+  label,
+  value,
+  hint,
+  tone = "green",
+  icon,
+}: {
+  label: string;
+  value: number;
+  hint?: string;
+  tone?: "green" | "teal" | "blue" | "amber";
+  icon: ReactNode;
+}) {
   return (
-    <Card className="admin-metric-card">
+    <Card className={`admin-metric-card admin-metric-tone-${tone}`}>
       <span className="admin-metric-icon">{icon}</span>
-      <span>{label}</span>
+      <span className="admin-metric-label">{label}</span>
       <strong>{value}</strong>
+      {hint ? <small className="admin-metric-hint">{hint}</small> : null}
     </Card>
   );
 }
 
-function UserManagement({
-  users,
-  onAction,
-  warnUser,
-  setAccountStatus,
-}: {
-  users: AdminUser[];
-  onAction: (action: () => Promise<unknown>) => Promise<void>;
-  warnUser: WarnUser;
-  setAccountStatus: SetAccountStatus;
-}) {
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("all");
-  const [school, setSchool] = useState("all");
-  const schools = [
-    ...new Set(users.map((user) => user.school).filter((value): value is string => Boolean(value))),
-  ].sort();
-  const visibleUsers = users.filter((user) => {
-    const haystack = `${user.first_name} ${user.last_name} ${user.email}`.toLowerCase();
-    return (
-      (!search.trim() || haystack.includes(search.trim().toLowerCase())) &&
-      (status === "all" || user.status === status) &&
-      (school === "all" || user.school === school)
-    );
+function formatSnapshotPrice(transaction: AdminTransaction) {
+  return formatListingPrice({
+    price_type: transaction.price_type_snapshot ?? "hidden",
+    price: transaction.price_snapshot,
+    price_min: transaction.price_min_snapshot,
+    price_max: transaction.price_max_snapshot,
   });
-
-  return (
-    <section className="admin-table-section" aria-labelledby="user-management-heading">
-      <div className="admin-section-heading">
-        <div>
-          <p className="eyebrow">Legacy admin tab</p>
-          <h2 id="user-management-heading">User management</h2>
-          <p>Search student accounts and apply audited moderation actions.</p>
-        </div>
-      </div>
-      <div className="admin-filter-row">
-        <Label>
-          Search users
-          <Input
-            aria-label="Search users"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Name or email"
-          />
-        </Label>
-        <Label>
-          Status
-          <select
-            aria-label="Filter users by status"
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
-          >
-            <option value="all">All statuses</option>
-            <option value="active">Active</option>
-            <option value="restricted">Restricted</option>
-            <option value="banned">Banned</option>
-          </select>
-        </Label>
-        <Label>
-          School
-          <select
-            aria-label="Filter users by school"
-            value={school}
-            onChange={(event) => setSchool(event.target.value)}
-          >
-            <option value="all">All schools</option>
-            {schools.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-        </Label>
-      </div>
-      <div className="admin-record-list">
-        {visibleUsers.length ? (
-          visibleUsers.map((user) => (
-            <UserRecord
-              key={user.user_id}
-              user={user}
-              onAction={onAction}
-              warnUser={warnUser}
-              setAccountStatus={setAccountStatus}
-            />
-          ))
-        ) : (
-          <Card className="admin-empty-card">No users match these filters.</Card>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function UserRecord({
-  user,
-  onAction,
-  warnUser,
-  setAccountStatus,
-}: {
-  user: AdminUser;
-  onAction: (action: () => Promise<unknown>) => Promise<void>;
-  warnUser: WarnUser;
-  setAccountStatus: SetAccountStatus;
-}) {
-  const nextStatus =
-    user.status === "banned" ? "active" : user.status === "restricted" ? "active" : "restricted";
-  return (
-    <Card className="admin-record-card">
-      <div>
-        <strong>
-          {user.first_name} {user.last_name}
-        </strong>
-        <span>{user.email}</span>
-        <small>
-          {user.school || "School not provided"} · {user.program || "Program not provided"} ·{" "}
-          {user.status} · {user.warning_count} warnings
-        </small>
-      </div>
-      <div className="admin-record-actions">
-        <ConfirmAction
-          description={`Warn ${user.first_name} ${user.last_name}? This will add a moderation warning to their account.`}
-          confirmLabel="Warn user"
-          reasonLabel="Optional warning reason"
-          onConfirm={(reason) =>
-            onAction(() => warnUser({ userId: user.user_id, reason: reason || "Admin warning" }))
-          }
-        >
-          <Button type="button" variant="outline">
-            <CircleAlert aria-hidden="true" /> Warn
-          </Button>
-        </ConfirmAction>
-        {nextStatus === "active" ? (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() =>
-              void onAction(() =>
-                setAccountStatus({
-                  userId: user.user_id,
-                  status: nextStatus,
-                  reason: `${nextStatus} by administrator`,
-                }),
-              )
-            }
-          >
-            Restore
-          </Button>
-        ) : (
-          <ConfirmAction
-            description={`Restrict ${user.first_name} ${user.last_name}? They will lose normal marketplace access until restored.`}
-            confirmLabel="Restrict"
-            onConfirm={() =>
-              onAction(() =>
-                setAccountStatus({
-                  userId: user.user_id,
-                  status: nextStatus,
-                  reason: `${nextStatus} by administrator`,
-                }),
-              )
-            }
-          >
-            <Button type="button" variant="outline">
-              Restrict
-            </Button>
-          </ConfirmAction>
-        )}
-        <ConfirmAction
-          description={`Ban ${user.first_name} ${user.last_name}? They will be blocked from CamFlea.`}
-          confirmLabel="Ban user"
-          onConfirm={() =>
-            onAction(() =>
-              setAccountStatus({
-                userId: user.user_id,
-                status: "banned",
-                reason: "Banned by administrator",
-              }),
-            )
-          }
-        >
-          <Button type="button" variant="outline">
-            <Ban aria-hidden="true" /> Ban
-          </Button>
-        </ConfirmAction>
-      </div>
-    </Card>
-  );
-}
-
-function ItemManagement({
-  listings,
-  onAction,
-  setListingFlags,
-  deleteListing,
-}: {
-  listings: AdminListing[];
-  onAction: (action: () => Promise<unknown>) => Promise<void>;
-  setListingFlags: SetListingFlags;
-  deleteListing: DeleteListing;
-}) {
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("all");
-  const [category, setCategory] = useState("all");
-  const [selectedListing, setSelectedListing] = useState<AdminListing | null>(null);
-  const categories = [...new Set(listings.map((listing) => listing.category))].sort();
-  const visibleListings = listings.filter(
-    (listing) =>
-      (!search.trim() ||
-        `${listing.title} ${listing.description}`
-          .toLowerCase()
-          .includes(search.trim().toLowerCase())) &&
-      (status === "all" || listing.status === status) &&
-      (category === "all" || listing.category === category),
-  );
-  return (
-    <section className="admin-table-section" aria-labelledby="item-management-heading">
-      <div className="admin-section-heading">
-        <div>
-          <p className="eyebrow">Legacy admin tab</p>
-          <h2 id="item-management-heading">Post & item management</h2>
-          <p>Review marketplace inventory, feature trusted posts, and remove unsafe listings.</p>
-        </div>
-      </div>
-      <div className="admin-filter-row">
-        <Label>
-          Search items
-          <Input
-            aria-label="Search items"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Title or description"
-          />
-        </Label>
-        <Label>
-          Status
-          <select
-            aria-label="Filter items by status"
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
-          >
-            <option value="all">All statuses</option>
-            <option value="available">Available</option>
-            <option value="reserved">Reserved</option>
-            <option value="sold">Sold</option>
-          </select>
-        </Label>
-        <Label>
-          Category
-          <select
-            aria-label="Filter items by category"
-            value={category}
-            onChange={(event) => setCategory(event.target.value)}
-          >
-            <option value="all">All categories</option>
-            {categories.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-        </Label>
-      </div>
-      <div className="admin-record-list">
-        {visibleListings.length ? (
-          visibleListings.map((listing) => (
-            <ItemRecord
-              key={listing.id}
-              listing={listing}
-              onAction={onAction}
-              setListingFlags={setListingFlags}
-              deleteListing={deleteListing}
-              onView={setSelectedListing}
-            />
-          ))
-        ) : (
-          <Card className="admin-empty-card">No listings match these filters.</Card>
-        )}
-      </div>
-      <AdminListingPreview
-        listing={selectedListing}
-        onClose={() => setSelectedListing(null)}
-      />
-    </section>
-  );
-}
-
-function ItemRecord({
-  listing,
-  onAction,
-  setListingFlags,
-  deleteListing,
-  onView,
-}: {
-  listing: AdminListing;
-  onAction: (action: () => Promise<unknown>) => Promise<void>;
-  setListingFlags: SetListingFlags;
-  deleteListing: DeleteListing;
-  onView: (listing: AdminListing) => void;
-}) {
-  return (
-    <Card className="admin-record-card">
-      <div>
-        <strong>{listing.title}</strong>
-        <span>
-          {listing.category} · {listing.condition} · {listing.status}
-        </span>
-        <small>
-          {listing.is_pinned ? "Pinned" : "Not pinned"} ·{" "}
-          {listing.is_verified ? "Verified" : "Unverified"}
-        </small>
-      </div>
-      <div className="admin-record-actions">
-        <Button type="button" variant="outline" onClick={() => onView(listing)}>
-          View listing
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() =>
-            void onAction(() =>
-              setListingFlags({
-                listingId: listing.id,
-                isPinned: !listing.is_pinned,
-                isVerified: listing.is_verified,
-              }),
-            )
-          }
-        >
-          <Pin aria-hidden="true" /> {listing.is_pinned ? "Unpin" : "Pin"}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() =>
-            void onAction(() =>
-              setListingFlags({
-                listingId: listing.id,
-                isPinned: listing.is_pinned,
-                isVerified: !listing.is_verified,
-              }),
-            )
-          }
-        >
-          {listing.is_verified ? "Unverify" : "Verify"}
-        </Button>
-        <ConfirmAction
-          description={`Remove "${listing.title}"? This deletes the listing for everyone.`}
-          confirmLabel="Remove listing"
-          onConfirm={() =>
-            onAction(() =>
-              deleteListing({ listingId: listing.id, reason: "Removed by administrator" }),
-            )
-          }
-        >
-          <Button type="button" variant="outline">
-            <Trash2 aria-hidden="true" /> Remove
-          </Button>
-        </ConfirmAction>
-      </div>
-    </Card>
-  );
 }
 
 function TransactionMonitoring({
@@ -756,36 +552,129 @@ function TransactionMonitoring({
 }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
-  const userNames = new Map(
-    users.map((user) => [user.user_id, `${user.first_name} ${user.last_name}`]),
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "updated">("newest");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const userNames = useMemo(
+    () => new Map(users.map((user) => [user.user_id, `${user.first_name} ${user.last_name}`.trim()])),
+    [users],
   );
-  const listingNames = new Map(listings.map((listing) => [listing.id, listing.title]));
-  const visibleTransactions = transactions.filter(
-    (transaction) =>
-      (status === "all" || transaction.status === status) &&
-      (!search.trim() ||
-        `${transaction.id} ${userNames.get(transaction.buyer_id) ?? ""} ${userNames.get(transaction.seller_id) ?? ""} ${listingNames.get(transaction.listing_id) ?? transaction.listing_title_snapshot ?? ""}`
-          .toLowerCase()
-          .includes(search.trim().toLowerCase())),
+  const listingNames = useMemo(
+    () => new Map(listings.map((listing) => [listing.id, listing.title])),
+    [listings],
   );
+
+  const statusList = useMemo(
+    () => [...new Set(transactions.map((transaction) => transaction.status))],
+    [transactions],
+  );
+
+  const statusCounts = useMemo(
+    () => ({
+      all: transactions.length,
+      pending: transactions.filter((t) => t.status === "pending").length,
+      accepted: transactions.filter((t) => t.status === "accepted").length,
+      completed: transactions.filter((t) => t.status === "completed").length,
+      cancelled: transactions.filter((t) => t.status === "cancelled").length,
+    }),
+    [transactions],
+  );
+
+  const visibleTransactions = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    const filtered = transactions.filter(
+      (transaction) =>
+        (status === "all" || transaction.status === status) &&
+        (!query ||
+          `${transaction.id} ${userNames.get(transaction.buyer_id) ?? ""} ${userNames.get(transaction.seller_id) ?? ""} ${listingNames.get(transaction.listing_id) ?? transaction.listing_title_snapshot ?? ""}`
+            .toLowerCase()
+            .includes(query)),
+    );
+
+    return [...filtered].sort((a, b) => {
+      if (sortBy === "oldest") {
+        return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+      }
+      if (sortBy === "updated") {
+        return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
+      }
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
+  }, [transactions, status, search, sortBy, userNames, listingNames]);
+
+  async function copyTransactionId(id: string) {
+    try {
+      await navigator.clipboard.writeText(id);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId((curr) => (curr === id ? null : curr)), 1500);
+    } catch {
+      // Clipboard may be unavailable in restricted contexts
+    }
+  }
+
   return (
     <section className="admin-table-section" aria-labelledby="transaction-monitoring-heading">
       <div className="admin-section-heading">
         <div>
-          <p className="eyebrow">Legacy admin tab</p>
+          <p className="eyebrow">TRANSACTION LEDGER</p>
           <h2 id="transaction-monitoring-heading">Transaction monitoring</h2>
-          <p>Search the full purchase flow, including participants and current status.</p>
+          <p>Search the full purchase flow, including participants, pricing snapshots, and status.</p>
+        </div>
+        <div className="admin-count-badge" aria-live="polite">
+          Showing <strong>{visibleTransactions.length}</strong> of{" "}
+          <strong>{transactions.length}</strong>
         </div>
       </div>
+
+      <div className="admin-chip-strip" role="group" aria-label="Quick transaction status filters">
+        {(
+          [
+            { id: "all", label: "All", count: statusCounts.all },
+            { id: "pending", label: "Pending", count: statusCounts.pending },
+            { id: "accepted", label: "Accepted", count: statusCounts.accepted },
+            { id: "completed", label: "Completed", count: statusCounts.completed },
+            { id: "cancelled", label: "Cancelled", count: statusCounts.cancelled },
+          ] as const
+        ).map((chip) => {
+          const active = status === chip.id;
+          return (
+            <button
+              key={chip.id}
+              type="button"
+              className={`admin-filter-chip${active ? " is-active" : ""}`}
+              aria-pressed={active}
+              onClick={() => setStatus(chip.id)}
+            >
+              <span>{chip.label}</span>
+              <span className="admin-filter-chip-count">{chip.count}</span>
+            </button>
+          );
+        })}
+      </div>
+
       <div className="admin-filter-row">
         <Label>
           Search transactions
-          <Input
-            aria-label="Search transactions"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="ID, buyer, seller, or item"
-          />
+          <div className="admin-search-input-wrap">
+            <Search aria-hidden="true" className="admin-search-icon" />
+            <Input
+              aria-label="Search transactions"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="ID, buyer, seller, or item"
+              className="admin-search-input"
+            />
+            {search ? (
+              <button
+                type="button"
+                aria-label="Clear transaction search"
+                className="admin-search-clear"
+                onClick={() => setSearch("")}
+              >
+                <X aria-hidden="true" size={14} />
+              </button>
+            ) : null}
+          </div>
         </Label>
         <Label>
           Status
@@ -795,20 +684,34 @@ function TransactionMonitoring({
             onChange={(event) => setStatus(event.target.value)}
           >
             <option value="all">All statuses</option>
-            {[...new Set(transactions.map((transaction) => transaction.status))].map((value) => (
+            {statusList.map((value) => (
               <option key={value}>{value}</option>
             ))}
           </select>
         </Label>
+        <Label>
+          Sort by
+          <select
+            aria-label="Sort transactions"
+            value={sortBy}
+            onChange={(event) => setSortBy(event.target.value as "newest" | "oldest" | "updated")}
+          >
+            <option value="newest">Newest created</option>
+            <option value="updated">Recently updated</option>
+            <option value="oldest">Oldest created</option>
+          </select>
+        </Label>
       </div>
+
       <div className="admin-transaction-table-wrap">
         <table className="admin-transaction-table">
           <thead>
             <tr>
               <th>Transaction</th>
+              <th>Item</th>
+              <th>Snapshot</th>
               <th>Buyer</th>
               <th>Seller</th>
-              <th>Item</th>
               <th>Status</th>
               <th>Created</th>
               <th>Updated</th>
@@ -817,15 +720,41 @@ function TransactionMonitoring({
           <tbody>
             {visibleTransactions.map((transaction) => (
               <tr key={transaction.id}>
-                <td>{transaction.id.slice(0, 8)}…</td>
+                <td>
+                  <div className="admin-tx-id-cell">
+                    <code>{transaction.id.slice(0, 8)}…</code>
+                    <button
+                      type="button"
+                      className="admin-copy-id-btn"
+                      aria-label={`Copy transaction ID ${transaction.id}`}
+                      onClick={() => void copyTransactionId(transaction.id)}
+                    >
+                      {copiedId === transaction.id ? (
+                        <Check aria-hidden="true" size={12} className="text-primary" />
+                      ) : (
+                        <Copy aria-hidden="true" size={12} />
+                      )}
+                    </button>
+                  </div>
+                </td>
+                <td className="admin-tx-item-cell">
+                  <strong>
+                    {listingNames.get(transaction.listing_id) ??
+                      transaction.listing_title_snapshot ??
+                      "Listing unavailable"}
+                  </strong>
+                  {transaction.cancellation_reason ? (
+                    <small>Reason: {transaction.cancellation_reason}</small>
+                  ) : null}
+                </td>
+                <td className="font-semibold text-primary">
+                  {formatSnapshotPrice(transaction)}
+                </td>
                 <td>{userNames.get(transaction.buyer_id) ?? "Unknown"}</td>
                 <td>{userNames.get(transaction.seller_id) ?? "Unknown"}</td>
                 <td>
-                  {listingNames.get(transaction.listing_id) ??
-                    transaction.listing_title_snapshot ??
-                    "Listing unavailable"}
+                  <StatusPill status={transaction.status} label={transaction.status} />
                 </td>
-                <td>{transaction.status}</td>
                 <td>{shortDate(transaction.created_at)}</td>
                 <td>{shortDate(transaction.updated_at)}</td>
               </tr>
@@ -842,25 +771,117 @@ function TransactionMonitoring({
 
 function ReportsCenter({
   reports,
+  users,
+  listings,
   onAction,
   reviewReport,
 }: {
   reports: AdminReport[];
-  onAction: (action: () => Promise<unknown>) => Promise<void>;
+  users: AdminUser[];
+  listings: AdminListing[];
+  onAction: (action: () => Promise<unknown>, successMessage?: string) => Promise<void>;
   reviewReport: ReviewReport;
 }) {
   const [status, setStatus] = useState("open");
-  const visibleReports = reports.filter((report) => status === "all" || report.status === status);
+  const [search, setSearch] = useState("");
+  const [previewListing, setPreviewListing] = useState<AdminListing | null>(null);
+
+  const userMap = useMemo(() => new Map(users.map((u) => [u.user_id, u])), [users]);
+  const listingMap = useMemo(() => new Map(listings.map((l) => [l.id, l])), [listings]);
+
+  const counts = useMemo(
+    () => ({
+      open: reports.filter((r) => r.status === "open").length,
+      reviewed: reports.filter((r) => r.status === "reviewed").length,
+      dismissed: reports.filter((r) => r.status === "dismissed").length,
+      all: reports.length,
+    }),
+    [reports],
+  );
+
+  const visibleReports = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return reports.filter((report) => {
+      if (status !== "all" && report.status !== status) return false;
+      if (!query) return true;
+      const reportedUser = report.reported_user_id ? userMap.get(report.reported_user_id) : null;
+      const reporter = userMap.get(report.reporter_id);
+      const listing = report.listing_id ? listingMap.get(report.listing_id) : null;
+      const haystack = `${report.reason} ${report.details ?? ""} ${
+        reportedUser ? `${reportedUser.first_name} ${reportedUser.last_name} ${reportedUser.email}` : ""
+      } ${reporter ? `${reporter.first_name} ${reporter.last_name}` : ""} ${
+        listing?.title ?? ""
+      }`.toLowerCase();
+      return haystack.includes(query);
+    });
+  }, [reports, status, search, userMap, listingMap]);
+
+  const previewSeller = previewListing ? userMap.get(previewListing.seller_id) : undefined;
+
   return (
     <section className="admin-table-section" aria-labelledby="reports-center-heading">
       <div className="admin-section-heading">
         <div>
-          <p className="eyebrow">Legacy admin tab</p>
-          <h2 id="reports-center-heading">Reports & violations center</h2>
-          <p>Review unresolved cases, record decisions, and reopen reports when needed.</p>
+          <p className="eyebrow">SAFETY &amp; TRUST</p>
+          <h2 id="reports-center-heading">Reports &amp; violations center</h2>
+          <p>Review unresolved cases, inspect reported targets, and record decisions.</p>
+        </div>
+        <div className="admin-count-badge" aria-live="polite">
+          Showing <strong>{visibleReports.length}</strong> of <strong>{reports.length}</strong>
         </div>
       </div>
-      <div className="admin-filter-row">
+
+      <div className="admin-chip-strip" role="group" aria-label="Quick report status filters">
+        {(
+          [
+            { id: "open", label: "Open", count: counts.open },
+            { id: "reviewed", label: "Reviewed", count: counts.reviewed },
+            { id: "dismissed", label: "Dismissed", count: counts.dismissed },
+            { id: "all", label: "All reports", count: counts.all },
+          ] as const
+        ).map((chip) => {
+          const active = status === chip.id;
+          return (
+            <button
+              key={chip.id}
+              type="button"
+              className={`admin-filter-chip${active ? " is-active" : ""}${
+                chip.id === "open" && chip.count > 0 ? " is-warn" : ""
+              }`}
+              aria-pressed={active}
+              onClick={() => setStatus(chip.id)}
+            >
+              <span>{chip.label}</span>
+              <span className="admin-filter-chip-count">{chip.count}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="admin-filter-row admin-filter-row-reports">
+        <Label>
+          Search reports
+          <div className="admin-search-input-wrap">
+            <Search aria-hidden="true" className="admin-search-icon" />
+            <Input
+              aria-label="Search reports"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Violation reason, details, user, or listing"
+              className="admin-search-input"
+            />
+            {search ? (
+              <button
+                type="button"
+                aria-label="Clear report search"
+                className="admin-search-clear"
+                onClick={() => setSearch("")}
+              >
+                <X aria-hidden="true" size={14} />
+              </button>
+            ) : null}
+          </div>
+        </Label>
         <Label>
           Status
           <select
@@ -875,59 +896,142 @@ function ReportsCenter({
           </select>
         </Label>
       </div>
+
       <div className="admin-record-list">
         {visibleReports.length ? (
-          visibleReports.map((report) => (
-            <Card key={report.id} className="admin-record-card">
-              <div>
-                <strong>{report.reason}</strong>
-                <span>{report.details || "No details provided"}</span>
-                <small>
-                  {report.status} · {shortDate(report.created_at)}
-                </small>
-              </div>
-              <div className="admin-record-actions">
-                {report.status === "open" ? (
-                  <>
+          visibleReports.map((report) => {
+            const reportedUser = report.reported_user_id
+              ? userMap.get(report.reported_user_id)
+              : null;
+            const reporter = userMap.get(report.reporter_id);
+            const targetListing = report.listing_id ? listingMap.get(report.listing_id) : null;
+            const targetKind = report.listing_id
+              ? "Listing report"
+              : report.reported_user_id
+                ? "User report"
+                : "Community report";
+
+            return (
+              <Card
+                key={report.id}
+                className={`admin-report-card${report.status === "open" ? " is-open" : ""}`}
+              >
+                <div className="admin-report-card-body">
+                  <div className="admin-report-card-top">
+                    <div className="admin-report-badges">
+                      <StatusPill status={report.status} label={report.status} />
+                      <span className="admin-meta-tag">
+                        <Flag aria-hidden="true" size={11} className="inline mr-1" />
+                        {targetKind}
+                      </span>
+                    </div>
+                    <span className="admin-record-timestamp">
+                      <Calendar aria-hidden="true" size={13} />
+                      {shortDate(report.created_at)}
+                    </span>
+                  </div>
+
+                  <strong className="admin-report-reason">{report.reason}</strong>
+                  <p className="admin-report-details">
+                    {report.details || "No additional details provided."}
+                  </p>
+
+                  <div className="admin-report-context">
+                    {targetListing ? (
+                      <span className="admin-report-target-chip">
+                        <Package aria-hidden="true" size={13} />
+                        Listing: <strong>{targetListing.title}</strong>
+                      </span>
+                    ) : null}
+                    {reportedUser ? (
+                      <span className="admin-report-target-chip">
+                        <UserRound aria-hidden="true" size={13} />
+                        Reported account:{" "}
+                        <strong>
+                          {reportedUser.first_name} {reportedUser.last_name}
+                        </strong>
+                      </span>
+                    ) : null}
+                    {reporter ? (
+                      <span className="admin-report-target-chip">
+                        <ArrowRight aria-hidden="true" size={13} />
+                        Submitted by {reporter.first_name} {reporter.last_name}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="admin-record-actions">
+                  {targetListing ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setPreviewListing(targetListing)}
+                    >
+                      <Eye aria-hidden="true" /> Preview listing
+                    </Button>
+                  ) : null}
+                  {report.status === "open" ? (
+                    <>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="admin-btn-restore"
+                        onClick={() =>
+                          void onAction(
+                            () => reviewReport({ id: report.id, status: "reviewed" }),
+                            "Report marked as reviewed.",
+                          )
+                        }
+                      >
+                        <CheckCircle2 aria-hidden="true" /> Mark reviewed
+                      </Button>
+                      <ConfirmAction
+                        description="Dismiss this report? It will be closed without action."
+                        confirmLabel="Dismiss report"
+                        onConfirm={() =>
+                          onAction(
+                            () => reviewReport({ id: report.id, status: "dismissed" }),
+                            "Report dismissed.",
+                          )
+                        }
+                      >
+                        <Button type="button" variant="outline" className="admin-btn-ban">
+                          <XCircle aria-hidden="true" /> Dismiss
+                        </Button>
+                      </ConfirmAction>
+                    </>
+                  ) : (
                     <Button
                       type="button"
                       variant="outline"
                       onClick={() =>
-                        void onAction(() => reviewReport({ id: report.id, status: "reviewed" }))
+                        void onAction(
+                          () => reviewReport({ id: report.id, status: "open" }),
+                          "Report reopened.",
+                        )
                       }
                     >
-                      Mark reviewed
+                      <RotateCcw aria-hidden="true" /> Reopen
                     </Button>
-                    <ConfirmAction
-                      description="Dismiss this report? It will be closed without action."
-                      confirmLabel="Dismiss report"
-                      onConfirm={() =>
-                        onAction(() => reviewReport({ id: report.id, status: "dismissed" }))
-                      }
-                    >
-                      <Button type="button" variant="outline">
-                        Dismiss
-                      </Button>
-                    </ConfirmAction>
-                  </>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() =>
-                      void onAction(() => reviewReport({ id: report.id, status: "open" }))
-                    }
-                  >
-                    Reopen
-                  </Button>
-                )}
-              </div>
-            </Card>
-          ))
+                  )}
+                </div>
+              </Card>
+            );
+          })
         ) : (
           <Card className="admin-empty-card">No reports in this view.</Card>
         )}
       </div>
+
+      <AdminListingPreview
+        listing={previewListing}
+        sellerName={
+          previewSeller ? `${previewSeller.first_name} ${previewSeller.last_name}`.trim() : undefined
+        }
+        sellerSchool={previewSeller?.school ?? null}
+        onClose={() => setPreviewListing(null)}
+      />
     </section>
   );
 }
