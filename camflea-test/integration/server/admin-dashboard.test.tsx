@@ -12,14 +12,13 @@ import {
 } from "@/features/admin/admin-dashboard-data";
 
 const supabaseMocks = vi.hoisted(() => ({
-  createSignedUrl: vi.fn(),
-  from: vi.fn(),
+  invoke: vi.fn(),
 }));
 const toastMock = vi.hoisted(() => ({
   success: vi.fn(),
 }));
 vi.mock("@/integrations/supabase/client", () => ({
-  supabase: { storage: { from: supabaseMocks.from } },
+  supabase: { functions: { invoke: supabaseMocks.invoke } },
 }));
 
 vi.mock("@/lib/notifications", () => ({ showSuccessToast: toastMock.success }));
@@ -400,9 +399,8 @@ describe("AdminDashboard", () => {
 
   it("resolves storage photo paths through signed URLs", async () => {
     const photoListing = { ...listing, photos: ["private/book-front.png"] } as AdminListing;
-    supabaseMocks.from.mockReturnValue({ createSignedUrl: supabaseMocks.createSignedUrl });
-    supabaseMocks.createSignedUrl.mockResolvedValue({
-      data: { signedUrl: "https://signed.example.test/book-front.png" },
+    supabaseMocks.invoke.mockResolvedValue({
+      data: { "private/book-front.png": "https://signed.example.test/book-front.png" },
       error: null,
     });
     renderItemsDashboard({ listings: [photoListing] });
@@ -413,7 +411,10 @@ describe("AdminDashboard", () => {
       "src",
       "https://signed.example.test/book-front.png",
     );
-    expect(supabaseMocks.createSignedUrl).toHaveBeenCalledWith("private/book-front.png", 3600);
+    expect(supabaseMocks.invoke).toHaveBeenCalledWith("storage-signed-urls", {
+      method: "POST",
+      body: { paths: ["private/book-front.png"] },
+    });
   });
 
   it("closes the listing preview from its close control", async () => {
