@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { AlertCircle, Check, ShieldCheck } from "lucide-react";
+import { AlertCircle, Calendar, Check, Flag, ShieldCheck } from "lucide-react";
 
+import { StatusPill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -92,28 +93,31 @@ export function AdminReportQueue({
   return (
     <section className="admin-report-page content-view">
       <header className="admin-report-header page-heading">
-        <ShieldCheck aria-hidden="true" className="mt-1 shrink-0" />
+        <div className="admin-report-header-icon" aria-hidden="true">
+          <ShieldCheck size={24} />
+        </div>
         <div>
-          <p className="text-sm font-medium text-green-50">CamFlea safety desk</p>
-          <h1 className="mt-1 text-2xl font-semibold">Community reports</h1>
-          <p className="mt-2 max-w-2xl text-sm text-green-50">
+          <p className="eyebrow">CamFlea safety desk</p>
+          <h1 className="mt-1 font-display text-2xl font-semibold sm:text-3xl">
+            Community reports
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
             Review reports from students and record a decision for the community.
           </p>
         </div>
       </header>
 
-      <section className="admin-report-section space-y-4" aria-labelledby="report-list-heading">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <section className="admin-table-section space-y-4" aria-labelledby="report-list-heading">
+        <div className="admin-section-heading">
           <div>
-            <h2 id="report-list-heading" className="text-xl font-semibold">
-              Report queue
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Only report details needed for review are shown.
-            </p>
+            <p className="eyebrow">MODERATION QUEUE</p>
+            <h2 id="report-list-heading">Report queue</h2>
+            <p>Only report details needed for review are shown.</p>
           </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="report-status">Filter by status</Label>
+          <div className="grid gap-1.5 min-w-[170px]">
+            <Label htmlFor="report-status" className="text-xs font-bold text-muted-foreground">
+              Filter by status
+            </Label>
             <select
               id="report-status"
               value={status}
@@ -123,7 +127,7 @@ export function AdminReportQueue({
                 setPage(0);
                 setStatus(event.target.value as ReportQueueFilters["status"]);
               }}
-              className="h-9 rounded-md border bg-background px-3 text-sm"
+              className="h-10 rounded-lg border border-input bg-white px-3 text-sm font-medium"
             >
               <option value="open">Open</option>
               <option value="reviewed">Reviewed</option>
@@ -133,11 +137,8 @@ export function AdminReportQueue({
         </div>
 
         {error ? (
-          <div
-            role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm"
-          >
-            <span className="flex items-center gap-2">
+          <div className="admin-alert" role="alert">
+            <span>
               <AlertCircle aria-hidden="true" className="size-4" />
               {error}
             </span>
@@ -147,30 +148,32 @@ export function AdminReportQueue({
           </div>
         ) : null}
         {notice ? (
-          <p role="status" className="text-sm text-green-800">
+          <p role="status" className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-2.5 text-sm font-medium text-primary">
             {notice}
           </p>
         ) : null}
         {loading && reports.length === 0 ? <p role="status">Loading community reports…</p> : null}
 
         {!loading && !error && reports.length === 0 ? (
-          <Card className="rounded-2xl p-8 text-center text-muted-foreground">
-            No reports in this view.
-          </Card>
+          <Card className="admin-empty-card">No reports in this view.</Card>
         ) : null}
 
-        <div className="grid gap-3">
+        <div className="admin-record-list">
           {reports.map((report) => (
-            <Card key={report.id} className="rounded-2xl p-4 sm:p-5">
-              <article className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+            <Card
+              key={report.id}
+              className={`admin-report-card${report.status === "open" ? " is-open" : ""}`}
+            >
+              <article className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start w-full">
                 <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-semibold">{report.reason}</h3>
-                    <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-800">
-                      {report.status}
+                    <StatusPill status={report.status} label={report.status} />
+                    <span className="admin-meta-tag">
+                      <Flag aria-hidden="true" size={11} className="inline mr-1" />
+                      {reportTarget(report)}
                     </span>
-                    <span className="text-xs text-muted-foreground">{reportTarget(report)}</span>
                   </div>
+                  <h3 className="font-semibold text-base text-foreground">{report.reason}</h3>
                   {report.details ? (
                     <p className="whitespace-pre-wrap text-sm text-muted-foreground">
                       {report.details}
@@ -179,9 +182,10 @@ export function AdminReportQueue({
                     <p className="text-sm text-muted-foreground">No additional details provided.</p>
                   )}
                   <time
-                    className="block text-xs text-muted-foreground"
+                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
                     dateTime={report.created_at}
                   >
+                    <Calendar aria-hidden="true" size={12} />
                     {new Intl.DateTimeFormat("en-PH", {
                       dateStyle: "medium",
                       timeStyle: "short",
@@ -192,6 +196,7 @@ export function AdminReportQueue({
                   <Button
                     type="button"
                     variant="outline"
+                    className="admin-btn-restore shrink-0"
                     disabled={reviewingId !== null}
                     onClick={() => void markReviewed(report.id)}
                   >
@@ -205,7 +210,7 @@ export function AdminReportQueue({
         </div>
 
         {hasMore ? (
-          <div className="flex justify-center">
+          <div className="flex justify-center pt-2">
             <Button
               type="button"
               variant="outline"
