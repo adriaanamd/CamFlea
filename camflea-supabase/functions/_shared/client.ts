@@ -1,0 +1,71 @@
+import { createClient, type SupabaseClient, type User } from "npm:@supabase/supabase-js@2";
+
+export class ApiError extends Error {
+  constructor(message: string, readonly status = 400) {
+    super(message);
+  }
+}
+
+export type AuthContext = {
+  db: SupabaseClient;
+  user: User | null;
+};
+
+/**
+ * Creates a request-scoped Supabase client that forwards the caller's Authorization
+ * header so Postgres Row Level Security and RPC checks remain authoritative.
+ */
+export function createRequestClient(req: Request): SupabaseClient {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+  const authorization = req.headers.get("Authorization") ?? "";
+
+  return createClient(supabaseUrl, supabaseAnonKey, {
+    global: { headers: { Authorization: authorization } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+export async function getAuthContext(req: Request): Promise<AuthContext> {
+  const db = createRequestClient(req);
+  const authorization = req.headers.get("Authorization") ?? "";
+  const token = authorization.replace(/^Bearer\s+/i, "");
+  if (!token) return { db, user: null };
+
+  const { data } = await db.auth.getUser(token);
+  return { db, user: data.user ?? null };
+}
+
+export function requireUser(ctx: AuthContext): User {
+  if (!ctx.user) throw new ApiError("Sign in to continue.", 401);
+  return ctx.user;
+}
+
+export function unwrap<T>(result: { data: T; error: { message: string } | null }): T {
+  if (result.error) throw new ApiError(result.error.message);
+  return result.data;
+}
+
+export async function hasRole(
+  db: SupabaseClient,
+  userId: string,
+  role: "admin" | "moderator",
+) {
+  const { data, error } = await db.rpc("has_role", {
+    _user_id: userId,
+    _role: role,
+  });
+  return { value: data === true, failed: Boolean(error) };
+}
+
+export async function requireStaff(ctx: AuthContext): Promise<User> {
+  const user = requireUser(ctx);
+  const [admin, moderator] = await Promise.all([
+    hasRole(ctx.db, user.id, "admin"),
+    hasRole(ctx.db, user.id, "moderator"),
+  ]);
+  if (!admin.value && !moderator.value) {
+    throw new ApiError("Staff access only.", 403);
+  }
+  return user;
+}
