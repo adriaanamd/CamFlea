@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useOptionalAccountStatus } from "@/components/account-status-context";
-import { supabase } from "@/integrations/supabase/client";
+import { camfleaApi, currentUserId, subscribeToTables } from "@/lib/camflea-api";
 import type { Tables } from "@/integrations/supabase/types";
 import { listConversations, listThread, markThreadRead, sendMessage } from "./api";
 import { ConversationList, type Conversation } from "./conversation-list";
@@ -28,8 +28,8 @@ export function MessagePage() {
   }, []);
   useEffect(() => {
     let alive = true;
-    void supabase.auth.getUser().then(({ data }) => {
-      if (alive) setUserId(data.user?.id ?? "");
+    void currentUserId().then((id) => {
+      if (alive) setUserId(id ?? "");
     });
     void reload();
     return () => {
@@ -82,19 +82,13 @@ export function MessagePage() {
   useEffect(() => {
     if (!selected) return;
     void refreshThread();
-    const channel = supabase
-      .channel(`messages-${selected}`)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "marketplace_messages" },
-        refreshOnMessageEvent(() => {
-          void refreshThread();
-        }),
-      )
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
+    return subscribeToTables(
+      `messages-${selected}`,
+      ["marketplace_messages"],
+      refreshOnMessageEvent(() => {
+        void refreshThread();
+      }),
+    );
   }, [selected, refreshThread]);
   async function submit(body: string) {
     if (messagesDisabled || !selected) return;
@@ -113,32 +107,20 @@ export function MessagePage() {
       (id) => id !== userId,
     );
     if (!ids.length) return;
-    void supabase
-      .from("student_profiles")
-      .select("user_id,first_name,last_name")
-      .in("user_id", ids)
-      .then(({ data }) =>
-        setProfiles(
-          Object.fromEntries(
-            (data ?? []).map((p) => [p.user_id, `${p.first_name} ${p.last_name}`.trim()]),
-          ),
-        ),
-      );
+    void camfleaApi
+      .profileNames(ids)
+      .then(setProfiles)
+      .catch(() => undefined);
   }, [rows, userId]);
   useEffect(() => {
     const ids = [
       ...new Set(rows.map((row) => row.listing_id).filter((id): id is string => Boolean(id))),
     ];
     if (!ids.length) return;
-    void supabase
-      .from("marketplace_listings")
-      .select("id,title")
-      .in("id", ids)
-      .then(({ data }) =>
-        setListingTitles(
-          Object.fromEntries((data ?? []).map((listing) => [listing.id, listing.title])),
-        ),
-      );
+    void camfleaApi
+      .listingTitles(ids)
+      .then(setListingTitles)
+      .catch(() => undefined);
   }, [rows]);
   return (
     <main className="messages-page content-view">

@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { StatusPill } from "@/components/status-pill";
 import { formatListingPrice } from "@/features/browse/domain";
 import type { AdminListing } from "@/features/admin/admin-dashboard-data";
-import { supabase } from "@/integrations/supabase/client";
+import { resolvePhotoUrls } from "@/lib/camflea-api";
 
 export function AdminListingPreview({
   listing,
@@ -33,15 +33,7 @@ export function AdminListingPreview({
         active = false;
       };
     }
-    void Promise.all(
-      listing.photos.map(async (photo) => {
-        if (/^https?:\/\//i.test(photo)) return photo;
-        const { data } = await supabase.storage
-          .from("camflea-listings")
-          .createSignedUrl(photo, 3600);
-        return data?.signedUrl ?? null;
-      }),
-    ).then((urls) => {
+    void resolvePhotoUrls(listing.photos).then((urls) => {
       if (active) setPhotoUrls(urls);
     });
     return () => {

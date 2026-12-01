@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 
 import { filterAndSortListings, formatListingPrice } from "@/features/browse/domain";
-import { supabase } from "@/integrations/supabase/client";
+import { camfleaApi, resolvePhotoUrls } from "@/lib/camflea-api";
 import type { Tables } from "@/integrations/supabase/types";
 import { LISTING_CATEGORIES, LISTING_CONDITIONS } from "@/lib/domain/listings";
 
@@ -165,18 +165,7 @@ const transactionSteps = [
 ] as const;
 
 async function loadLandingListings(): Promise<LandingListing[]> {
-  const { data, error } = await supabase
-    .from("marketplace_listings")
-    .select(
-      "id,title,description,category,condition,meeting_place,price_type,price,price_min,price_max,photos,seller_id,status,is_pinned,is_verified,created_at,updated_at",
-    )
-    .eq("status", "available")
-    .order("is_pinned", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(60);
-
-  if (error) throw error;
-  return data ?? [];
+  return camfleaApi.landingListings();
 }
 
 function useListingPhotoUrl(path: string | undefined) {
@@ -190,11 +179,9 @@ function useListingPhotoUrl(path: string | undefined) {
       return;
     }
     let active = true;
-    void supabase.storage
-      .from("camflea-listings")
-      .createSignedUrl(path, 3600)
-      .then(({ data }) => {
-        if (active) setUrl(data?.signedUrl ?? null);
+    void resolvePhotoUrls([path])
+      .then(([signed]) => {
+        if (active) setUrl(signed ?? null);
       })
       .catch(() => {
         if (active) setUrl(null);
@@ -467,16 +454,14 @@ export function LandingPage({
   // Signed-in students skip the landing page and go straight to the marketplace.
   useEffect(() => {
     let active = true;
-    void supabase.auth.getUser().then(async ({ data }) => {
-      if (!active || !data.user) return;
-      const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
-        _user_id: data.user.id,
-        _role: "admin",
-      });
-      if (active && !roleError) {
-        void navigate({ to: isAdmin ? "/admin" : "/browse", replace: true });
-      }
-    });
+    void camfleaApi
+      .roleRedirect()
+      .then((result) => {
+        if (active && result.user && !result.roleCheckFailed) {
+          void navigate({ to: result.isAdmin ? "/admin" : "/browse", replace: true });
+        }
+      })
+      .catch(() => undefined);
     return () => {
       active = false;
     };

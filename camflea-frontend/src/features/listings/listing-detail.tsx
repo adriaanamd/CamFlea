@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, MapPin, UserRound } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { formatListingPrice } from "@/features/browse/domain";
-import { supabase } from "@/integrations/supabase/client";
+import { resolvePhotoUrls } from "@/lib/camflea-api";
 import { useOptionalAccountStatus } from "@/components/account-status-context";
 import { StatusPill } from "@/components/status-pill";
 export function ListingDetail({
@@ -25,15 +25,7 @@ export function ListingDetail({
   useEffect(() => {
     let active = true;
     setSelected(0);
-    void Promise.all(
-      listing.photos.map(async (photo) => {
-        if (/^https?:\/\//.test(photo)) return photo;
-        const { data } = await supabase.storage
-          .from("camflea-listings")
-          .createSignedUrl(photo, 3600);
-        return data?.signedUrl ?? null;
-      }),
-    ).then((urls) => {
+    void resolvePhotoUrls(listing.photos).then((urls) => {
       if (active) setPhotoUrls(urls);
     });
     return () => {

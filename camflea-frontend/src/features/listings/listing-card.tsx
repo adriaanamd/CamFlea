@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import type { Tables } from "@/integrations/supabase/types";
-import { supabase } from "@/integrations/supabase/client";
+import { resolvePhotoUrls } from "@/lib/camflea-api";
 import { formatListingPrice } from "@/features/browse/domain";
 import { StatusPill } from "@/components/status-pill";
 
@@ -19,12 +19,9 @@ export function ListingCard({
   useEffect(() => {
     if (!path || /^https?:\/\//.test(path)) return;
     let active = true;
-    void supabase.storage
-      .from("camflea-listings")
-      .createSignedUrl(path, 3600)
-      .then(({ data }) => {
-        if (active) setImage(data?.signedUrl ?? null);
-      });
+    void resolvePhotoUrls([path]).then(([url]) => {
+      if (active) setImage(url ?? null);
+    });
     return () => {
       active = false;
     };
