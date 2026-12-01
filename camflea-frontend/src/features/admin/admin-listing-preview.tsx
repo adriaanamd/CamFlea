@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BadgeCheck, Calendar, MapPin, Package, Pin, UserRound } from "lucide-react";
 
 import {
   Dialog,
@@ -17,9 +18,13 @@ import { resolvePhotoUrls } from "@/lib/camflea-api";
 
 export function AdminListingPreview({
   listing,
+  sellerName,
+  sellerSchool,
   onClose,
 }: {
   listing: AdminListing | null;
+  sellerName?: string | undefined;
+  sellerSchool?: string | null | undefined;
   onClose: () => void;
 }) {
   const [selectedPhoto, setSelectedPhoto] = useState(0);
@@ -48,22 +53,46 @@ export function AdminListingPreview({
         {listing ? (
           <>
             <DialogHeader>
-              <DialogTitle>{listing.title}</DialogTitle>
+              <div className="flex flex-wrap items-center gap-2 pr-8">
+                <DialogTitle className="font-display text-2xl">{listing.title}</DialogTitle>
+                {listing.is_pinned ? (
+                  <span className="admin-flag-badge admin-flag-badge-pinned">
+                    <Pin aria-hidden="true" size={11} />
+                    Pinned
+                  </span>
+                ) : null}
+                {listing.is_verified ? (
+                  <span className="admin-flag-badge admin-flag-badge-verified">
+                    <BadgeCheck aria-hidden="true" size={12} />
+                    Verified
+                  </span>
+                ) : null}
+              </div>
               <DialogDescription>Listing preview</DialogDescription>
             </DialogHeader>
             <div className="admin-listing-preview-layout">
               <div className="admin-listing-preview-gallery">
-                {selectedPhotoUrl ? (
-                  <img
-                    className="admin-listing-preview-main-image"
-                    src={selectedPhotoUrl}
-                    alt={`${listing.title} photo ${selectedPhoto + 1}`}
-                  />
-                ) : (
-                  <div className="admin-listing-preview-placeholder">
-                    {listing.photos.length > 0 ? "Loading photos…" : "No photos available"}
-                  </div>
-                )}
+                <div className="admin-listing-preview-stage">
+                  {selectedPhotoUrl ? (
+                    <img
+                      className="admin-listing-preview-main-image"
+                      src={selectedPhotoUrl}
+                      alt={`${listing.title} photo ${selectedPhoto + 1}`}
+                    />
+                  ) : (
+                    <div className="admin-listing-preview-placeholder">
+                      <Package aria-hidden="true" size={28} />
+                      <span>
+                        {listing.photos.length > 0 ? "Loading photos…" : "No photos available"}
+                      </span>
+                    </div>
+                  )}
+                  {listing.photos.length > 1 ? (
+                    <span className="admin-listing-preview-counter">
+                      {selectedPhoto + 1} / {listing.photos.length}
+                    </span>
+                  ) : null}
+                </div>
                 {listing.photos.length > 0 ? (
                   <div className="admin-listing-preview-thumbnails">
                     {listing.photos.map((photo, index) => (
@@ -86,20 +115,47 @@ export function AdminListingPreview({
                 ) : null}
               </div>
               <div className="admin-listing-preview-details">
-                <p>{listing.category}</p>
-                <p>{listing.condition}</p>
-                <p className="admin-listing-preview-price">{formatListingPrice(listing)}</p>
-                <p>
-                  <strong>Status:</strong>{" "}
-                  <StatusPill status={listing.status} label={listing.status} />
-                </p>
-                <div>
+                <div className="admin-listing-preview-tags">
+                  <span className="admin-meta-tag">{listing.category}</span>
+                  <span className="admin-meta-tag">{listing.condition}</span>
+                </div>
+
+                <div className="admin-listing-preview-price-box">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Listed price
+                  </span>
+                  <p className="admin-listing-preview-price">{formatListingPrice(listing)}</p>
+                </div>
+
+                <div className="admin-listing-preview-meta-grid">
+                  <p>
+                    <strong>Status:</strong>{" "}
+                    <StatusPill status={listing.status} label={listing.status} />
+                  </p>
+                  <p>
+                    <MapPin aria-hidden="true" size={14} className="inline mr-1 text-primary" />
+                    <strong>Meet-up place:</strong> {listing.meeting_place}
+                  </p>
+                  {sellerName ? (
+                    <p>
+                      <UserRound aria-hidden="true" size={14} className="inline mr-1 text-primary" />
+                      <strong>Seller:</strong> {sellerName}
+                      {sellerSchool ? ` (${sellerSchool})` : ""}
+                    </p>
+                  ) : null}
+                  <p>
+                    <Calendar aria-hidden="true" size={14} className="inline mr-1 text-primary" />
+                    <strong>Posted:</strong>{" "}
+                    {new Intl.DateTimeFormat("en-PH", { dateStyle: "medium" }).format(
+                      new Date(listing.created_at),
+                    )}
+                  </p>
+                </div>
+
+                <div className="admin-listing-preview-description">
                   <h3>Description</h3>
                   <p>{listing.description}</p>
                 </div>
-                <p>
-                  <strong>Meet-up place:</strong> {listing.meeting_place}
-                </p>
               </div>
             </div>
             <DialogFooter>
