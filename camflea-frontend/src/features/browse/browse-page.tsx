@@ -57,7 +57,7 @@ export function BrowsePage({
     query: "",
     category: "all",
     condition: "all",
-    sort: "newest",
+    sort: "recommended",
   });
   const results = useMemo(
     () => filterAndSortListings(listings as BrowseListing[], options),
@@ -182,7 +182,7 @@ export function BrowsePage({
             type="button"
             className="mt-4 rounded-full border px-4 py-2 text-sm font-semibold text-primary hover:bg-accent"
             onClick={() =>
-              setOptions({ query: "", category: "all", condition: "all", sort: "newest" })
+              setOptions({ query: "", category: "all", condition: "all", sort: "recommended" })
             }
           >
             Clear filters

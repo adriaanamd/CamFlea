@@ -17,11 +17,11 @@ export function FilterRail({
 }: {
   category: string;
   condition: string;
-  sort: "newest" | "price-low" | "price-high";
+  sort: "recommended" | "newest" | "price-low" | "price-high";
   availableOnly?: boolean;
   onCategoryChange: (value: string) => void;
   onConditionChange: (value: string) => void;
-  onSortChange: (value: "newest" | "price-low" | "price-high") => void;
+  onSortChange: (value: "recommended" | "newest" | "price-low" | "price-high") => void;
   onAvailableOnlyChange?: (value: boolean) => void;
   onReset: () => void;
 }) {
@@ -68,6 +68,7 @@ export function FilterRail({
             onChange={(event) => onSortChange(event.target.value as typeof sort)}
             className="h-9 rounded-md border bg-background px-3 text-sm"
           >
+            <option value="recommended">Recommended for you</option>
             <option value="newest">Newest first</option>
             <option value="price-low">Price: low to high</option>
             <option value="price-high">Price: high to low</option>

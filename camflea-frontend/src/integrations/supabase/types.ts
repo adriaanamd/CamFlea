@@ -526,6 +526,10 @@ export type Database = {
           warning_count: number
         }[]
       }
+      marketplace_intelligence_signals: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       marketplace_add_to_cart: {
         Args: { _listing_id: string }
         Returns: string

@@ -25,7 +25,7 @@ export type BrowseOptions = {
   query: string;
   category: string;
   condition: string;
-  sort: "newest" | "price-low" | "price-high";
+  sort: "recommended" | "newest" | "price-low" | "price-high";
   availableOnly?: boolean;
 };
 
@@ -67,6 +67,7 @@ export function filterAndSortListings<T extends BrowseListing>(
   });
 
   return filtered.sort((left, right) => {
+    if (options.sort === "recommended") return 0;
     if (options.sort === "newest") return right.created_at.localeCompare(left.created_at);
     const leftPrice = comparablePrice(left);
     const rightPrice = comparablePrice(right);

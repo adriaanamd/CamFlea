@@ -447,7 +447,7 @@ export function LandingPage({
   const [category, setCategory] = useState<string>("all");
   const [condition, setCondition] = useState<string>("all");
   const [meetupSpot, setMeetupSpot] = useState<string>("all");
-  const [sort, setSort] = useState<"newest" | "price-low" | "price-high">("newest");
+  const [sort, setSort] = useState<"recommended" | "newest" | "price-low" | "price-high">("recommended");
   const [visibleCount, setVisibleCount] = useState(12);
   const [quickViewListing, setQuickViewListing] = useState<LandingListing | null>(null);
 
@@ -526,12 +526,7 @@ export function LandingPage({
   }, [listings, query, category, condition, sort, meetupSpot]);
 
   const spotlightListing = useMemo(() => {
-    return (
-      listings.find((item) => item.is_pinned && item.price_type !== "hidden") ??
-      listings.find((item) => item.is_verified && item.price_type !== "hidden") ??
-      listings[0] ??
-      null
-    );
+    return listings[0] ?? null;
   }, [listings]);
 
   const hasActiveFilters =
@@ -542,7 +537,7 @@ export function LandingPage({
     setCategory("all");
     setCondition("all");
     setMeetupSpot("all");
-    setSort("newest");
+    setSort("recommended");
     setVisibleCount(12);
   }
 
@@ -992,10 +987,11 @@ export function LandingPage({
                   aria-label="Sort listings"
                   value={sort}
                   onChange={(event) =>
-                    setSort(event.target.value as "newest" | "price-low" | "price-high")
+                    setSort(event.target.value as "recommended" | "newest" | "price-low" | "price-high")
                   }
                 >
-                  <option value="newest">Featured & newest</option>
+                  <option value="recommended">Recommended for you</option>
+                  <option value="newest">Newest</option>
                   <option value="price-low">Price: low to high</option>
                   <option value="price-high">Price: high to low</option>
                 </select>

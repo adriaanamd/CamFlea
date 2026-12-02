@@ -38,7 +38,7 @@ describe("Edge Function transport", () => {
   it("routes domain calls to dedicated Edge Functions instead of a monolith", async () => {
     invokeMock.mockResolvedValue({ data: { listings: [], sellers: {} }, error: null });
     await camfleaApi.browseListings();
-    expect(invokeMock).toHaveBeenCalledWith("listings-list?scope=browse", { method: "GET" });
+    expect(invokeMock).toHaveBeenCalledWith("intelligence-feed?scope=browse", { method: "GET" });
 
     invokeMock.mockResolvedValue({ data: { ok: true }, error: null });
     await camfleaApi.addToCart("listing-1");

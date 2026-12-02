@@ -12,6 +12,9 @@ verify_jwt = false
 [functions.listings-list]
 verify_jwt = false
 
+[functions.intelligence-feed]
+verify_jwt = false
+
 [functions.marketplace-bootstrap]
 verify_jwt = false
 

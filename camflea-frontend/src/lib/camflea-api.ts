@@ -48,12 +48,12 @@ export const camfleaApi = {
     ),
   bootstrap: () => invokeFunction<Bootstrap>("marketplace-bootstrap"),
   landingListings: () =>
-    invokeFunction<Listing[]>("listings-list", { searchParams: { scope: "landing" } }),
+    invokeFunction<Listing[]>("intelligence-feed", { searchParams: { scope: "landing" } }),
   browseListings: () =>
     invokeFunction<{
       listings: Listing[];
       sellers: Record<string, { name: string; school: string | null }>;
-    }>("listings-list", { searchParams: { scope: "browse" } }),
+    }>("intelligence-feed", { searchParams: { scope: "browse" } }),
   getListing: (id: string) =>
     invokeFunction<{ listing: Listing | null; seller: string | null }>("listings-get", {
       searchParams: { id },

@@ -80,7 +80,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All items");
   const [condition, setCondition] = useState("All conditions");
-  const [sortBy, setSortBy] = useState("Newest first");
+  const [sortBy, setSortBy] = useState("Recommended for you");
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -93,8 +93,9 @@ export function CamFleaApp({ view }: { view: RouteView }) {
     setLoading(true);
     try {
       const data = await camfleaApi.bootstrap();
+      const feed = view === "browse" ? await camfleaApi.browseListings() : null;
       setUserId(data.userId);
-      setListings(data.listings);
+      setListings(feed?.listings ?? data.listings);
       setProfile(data.profile);
       setProfiles(data.profiles);
       setTransactions(data.transactions);
@@ -104,7 +105,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
       console.error("Unable to load marketplace data", error);
     }
     setLoading(false);
-  }, []);
+  }, [view]);
 
   useEffect(() => {
     void loadData();
@@ -139,6 +140,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
       if (normalized && !`${item.title} ${item.description} ${item.category} ${item.meeting_place}`.toLowerCase().includes(normalized)) return false;
       return true;
     });
+    if (sortBy === "Newest first") result.sort((a, b) => b.created_at.localeCompare(a.created_at));
     if (sortBy === "Price: low to high") result.sort((a, b) => (a.price ?? a.price_min ?? Number.MAX_SAFE_INTEGER) - (b.price ?? b.price_min ?? Number.MAX_SAFE_INTEGER));
     if (sortBy === "Price: high to low") result.sort((a, b) => (b.price ?? b.price_max ?? 0) - (a.price ?? a.price_max ?? 0));
     return result;
@@ -396,7 +398,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
           {view === "browse" && <section className="browse-view">
             <div className="page-heading browse-heading"><div><p className="eyebrow">CAMPUS FINDS, SECOND LIFE</p><h1>Find your next <em>good thing.</em></h1><p className="page-intro">A little closer. A lot more useful.</p></div><Button onClick={() => void navigate({ to: userId ? "/sell" : "/auth" })}><Plus size={17} /> Post an item</Button></div>
             <div className="category-strip" role="group" aria-label="Filter by category">{categories.map((value, index) => <button className={`category-chip ${category === value ? "selected" : ""}`} key={value} onClick={() => setCategory(value)}>{index === 1 && <BookOpen size={15} />}{value === "All items" ? "All items" : value.replace(" & School Supplies", "").replace(" & Accessories", "").replace(" & Electronics", "").replace(" & Outdoors", "").replace(" & Collectibles", "")}</button>)}</div>
-            <div className="catalog-bar"><div><h2>{category === "All items" ? "Recently listed" : category}</h2><span>{visibleListings.length} {visibleListings.length === 1 ? "item" : "items"}</span></div><div className="catalog-tools"><div className="select-wrap"><Filter size={15} /><select aria-label="Filter condition" value={condition} onChange={(event) => setCondition(event.target.value)}><option>All conditions</option>{conditions.map((item) => <option key={item}>{item}</option>)}</select><ChevronDown size={14} /></div><div className="select-wrap"><SlidersHorizontal size={15} /><select aria-label="Sort items" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option>Newest first</option><option>Price: low to high</option><option>Price: high to low</option></select><ChevronDown size={14} /></div></div></div>
+            <div className="catalog-bar"><div><h2>{category === "All items" ? "Recommended for you" : category}</h2><span>{visibleListings.length} {visibleListings.length === 1 ? "item" : "items"}</span></div><div className="catalog-tools"><div className="select-wrap"><Filter size={15} /><select aria-label="Filter condition" value={condition} onChange={(event) => setCondition(event.target.value)}><option>All conditions</option>{conditions.map((item) => <option key={item}>{item}</option>)}</select><ChevronDown size={14} /></div><div className="select-wrap"><SlidersHorizontal size={15} /><select aria-label="Sort items" value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option>Recommended for you</option><option>Newest first</option><option>Price: low to high</option><option>Price: high to low</option></select><ChevronDown size={14} /></div></div></div>
             {loading ? <div className="empty-catalog"><div className="loading-mark"><span /><span /><span /></div><p>Finding the latest campus listings…</p></div> : visibleListings.length ? <div className="listing-grid">{visibleListings.map((item) => <ListingCard key={item.id} listing={item} seller={profiles[item.seller_id]} onOpen={() => setSelectedListing(item)} onCart={() => void addToCart(item)} onFavorite={() => toast("Sign in to save favorites")} />)}</div> : <div className="empty-catalog"><div className="empty-icon"><ShoppingBag size={25} /></div><h3>{search ? "No items match that search." : "The next great find hasn’t been posted yet."}</h3><p>{search ? "Try a different word or clear your filters." : "Start with what you don’t need anymore."}</p><Button variant="outline" onClick={() => void navigate({ to: userId ? "/sell" : "/auth" })}><Plus size={16} /> Post an item</Button></div>}
           </section>}
 
