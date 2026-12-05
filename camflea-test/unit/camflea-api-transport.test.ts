@@ -47,4 +47,21 @@ describe("Edge Function transport", () => {
       body: { listingId: "listing-1" },
     });
   });
+
+  it("loads a public student profile through the dedicated Edge Function", async () => {
+    const studentId = "00000000-0000-4000-8000-000000000001";
+    invokeMock.mockResolvedValueOnce({ data: { profile: null, listings: [] }, error: null });
+    const getPublicStudentProfile = Reflect.get(camfleaApi, "publicStudentProfile") as
+      | ((id: string) => Promise<unknown>)
+      | undefined;
+
+    expect(typeof getPublicStudentProfile).toBe("function");
+    if (!getPublicStudentProfile) return;
+
+    await getPublicStudentProfile(studentId);
+
+    expect(invokeMock).toHaveBeenCalledWith(`profiles-public-get?id=${studentId}`, {
+      method: "GET",
+    });
+  });
 });

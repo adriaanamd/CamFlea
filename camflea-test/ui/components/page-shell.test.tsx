@@ -25,6 +25,7 @@ describe("CamFleaPageShell", () => {
     children: ReactNode,
     initialEntries = ["/"],
     mode: "marketplace" | "admin" = "marketplace",
+    allowSignedOut = false,
   ) {
     const router = createRouter({
       routeTree,
@@ -33,7 +34,7 @@ describe("CamFleaPageShell", () => {
     });
     render(
       <RouterContextProvider router={router}>
-        <CamFleaPageShell load={load} mode={mode}>
+        <CamFleaPageShell load={load} mode={mode} allowSignedOut={allowSignedOut}>
           {children}
         </CamFleaPageShell>
       </RouterContextProvider>,
@@ -99,6 +100,26 @@ describe("CamFleaPageShell", () => {
 
     await waitFor(() => expect(screen.getByRole("heading", { name: "Post an item" })).toBeVisible());
     expect(screen.getByText("Log in")).toBeVisible();
+  });
+
+  it("keeps guest content visible when signed-out access is explicitly allowed", async () => {
+    const router = renderPage(
+      vi.fn<() => Promise<ShellData>>().mockResolvedValue({
+        ...shellData,
+        user: null,
+        unreadCount: 0,
+        isStaff: false,
+        isAdmin: false,
+      }),
+      <h1>Student profile</h1>,
+      ["/browse"],
+      "marketplace",
+      true,
+    );
+
+    expect(await screen.findByRole("heading", { name: "Student profile" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/auth");
+    expect(router.state.location.pathname).toBe("/browse");
   });
 
   it("redirects an admin away from marketplace routes", async () => {

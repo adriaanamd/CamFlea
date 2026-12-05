@@ -66,10 +66,12 @@ export function CamFleaPageShell({
   children,
   load = loadShellData,
   mode = "marketplace",
+  allowSignedOut = false,
 }: {
   children: ReactNode;
   load?: () => Promise<ShellData>;
   mode?: "marketplace" | "admin";
+  allowSignedOut?: boolean;
 }) {
   const navigate = useNavigate();
   const [state, setState] = useState<ShellData | null>(null);
@@ -108,13 +110,19 @@ export function CamFleaPageShell({
   const studentOnAdminRoute =
     !roleCheckFailed && state !== null && state.user !== null && mode === "admin" && !state.isStaff;
   useEffect(() => {
-    if (signedOut) void navigate({ to: "/auth", replace: true });
+    if (signedOut && !allowSignedOut) void navigate({ to: "/auth", replace: true });
     else if (adminOnMarketplaceRoute) void navigate({ to: "/admin", replace: true });
     else if (studentOnAdminRoute) void navigate({ to: "/browse", replace: true });
-  }, [adminOnMarketplaceRoute, navigate, signedOut, studentOnAdminRoute]);
+  }, [adminOnMarketplaceRoute, allowSignedOut, navigate, signedOut, studentOnAdminRoute]);
 
-  // Everything behind the shell requires a signed-in student; never render it for guests.
-  if (!state || signedOut || roleCheckFailed || adminOnMarketplaceRoute || studentOnAdminRoute) {
+  // Marketplace routes stay signed-in by default; visitor routes may opt into guest rendering.
+  if (
+    !state ||
+    (signedOut && !allowSignedOut) ||
+    roleCheckFailed ||
+    adminOnMarketplaceRoute ||
+    studentOnAdminRoute
+  ) {
     return (
       <div className="camflea-loading" role={roleCheckFailed ? "alert" : "status"}>
         Loading CamFlea…

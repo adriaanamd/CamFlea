@@ -9,6 +9,21 @@ const BUCKET = "camflea-listings";
 
 export type Listing = Tables<"marketplace_listings">;
 export type Profile = Omit<Tables<"student_profiles">, "email">;
+export type PublicStudentProfile = Pick<
+  Profile,
+  | "user_id"
+  | "first_name"
+  | "last_name"
+  | "school"
+  | "program"
+  | "year_level"
+  | "profile_image"
+  | "bio"
+>;
+export type PublicStudentProfileResult = {
+  profile: PublicStudentProfile | null;
+  listings: Listing[];
+};
 export type Transaction = Tables<"marketplace_transactions">;
 export type Notification = Tables<"marketplace_notifications">;
 export type Message = Tables<"marketplace_messages">;
@@ -71,6 +86,10 @@ export const camfleaApi = {
           body: { ids },
         })
       : Promise.resolve({}),
+  publicStudentProfile: (studentId: string) =>
+    invokeFunction<PublicStudentProfileResult>("profiles-public-get", {
+      searchParams: { id: studentId },
+    }),
   createListing: (input: {
     id?: string;
     title: string;
