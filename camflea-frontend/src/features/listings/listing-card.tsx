@@ -8,9 +8,11 @@ import { StatusPill } from "@/components/status-pill";
 export function ListingCard({
   listing,
   seller,
+  showSellerLink = true,
 }: {
   listing: Tables<"marketplace_listings">;
   seller?: string | undefined;
+  showSellerLink?: boolean;
 }) {
   const path = listing.photos[0];
   const [image, setImage] = useState<string | null>(
@@ -67,9 +69,21 @@ export function ListingCard({
             {listing.condition}
             {unavailable ? "" : ` · ${listing.status}`}
           </p>
-          <p className="truncate text-sm">{seller ?? "Campus student"}</p>
         </div>
       </Link>
+      <div className="border-t px-4 py-3 text-sm">
+        {showSellerLink ? (
+          <Link
+            to="/students/$studentId"
+            params={{ studentId: listing.seller_id }}
+            className="block truncate rounded font-medium text-foreground hover:text-primary hover:underline focus-visible:outline focus-visible:outline-2"
+          >
+            {seller ?? "Campus student"}
+          </Link>
+        ) : (
+          <span className="block truncate font-medium">{seller ?? "Campus student"}</span>
+        )}
+      </div>
     </article>
   );
 }

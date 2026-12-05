@@ -37,6 +37,7 @@ describe("ListingDetail", () => {
           created_at: "2026-01-01",
           updated_at: "2026-01-01",
         }}
+        seller="Ari Student"
       />,
     );
     expect(
@@ -45,6 +46,10 @@ describe("ListingDetail", () => {
     expect(screen.getByText("Price hidden")).toBeInTheDocument();
     expect(screen.getByText(/Library/)).toBeInTheDocument();
     expect(screen.getByText(/sold/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ari Student" })).toHaveAttribute(
+      "href",
+      "/students/seller",
+    );
   });
 
   it("uses the resolved photo URL for the selected image", async () => {

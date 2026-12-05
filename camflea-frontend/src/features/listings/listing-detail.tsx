@@ -112,7 +112,14 @@ export function ListingDetail({
         <p className="flex items-center gap-2">
           <UserRound size={16} aria-hidden="true" className="text-primary" />
           <span>
-            <strong>Seller:</strong> {seller}
+            <strong>Seller:</strong>{" "}
+            <Link
+              to="/students/$studentId"
+              params={{ studentId: listing.seller_id }}
+              className="font-semibold text-primary underline-offset-4 hover:underline focus-visible:rounded-sm"
+            >
+              {seller}
+            </Link>
           </span>
         </p>
         {!available && (

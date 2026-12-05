@@ -197,6 +197,7 @@ describe("PublicStudentProfile", () => {
 
     expect(await screen.findByRole("heading", { name: "Ari Student" })).toBeVisible();
     expect(screen.getByRole("link", { name: "Edit profile" })).toHaveAttribute("href", "/profile");
+    expect(screen.queryByRole("link", { name: "Ari Student" })).not.toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: "Message to Ari Student" })).not.toBeInTheDocument();
   });
 });

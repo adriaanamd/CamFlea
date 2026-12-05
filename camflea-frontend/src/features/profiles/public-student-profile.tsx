@@ -239,7 +239,12 @@ export function PublicStudentProfile({ studentId }: { studentId: string }) {
         {result.listings.length ? (
           <div className="listing-grid">
             {result.listings.map((listing) => (
-              <ListingCard key={listing.id} listing={listing} seller={name} />
+              <ListingCard
+                key={listing.id}
+                listing={listing}
+                seller={name}
+                showSellerLink={!isOwner}
+              />
             ))}
           </div>
         ) : (
