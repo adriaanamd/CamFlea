@@ -617,7 +617,7 @@ function AdminUserDetailDialog({
               </div>
             </div>
 
-            <DialogFooter className="gap-2 sm:justify-between">
+            <DialogFooter className="gap-2 border-t border-border pt-3 sm:justify-between">
               <div className="flex flex-wrap gap-2">
                 <ConfirmAction
                   description={`Warn ${user.first_name} ${user.last_name}? This will add a moderation warning to their account.`}
@@ -655,12 +655,35 @@ function AdminUserDetailDialog({
                       onClose();
                     }}
                   >
-                    Restore account
+                    <RotateCcw aria-hidden="true" /> Restore account
+                  </Button>
+                ) : null}
+                {user.status === "banned" ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="admin-btn-restore"
+                    onClick={async () => {
+                      await onAction(
+                        () =>
+                          setAccountStatus({
+                            userId: user.user_id,
+                            status: "active",
+                            reason: "Unbanned by administrator",
+                            restrictionExpiresAt: null,
+                          }),
+                        "User unbanned successfully.",
+                      );
+                      onClose();
+                    }}
+                  >
+                    <ShieldCheck aria-hidden="true" /> Unban account
                   </Button>
                 ) : null}
               </div>
               <DialogClose asChild>
-                <Button type="button" variant="outline">
+                <Button type="button" variant="outline" size="sm">
                   Close
                 </Button>
               </DialogClose>
