@@ -264,6 +264,7 @@ export function PublicStudentProfile({ studentId }: { studentId: string }) {
                   </p>
                 ) : null}
               </div>
+              {items.length > 0 ? <span className="section-count">{items.length}</span> : null}
             </header>
             {items.length ? (
               <div className="listing-grid">
@@ -307,15 +308,18 @@ function SellerReviews({ sellerId }: { sellerId: string }) {
   if (!reviews.length) return null;
   const average = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
   return (
-    <details className="my-3">
-      <summary className="cursor-pointer font-medium">
-        {average.toFixed(1)} / 5 ? Recent seller reviews ({reviews.length})
+    <details className="student-profile-reviews">
+      <summary>
+        {average.toFixed(1)} / 5 · Recent seller reviews ({reviews.length})
       </summary>
-      <ul className="max-h-64 overflow-auto divide-y">
+      <ul className="divide-y divide-border">
         {reviews.map((r, i) => (
-          <li key={i} className="py-2 break-words">
-            <strong>{r.rating} / 5</strong> ? {new Date(r.created_at).toLocaleDateString()}
-            <p>{r.message}</p>
+          <li key={i} className="py-2.5 break-words">
+            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+              <strong className="text-foreground">{r.rating} / 5</strong>
+              <span>{new Date(r.created_at).toLocaleDateString()}</span>
+            </div>
+            {r.message ? <p className="mt-1 text-sm text-muted-foreground">{r.message}</p> : null}
           </li>
         ))}
       </ul>
