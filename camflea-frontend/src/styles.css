@@ -602,6 +602,7 @@ body {
 
 .camflea-main {
   width: 100%;
+  min-width: 0;
   max-width: none;
   padding: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 4vw, 3.25rem) 5rem;
 }
@@ -5991,6 +5992,7 @@ body {
 .admin-workspace {
   display: grid;
   gap: 1.15rem;
+  min-width: 0;
   max-width: 1260px;
 }
 
@@ -6245,6 +6247,7 @@ body {
 .admin-table-section {
   display: grid;
   gap: 1rem;
+  min-width: 0;
   padding: 1.2rem 1.25rem;
   border: 1px solid var(--cf-border);
   border-radius: 16px;
@@ -7624,6 +7627,8 @@ body {
 }
 
 .admin-transaction-table-wrap {
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--cf-border);
   border-radius: 14px;
@@ -7633,15 +7638,16 @@ body {
 .admin-transaction-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: 0.81rem;
   font-variant-numeric: tabular-nums;
   text-align: left;
 }
 
 .admin-transaction-table th,
 .admin-transaction-table td {
-  padding: 0.68rem 0.85rem;
+  padding: 0.68rem 0.72rem;
   border-bottom: 1px solid color-mix(in srgb, var(--cf-border) 65%, transparent);
+  vertical-align: middle;
   white-space: nowrap;
 }
 
@@ -7703,18 +7709,21 @@ body {
 }
 
 .admin-tx-item-cell {
-  display: grid;
-  gap: 0.15rem;
+  min-width: 11rem;
   max-width: 18rem;
   white-space: normal !important;
 }
 
 .admin-tx-item-cell strong {
+  display: block;
   color: var(--cf-ink);
   font-weight: 700;
+  line-height: 1.35;
 }
 
 .admin-tx-item-cell small {
+  display: block;
+  margin-top: 0.15rem;
   color: var(--cf-danger);
   font-size: 0.74rem;
 }
