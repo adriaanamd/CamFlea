@@ -16,7 +16,7 @@ export function createAuthSessionHandler(deps: AuthSessionDeps = defaultDeps) {
     const [profile, unread, admin, moderator, account] = await Promise.all([
       ctx.db
         .from("student_profiles")
-        .select("first_name,profile_image")
+        .select("first_name,profile_image,program")
         .eq("user_id", user.id)
         .maybeSingle(),
       ctx.db.from("marketplace_notifications").select("id").eq("is_read", false),
@@ -31,6 +31,7 @@ export function createAuthSessionHandler(deps: AuthSessionDeps = defaultDeps) {
         id: user.id,
         firstName: profile.data?.first_name || meta?.first_name || "Student",
         profileImage: profile.data?.profile_image ?? null,
+        program: profile.data?.program ?? null,
       },
       unreadCount: unread.data?.length ?? 0,
       isAdmin: admin.value,

@@ -11,6 +11,7 @@ The feature routes now restore the most visible interaction patterns from `camfl
 - The message composer supports multiline drafting, Enter-to-send, Shift+Enter, an accessible emoji popover, validated photo previews with removal controls, attachment counts, an empty-thread prompt, participant context, and unread conversation previews with activity dates.
 - Listing media supports previous/next controls, thumbnail selection, image zoom, keyboard arrow navigation, and an accessible position indicator. Browse cards expose the server-authorized add-to-cart action, and owned listings show photos, prices, conditions, meet-up places, status, and detail links.
 - Notifications show sender context when authorized, read/unread state, avatar fallback, and deep-link behavior. Responsive cards and controls preserve keyboard focus states and remain usable on the mobile layout.
+- Signed-in students receive the legacy department palette from their authenticated profile program: CCS orange, CBA yellow, CEAS blue, CAHS red, and CHTM pink. The default CamFlea green remains the fallback, and dark-mode variants preserve contrast.
 - The visual system remains anchored in CamFlea's green palette, Fraunces/Epilogue type pairing, warm rounded surfaces, real Lucide icons, and content-driven empty/loading/error states. Legacy autoplay notification audio, unsafe public video uploads, and nonfunctional saved-item controls remain intentionally excluded.
 
 ### Report attachments

@@ -2,11 +2,16 @@ import type { ReactNode } from "react";
 
 import { AccountStatusBanner } from "@/components/account-status-banner";
 import { NavBar } from "@/components/nav-bar";
+import { ProgramThemeProvider } from "@/components/program-theme-provider";
 import type { AccountStatusSnapshot } from "@/lib/domain/account-status";
 
 type AppShellProps = {
   children: ReactNode;
-  user: { firstName: string; profileImage?: string | null } | null;
+  user: {
+    firstName: string;
+    profileImage?: string | null | undefined;
+    program?: string | null | undefined;
+  } | null;
   unreadCount: number;
   isStaff: boolean;
   isAdmin?: boolean;
@@ -23,6 +28,7 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <NavBar user={user} unreadCount={unreadCount} isStaff={isStaff} isAdmin={isAdmin}>
+      <ProgramThemeProvider program={user?.program} />
       {accountStatus ? (
         <AccountStatusBanner
           status={accountStatus.status}

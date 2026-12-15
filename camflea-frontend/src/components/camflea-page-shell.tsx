@@ -12,7 +12,11 @@ import {
 } from "@/lib/domain/account-status";
 
 export type ShellData = {
-  user: { firstName: string; profileImage?: string | null } | null;
+  user: {
+    firstName: string;
+    profileImage?: string | null | undefined;
+    program?: string | null | undefined;
+  } | null;
   unreadCount: number;
   isStaff: boolean;
   isAdmin: boolean;
@@ -57,6 +61,7 @@ export async function loadShellData(): Promise<ShellData> {
     user: {
       firstName: session.user.firstName,
       ...(session.user.profileImage !== undefined ? { profileImage: session.user.profileImage } : {}),
+      ...(session.user.program !== undefined ? { program: session.user.program } : {}),
     },
     unreadCount: session.unreadCount,
     isStaff: session.isStaff,

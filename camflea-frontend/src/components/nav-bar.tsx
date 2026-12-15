@@ -10,7 +10,11 @@ import { authClient } from "@/lib/camflea-api";
 
 export type NavBarProps = {
   children?: ReactNode;
-  user: { firstName: string; profileImage?: string | null } | null;
+  user: {
+    firstName: string;
+    profileImage?: string | null | undefined;
+    program?: string | null | undefined;
+  } | null;
   unreadCount: number;
   isStaff: boolean;
   isAdmin?: boolean;

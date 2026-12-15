@@ -38,7 +38,7 @@ export type Report = Tables<"marketplace_reports">;
 export type SessionSnapshot =
   | { user: null }
   | {
-      user: { id: string; firstName: string; profileImage: string | null };
+      user: { id: string; firstName: string; profileImage: string | null; program: string | null };
       unreadCount: number;
       isAdmin: boolean;
       isStaff: boolean;
