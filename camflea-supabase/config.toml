@@ -53,3 +53,9 @@ verify_jwt = false
 
 [functions.transactions-transition]
 verify_jwt = false
+
+[functions.messages-list]
+verify_jwt = false
+
+[functions.messages-mark-read]
+verify_jwt = false
