@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CamFleaPageShell } from "@/components/camflea-page-shell";
 import { PublicStudentProfile } from "@/features/profiles/public-student-profile";
 
 export const Route = createFileRoute("/students/$studentId")({
@@ -8,9 +7,5 @@ export const Route = createFileRoute("/students/$studentId")({
 
 function StudentProfileRoute() {
   const { studentId } = Route.useParams();
-  return (
-    <CamFleaPageShell allowSignedOut>
-      <PublicStudentProfile studentId={studentId} />
-    </CamFleaPageShell>
-  );
+  return <PublicStudentProfile studentId={studentId} />;
 }

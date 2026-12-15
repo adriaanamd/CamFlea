@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/app-shell";
 import { AccountStatusProvider } from "@/components/account-status-context";
@@ -24,23 +24,30 @@ export type ShellData = {
   roleCheckFailed?: boolean;
 };
 
+const emptyShellData: ShellData = {
+  user: null,
+  unreadCount: 0,
+  isStaff: false,
+  isAdmin: false,
+  accountStatus: {
+    status: "active",
+    reason: null,
+    restrictionExpiresAt: null,
+    warningCount: 0,
+  },
+};
+
+type AppSessionContextValue = {
+  state: ShellData | null;
+  loadFailed: boolean;
+};
+
+const AppSessionContext = createContext<AppSessionContextValue | null>(null);
+
 export async function loadShellData(): Promise<ShellData> {
   const session = await camfleaApi.session();
 
-  if (!session.user) {
-    return {
-      user: null,
-      unreadCount: 0,
-      isStaff: false,
-      isAdmin: false,
-      accountStatus: {
-        status: "active",
-        reason: null,
-        restrictionExpiresAt: null,
-        warningCount: 0,
-      },
-    };
-  }
+  if (!session.user) return emptyShellData;
 
   if (session.user.profileImage && !/^https?:/.test(session.user.profileImage)) {
     const [image] = await resolvePhotoUrls([session.user.profileImage]);
@@ -71,63 +78,81 @@ export async function loadShellData(): Promise<ShellData> {
   };
 }
 
-export function CamFleaPageShell({
+export function AppSessionProvider({
   children,
-  load = loadShellData,
-  mode = "marketplace",
-  allowSignedOut = false,
+  load,
 }: {
   children: ReactNode;
   load?: () => Promise<ShellData>;
-  mode?: "marketplace" | "admin";
-  allowSignedOut?: boolean;
 }) {
-  const navigate = useNavigate();
   const [state, setState] = useState<ShellData | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  const requestId = useRef(0);
+  const loadSession = load ?? loadShellData;
+
+  const refresh = useCallback(async () => {
+    const currentRequest = ++requestId.current;
+    try {
+      const nextState = await loadSession();
+      if (currentRequest !== requestId.current) return;
+      setState(nextState);
+      setLoadFailed(false);
+    } catch {
+      if (currentRequest !== requestId.current) return;
+      setLoadFailed(true);
+      setState((currentState) => currentState ?? emptyShellData);
+    }
+  }, [loadSession]);
 
   useEffect(() => {
-    let active = true;
-    const refreshProfile = () => { void load().then(data => { if (active) setState(data); }).catch(() => undefined); };
-    window.addEventListener("camflea-profile-updated",refreshProfile);
-    setLoadFailed(false);
-    void load()
-      .catch((): ShellData => {
-        if (active) setLoadFailed(true);
-        return {
-          user: null,
-          unreadCount: 0,
-          isStaff: false,
-          isAdmin: false,
-          accountStatus: {
-            status: "active",
-            reason: null,
-            restrictionExpiresAt: null,
-            warningCount: 0,
-          },
-        };
-      })
-      .then((data) => {
-        if (active) setState(data);
-      });
+    const refreshProfile = () => void refresh();
+    window.addEventListener("camflea-profile-updated", refreshProfile);
+    const unsubscribe = authClient.onChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+        void refresh();
+      }
+    });
+    void refresh();
     return () => {
-      window.removeEventListener("camflea-profile-updated",refreshProfile);
-      active = false;
+      window.removeEventListener("camflea-profile-updated", refreshProfile);
+      unsubscribe();
+      requestId.current += 1;
     };
-  }, [load]);
+  }, [refresh]);
 
+  return <AppSessionContext.Provider value={{ state, loadFailed }}>{children}</AppSessionContext.Provider>;
+}
+
+function useAppSession() {
+  const context = useContext(AppSessionContext);
+  if (!context) throw new Error("useAppSession must be used inside AppSessionProvider");
+  return context;
+}
+
+function AppSessionBoundary({
+  children,
+  mode,
+  allowSignedOut,
+}: {
+  children: ReactNode;
+  mode: "marketplace" | "admin";
+  allowSignedOut: boolean;
+}) {
+  const navigate = useNavigate();
+  const { state, loadFailed } = useAppSession();
   const signedOut = state !== null && state.user === null && !loadFailed;
   const roleCheckFailed = state?.roleCheckFailed === true;
-  const adminOnMarketplaceRoute = !roleCheckFailed && state?.isAdmin === true && mode === "marketplace";
+  const adminOnMarketplaceRoute =
+    !roleCheckFailed && state?.isAdmin === true && mode === "marketplace";
   const studentOnAdminRoute =
     !roleCheckFailed && state !== null && state.user !== null && mode === "admin" && !state.isStaff;
+
   useEffect(() => {
     if (signedOut && !allowSignedOut) void navigate({ to: "/auth", replace: true });
     else if (adminOnMarketplaceRoute) void navigate({ to: "/admin", replace: true });
     else if (studentOnAdminRoute) void navigate({ to: "/browse", replace: true });
   }, [adminOnMarketplaceRoute, allowSignedOut, navigate, signedOut, studentOnAdminRoute]);
 
-  // Marketplace routes stay signed-in by default; visitor routes may opt into guest rendering.
   if (
     !state ||
     (signedOut && !allowSignedOut) ||
@@ -162,5 +187,54 @@ export function CamFleaPageShell({
         <BannedAccountModal onSignOut={signOutBannedUser} />
       ) : null}
     </AccountStatusProvider>
+  );
+}
+
+export function PersistentAppShell({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const normalizedPath = pathname.replace(/\/$/, "") || "/";
+
+  // Landing and authentication are intentionally chrome-free. Every other route
+  // keeps the same shell while only its page content changes.
+  if (normalizedPath === "/" || normalizedPath === "/auth") return <>{children}</>;
+
+  return (
+    <AppSessionBoundary
+      mode={normalizedPath.startsWith("/admin") ? "admin" : "marketplace"}
+      allowSignedOut={normalizedPath.startsWith("/students/")}
+    >
+      {children}
+    </AppSessionBoundary>
+  );
+}
+
+/** Compatibility wrapper for feature code that still needs the marketplace shell. */
+export function CamFleaPageShell({
+  children,
+  load: _load,
+  mode = "marketplace",
+  allowSignedOut = false,
+}: {
+  children: ReactNode;
+  load?: () => Promise<ShellData>;
+  mode?: "marketplace" | "admin";
+  allowSignedOut?: boolean;
+}) {
+  const existingSession = useContext(AppSessionContext);
+
+  if (existingSession) {
+    return (
+      <AppSessionBoundary mode={mode} allowSignedOut={allowSignedOut}>
+        {children}
+      </AppSessionBoundary>
+    );
+  }
+
+  return (
+    <AppSessionProvider {...(_load ? { load: _load } : {})}>
+      <AppSessionBoundary mode={mode} allowSignedOut={allowSignedOut}>
+        {children}
+      </AppSessionBoundary>
+    </AppSessionProvider>
   );
 }

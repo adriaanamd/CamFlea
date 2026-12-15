@@ -11,6 +11,8 @@ import {
 import { type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
+import { AppSessionProvider, PersistentAppShell } from "@/components/camflea-page-shell";
+import { MarketplaceDataProvider } from "@/components/marketplace-data-context";
 import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
@@ -122,8 +124,14 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AppSessionProvider>
+        <MarketplaceDataProvider>
+          {/* The shell stays mounted; route navigation only replaces this outlet's page. */}
+          <PersistentAppShell>
+            <Outlet />
+          </PersistentAppShell>
+        </MarketplaceDataProvider>
+      </AppSessionProvider>
     </QueryClientProvider>
   );
 }

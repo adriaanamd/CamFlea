@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { BrowsePage } from "@/features/browse/browse-page";
-import { CamFleaPageShell } from "@/components/camflea-page-shell";
 import { camfleaApi } from "@/lib/camflea-api";
 
 async function loadBrowseListings() {
@@ -25,9 +24,5 @@ export const Route = createFileRoute("/browse")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: () => (
-    <CamFleaPageShell>
-      <BrowsePage loadListings={loadBrowseListings} />
-    </CamFleaPageShell>
-  ),
+  component: () => <BrowsePage loadListings={loadBrowseListings} />,
 });

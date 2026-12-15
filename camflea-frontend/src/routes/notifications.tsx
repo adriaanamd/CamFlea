@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CamFleaApp } from "@/components/camflea-app";
-import { CamFleaPageShell } from "@/components/camflea-page-shell";
 
 export const Route = createFileRoute("/notifications")({
   head: () => ({
@@ -16,11 +15,7 @@ export const Route = createFileRoute("/notifications")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => (
-    <CamFleaPageShell>
-      <CamFleaApp view="notifications" />
-    </CamFleaPageShell>
-  ),
+  component: () => <CamFleaApp view="notifications" />,
 });
 
 

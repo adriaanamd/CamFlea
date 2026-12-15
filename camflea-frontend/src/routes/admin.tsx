@@ -1,5 +1,4 @@
 import { Outlet, createFileRoute } from "@tanstack/react-router";
-import { CamFleaPageShell } from "@/components/camflea-page-shell";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -15,10 +14,6 @@ export const Route = createFileRoute("/admin")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => (
-    <CamFleaPageShell mode="admin">
-      <Outlet />
-    </CamFleaPageShell>
-  ),
+  component: () => <Outlet />,
 });
 

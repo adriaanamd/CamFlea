@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ListingForm } from "@/features/listings/listing-form";
-import { CamFleaPageShell } from "@/components/camflea-page-shell";
 import { camfleaApi, currentUserId } from "@/lib/camflea-api";
 import type { ListingInput } from "@/lib/validation/listing";
 
@@ -47,7 +46,7 @@ function SellPage() {
     }
   }
   return (
-    <CamFleaPageShell>
+    <>
       <ListingForm onSave={save} saving={saving} />
       {error && (
         <p
@@ -57,7 +56,7 @@ function SellPage() {
           {error}
         </p>
       )}
-    </CamFleaPageShell>
+    </>
   );
 }
 

@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ListingDetail } from "@/features/listings/listing-detail";
-import { CamFleaPageShell } from "@/components/camflea-page-shell";
 import { FeedbackState } from "@/components/feedback-state";
 import { camfleaApi } from "@/lib/camflea-api";
 import type { Tables } from "@/integrations/supabase/types";
@@ -36,48 +35,38 @@ function ListingRoute() {
     };
   }, [listingId]);
   if (state === "loading")
-    return (
-      <CamFleaPageShell>
-        <FeedbackState kind="loading" title="Loading listing…" />
-      </CamFleaPageShell>
-    );
+    return <FeedbackState kind="loading" title="Loading listing…" />;
   if (state === "error")
     return (
-      <CamFleaPageShell>
-        <FeedbackState
-          kind="error"
-          title="Could not load this listing"
-          copy="Check your connection and try again."
-          action={
-            <button
-              type="button"
-              className="rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground"
-              onClick={() => location.reload()}
-            >
-              Try again
-            </button>
-          }
-        />
-      </CamFleaPageShell>
+      <FeedbackState
+        kind="error"
+        title="Could not load this listing"
+        copy="Check your connection and try again."
+        action={
+          <button
+            type="button"
+            className="rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground"
+            onClick={() => location.reload()}
+          >
+            Try again
+          </button>
+        }
+      />
     );
   if (state === "missing" || !listing)
     return (
-      <CamFleaPageShell>
-        <FeedbackState
-          kind="unavailable"
-          title="Listing unavailable"
-          copy="This listing may have been removed or is not visible."
-          action={
-            <Link to="/browse" className="font-semibold text-primary underline">
-              Browse listings
-            </Link>
-          }
-        />
-      </CamFleaPageShell>
+      <FeedbackState
+        kind="unavailable"
+        title="Listing unavailable"
+        copy="This listing may have been removed or is not visible."
+        action={
+          <Link to="/browse" className="font-semibold text-primary underline">
+            Browse listings
+          </Link>
+        }
+      />
     );
   return (
-    <CamFleaPageShell>
-      <ListingDetail listing={listing} seller={seller} />
-    </CamFleaPageShell>
+    <ListingDetail listing={listing} seller={seller} />
   );
 }
