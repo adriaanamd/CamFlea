@@ -78,4 +78,19 @@ describe("BrowsePage", () => {
     expect(document.getElementById("browse-filter-panel")).not.toHaveAttribute("hidden");
     expect(screen.getByLabelText("Condition")).toBeInTheDocument();
   });
+
+  it("clears empty search filters and opens the Ask CamFlea dialog", async () => {
+    renderBrowsePage(<BrowsePage listings={data.listings} />);
+
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search listings" }), {
+      target: { value: "nonexistent" },
+    });
+    expect(await screen.findByText(/No listings match/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(await screen.findByRole("link", { name: /Calculus book/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Ask CamFlea" }));
+    expect(await screen.findByLabelText("Your question")).toBeInTheDocument();
+  });
 });
