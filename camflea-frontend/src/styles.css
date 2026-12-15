@@ -6794,25 +6794,25 @@ body {
 
 /* Semantic moderation button accents */
 .admin-btn-warn {
-  border-color: #fcd34d !important;
+  border-color: color-mix(in srgb, #f59e0b 45%, var(--cf-border)) !important;
   color: #92400e !important;
 }
 .admin-btn-warn:hover {
-  background: #fef3c7 !important;
+  background: color-mix(in srgb, #f59e0b 14%, var(--cf-panel, #fff)) !important;
   color: #78350f !important;
 }
 
 .admin-btn-restrict {
-  border-color: #fdba74 !important;
+  border-color: color-mix(in srgb, #ea580c 45%, var(--cf-border)) !important;
   color: #9a3412 !important;
 }
 .admin-btn-restrict:hover {
-  background: #ffedd5 !important;
+  background: color-mix(in srgb, #ea580c 14%, var(--cf-panel, #fff)) !important;
   color: #7c2d12 !important;
 }
 
 .admin-btn-restore {
-  border-color: #86efac !important;
+  border-color: color-mix(in srgb, var(--cf-green) 45%, var(--cf-border)) !important;
   color: var(--cf-green-deep) !important;
 }
 .admin-btn-restore:hover {
@@ -6821,11 +6821,11 @@ body {
 }
 
 .admin-btn-ban {
-  border-color: #fca5a5 !important;
+  border-color: color-mix(in srgb, var(--cf-danger) 45%, var(--cf-border)) !important;
   color: var(--cf-danger) !important;
 }
 .admin-btn-ban:hover {
-  background: #fee2e2 !important;
+  background: color-mix(in srgb, var(--cf-danger) 14%, var(--cf-panel, #fff)) !important;
   color: #991b1b !important;
 }
 
@@ -6834,6 +6834,22 @@ body {
   background: var(--cf-green-wash) !important;
   color: var(--cf-green-deep) !important;
   font-weight: 700;
+}
+
+.dark .admin-btn-warn {
+  color: #fcd34d !important;
+}
+.dark .admin-btn-warn:hover {
+  color: #fde68a !important;
+}
+.dark .admin-btn-restrict {
+  color: #fdba74 !important;
+}
+.dark .admin-btn-restrict:hover {
+  color: #fed7aa !important;
+}
+.dark .admin-btn-ban:hover {
+  color: #fca5a5 !important;
 }
 
 /* Shared badges & tags */
@@ -6862,23 +6878,35 @@ body {
 }
 
 .admin-flag-badge-warn {
-  background: #fef3c7;
+  background: color-mix(in srgb, #f59e0b 16%, var(--cf-surface));
   color: #92400e;
 }
 
 .admin-flag-badge-danger {
-  background: #fee2e2;
+  background: color-mix(in srgb, var(--cf-danger) 15%, var(--cf-surface));
   color: #991b1b;
 }
 
 .admin-flag-badge-pinned {
-  background: #e0f2fe;
+  background: color-mix(in srgb, #0284c7 15%, var(--cf-surface));
   color: #0369a1;
 }
 
 .admin-flag-badge-verified {
   background: var(--cf-green-soft);
   color: var(--cf-green-deep);
+}
+
+.dark .admin-flag-badge-warn {
+  color: #fcd34d;
+}
+
+.dark .admin-flag-badge-danger {
+  color: #fca5a5;
+}
+
+.dark .admin-flag-badge-pinned {
+  color: #7dd3fc;
 }
 
 .admin-record-timestamp {
@@ -6893,9 +6921,10 @@ body {
 /* Redesigned User Management Card */
 .admin-user-card {
   display: grid;
-  gap: 0.9rem;
-  padding: 1.15rem 1.25rem;
-  border: 1px solid rgba(198, 226, 199, 0.95);
+  gap: 0.85rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 14px;
   background: var(--cf-panel, #fff);
   box-shadow: none;
   transition:
@@ -6904,17 +6933,17 @@ body {
 }
 
 .admin-user-card:hover {
-  border-color: var(--cf-green);
+  border-color: color-mix(in srgb, var(--cf-green) 55%, var(--cf-border));
   box-shadow: var(--cf-shadow-soft);
 }
 
 .admin-user-card.is-restricted {
-  border-left: 4px solid #f59e0b;
+  border-left: 3px solid #f59e0b;
 }
 
 .admin-user-card.is-banned {
-  border-left: 4px solid var(--cf-danger);
-  background: color-mix(in srgb, #fff5f5 45%, #ffffff);
+  border-left: 3px solid var(--cf-danger);
+  background: color-mix(in srgb, var(--cf-danger) 5%, var(--cf-panel, #fff));
 }
 
 .admin-user-card-header {
@@ -6953,15 +6982,23 @@ body {
 }
 
 .admin-avatar.is-restricted {
-  border-color: #fcd34d;
-  background: #fef3c7;
+  border-color: color-mix(in srgb, #f59e0b 50%, var(--cf-border));
+  background: color-mix(in srgb, #f59e0b 16%, var(--cf-surface));
   color: #92400e;
 }
 
 .admin-avatar.is-banned {
-  border-color: #fca5a5;
-  background: #fee2e2;
+  border-color: color-mix(in srgb, var(--cf-danger) 50%, var(--cf-border));
+  background: color-mix(in srgb, var(--cf-danger) 16%, var(--cf-surface));
   color: #991b1b;
+}
+
+.dark .admin-avatar.is-restricted {
+  color: #fcd34d;
+}
+
+.dark .admin-avatar.is-banned {
+  color: #fca5a5;
 }
 
 .admin-avatar img {
@@ -7021,15 +7058,23 @@ body {
 }
 
 .admin-moderation-callout.is-restricted {
-  border: 1px solid #fde68a;
-  background: #fffbeb;
+  border: 1px solid color-mix(in srgb, #f59e0b 38%, var(--cf-border));
+  background: color-mix(in srgb, #f59e0b 10%, var(--cf-surface));
   color: #92400e;
 }
 
 .admin-moderation-callout.is-banned {
-  border: 1px solid #fecaca;
-  background: #fef2f2;
+  border: 1px solid color-mix(in srgb, var(--cf-danger) 38%, var(--cf-border));
+  background: color-mix(in srgb, var(--cf-danger) 10%, var(--cf-surface));
   color: #991b1b;
+}
+
+.dark .admin-moderation-callout.is-restricted {
+  color: #fcd34d;
+}
+
+.dark .admin-moderation-callout.is-banned {
+  color: #fca5a5;
 }
 
 .admin-moderation-callout svg {
@@ -7044,24 +7089,26 @@ body {
 }
 
 .admin-user-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.45rem;
-  padding: 0.7rem;
+  padding: 0.5rem 0.65rem;
   border: 1px solid color-mix(in srgb, var(--cf-border) 75%, transparent);
-  border-radius: 13px;
+  border-radius: 10px;
   background: var(--cf-surface);
   color: var(--cf-ink-muted);
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   line-height: 1.35;
 }
 
 .admin-user-stats span {
-  padding: 0.35rem 0.55rem;
-  border-radius: 8px;
+  padding: 0.22rem 0.52rem;
+  border-radius: 6px;
   background: var(--cf-panel, #fff);
-  border: 1px solid color-mix(in srgb, var(--cf-border) 55%, transparent);
-  font-weight: 600;
+  border: 1px solid color-mix(in srgb, var(--cf-border) 60%, transparent);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
@@ -7129,9 +7176,10 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.15rem;
-  padding: 1rem 1.15rem;
-  border: 1px solid rgba(198, 226, 199, 0.95);
+  gap: 1.05rem;
+  padding: 0.95rem 1.1rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 14px;
   background: var(--cf-panel, #fff);
   box-shadow: none;
   transition:
@@ -7140,12 +7188,12 @@ body {
 }
 
 .admin-item-card:hover {
-  border-color: var(--cf-green);
+  border-color: color-mix(in srgb, var(--cf-green) 55%, var(--cf-border));
   box-shadow: var(--cf-shadow-soft);
 }
 
 .admin-item-card.is-pinned {
-  border-left: 4px solid #0284c7;
+  border-left: 3px solid #0284c7;
 }
 
 .admin-item-main {
@@ -7256,9 +7304,10 @@ body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1.15rem;
-  padding: 1.1rem 1.25rem;
-  border: 1px solid rgba(198, 226, 199, 0.95);
+  gap: 1.05rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 14px;
   background: var(--cf-panel, #fff);
   box-shadow: none;
   transition:
@@ -7267,12 +7316,12 @@ body {
 }
 
 .admin-report-card:hover {
-  border-color: var(--cf-green);
+  border-color: color-mix(in srgb, var(--cf-green) 55%, var(--cf-border));
   box-shadow: var(--cf-shadow-soft);
 }
 
 .admin-report-card.is-open {
-  border-left: 4px solid #f59e0b;
+  border-left: 3px solid #f59e0b;
 }
 
 .admin-report-card-body {
@@ -7323,6 +7372,7 @@ body {
   align-items: center;
   gap: 0.35rem;
   padding: 0.25rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--cf-border) 70%, transparent);
   border-radius: 8px;
   background: var(--cf-surface);
   color: var(--cf-ink-muted);
