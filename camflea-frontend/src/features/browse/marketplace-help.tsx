@@ -25,17 +25,24 @@ export function MarketplaceHelp() {
         </DialogDescription>
         <div
           role="log"
-          className="grid gap-2 max-h-[35dvh] overflow-auto text-sm"
+          className="flex max-h-[35dvh] flex-col gap-2 overflow-auto pr-1 text-sm"
           ref={(node) => {
             if (node) node.scrollTop = node.scrollHeight;
           }}
         >
           {history.map((text, i) => (
-            <p key={i} className={i % 2 ? "rounded-xl p-3 bg-muted" : "text-right break-words"}>
+            <p
+              key={i}
+              className={
+                i % 2
+                  ? "max-w-[88%] self-start rounded-2xl rounded-bl-sm bg-muted px-3.5 py-2.5 text-foreground"
+                  : "max-w-[88%] self-end break-words rounded-2xl rounded-br-sm bg-primary px-3.5 py-2.5 text-primary-foreground"
+              }
+            >
               {text}
             </p>
           ))}
-          {busy && <p>Looking up your question...</p>}
+          {busy && <p className="text-muted-foreground">Looking up your question...</p>}
         </div>
         <form
           className="grid gap-3"
@@ -62,7 +69,7 @@ export function MarketplaceHelp() {
           }}
         >
           <input
-            className="rounded-xl p-3 border"
+            className="rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             name="question"
             aria-label="Your question"
             placeholder="How do I buy an item?"
@@ -70,9 +77,9 @@ export function MarketplaceHelp() {
             maxLength={400}
             required
           />
-          <label className="text-sm">
-            <input type="checkbox" name="ai" disabled={busy} /> Allow Groq AI to match this question
-            to a help topic
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+            <input type="checkbox" name="ai" className="h-4 w-4 accent-primary" disabled={busy} />{" "}
+            Allow Groq AI to match this question to a help topic
           </label>
           <Button disabled={busy}>Ask</Button>
         </form>

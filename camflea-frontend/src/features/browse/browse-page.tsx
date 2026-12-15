@@ -1,8 +1,9 @@
 import { MarketplaceHelp } from "./marketplace-help";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Search, X } from "lucide-react";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
+import { Button } from "@/components/ui/button";
 import { filterAndSortListings, type BrowseListing, type BrowseOptions } from "./domain";
 import { FilterRail } from "./filter-rail";
 import { ListingCard } from "@/features/listings/listing-card";
@@ -124,6 +125,7 @@ export function BrowsePage({
   const [recentSearches, setRecentSearches] = useState<string[]>(readRecentSearches);
   const [searchFocused, setSearchFocused] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (typeof window === "undefined" || !window.localStorage) return;
     window.localStorage.setItem(
@@ -207,7 +209,15 @@ export function BrowsePage({
       </header>
       <form className="browse-search" onSubmit={submitSearch}>
         <label htmlFor="browse-search-input">Search the campus marketplace</label>
-        <div className="relative">
+        <div
+          ref={searchBoxRef}
+          className="relative"
+          onBlur={(event) => {
+            if (!searchBoxRef.current?.contains(event.relatedTarget as Node | null)) {
+              setSearchFocused(false);
+            }
+          }}
+        >
           <Search
             aria-hidden="true"
             size={18}
@@ -227,25 +237,25 @@ export function BrowsePage({
               if (event.key === "Escape") setSearchFocused(false);
             }}
             placeholder="Search items, descriptions, or meet-up places"
-            className="browse-search-input !pl-10 !pr-10"
+            className="browse-search-input"
           />
           {options.query && (
             <button
               type="button"
               aria-label="Clear search"
               onClick={() => setOptions({ ...options, query: "" })}
-              className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-accent"
+              className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
             >
               <X aria-hidden="true" size={16} />
             </button>
           )}
           {searchFocused && recentSearches.length > 0 ? (
-            <div className="absolute left-0 right-0 top-full z-20 mt-2 rounded-xl border bg-card p-2 shadow-lg">
+            <div className="absolute left-0 right-0 top-full z-20 mt-2 rounded-xl border border-border bg-card p-2 text-card-foreground shadow-lg">
               <div className="flex items-center justify-between px-2 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 <span>Recent searches</span>
                 <button
                   type="button"
-                  className="normal-case tracking-normal hover:text-foreground"
+                  className="cursor-pointer normal-case tracking-normal hover:text-foreground"
                   onClick={() => {
                     setRecentSearches([]);
                     if (window.localStorage) window.localStorage.removeItem(RECENT_SEARCHES_KEY);
@@ -258,7 +268,7 @@ export function BrowsePage({
                 <button
                   type="button"
                   key={search}
-                  className="block w-full rounded-lg px-2 py-2 text-left text-sm hover:bg-accent"
+                  className="block w-full cursor-pointer rounded-lg px-2 py-2 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground"
                   onClick={() => {
                     setOptions({ ...options, query: search });
                     setSearchFocused(false);
@@ -318,7 +328,14 @@ export function BrowsePage({
           </span>
         </div>
       </div>
-      {stale && <p role="status">Showing saved results while refreshing.</p>}
+      {stale && (
+        <p
+          role="status"
+          className="mb-4 inline-flex items-center rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground"
+        >
+          Showing saved results while refreshing.
+        </p>
+      )}
       {loading ? (
         <div
           className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
@@ -340,16 +357,12 @@ export function BrowsePage({
       ) : error ? (
         <div
           role="alert"
-          className="rounded-2xl border border-destructive/40 bg-card p-6 text-center"
+          className="rounded-2xl border border-destructive/40 bg-card p-6 text-center text-card-foreground"
         >
           <p className="font-semibold">Could not load listings. {error}</p>
-          <button
-            type="button"
-            className="mt-3 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
-            onClick={() => window.location.reload()}
-          >
+          <Button type="button" className="mt-3 rounded-full" onClick={() => window.location.reload()}>
             Retry
-          </button>
+          </Button>
         </div>
       ) : results.length ? (
         <>
@@ -365,23 +378,25 @@ export function BrowsePage({
           </div>
           {hasMore ? (
             <div className="flex justify-center pt-6">
-              <button
+              <Button
                 type="button"
-                className="rounded-full border px-5 py-2 text-sm font-semibold text-primary hover:bg-accent"
+                variant="outline"
+                className="rounded-full px-6"
                 onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
               >
                 Show more listings
-              </button>
+              </Button>
             </div>
           ) : null}
         </>
       ) : (
-        <section className="rounded-2xl border border-dashed p-10 text-center">
+        <section className="rounded-2xl border border-dashed border-border bg-card/65 p-10 text-center">
           <h3 className="text-lg font-semibold">No listings match your search</h3>
           <p className="mt-2 text-muted-foreground">Try another search or clear your filters.</p>
-          <button
+          <Button
             type="button"
-            className="mt-4 rounded-full border px-4 py-2 text-sm font-semibold text-primary hover:bg-accent"
+            variant="outline"
+            className="mt-4 rounded-full"
             onClick={() =>
               setOptions({
                 query: "",
@@ -397,7 +412,7 @@ export function BrowsePage({
             }
           >
             Clear filters
-          </button>
+          </Button>
         </section>
       )}
     </div>
