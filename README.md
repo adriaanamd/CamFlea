@@ -40,18 +40,29 @@ Supabase injects `SUPABASE_URL` and `SUPABASE_ANON_KEY` into every function runt
 automatically. `verify_jwt = false` is configured per function in `camflea-supabase/config.toml`
 so publishable-key requests reach the function and each handler validates the caller JWT itself.
 
-Email MFA delivery also requires these Edge Function secrets:
+Configure Supabase Auth's custom SMTP in the dashboard under
+`Authentication → Settings → SMTP` so confirmation and recovery emails use the Gmail account.
+The custom CamFlea MFA challenge is sent by an Edge Function, so it also requires these
+Gmail SMTP secrets:
 
-- `RESEND_API_KEY`: API key for the transactional email provider.
-- `MFA_EMAIL_FROM`: a verified sender, such as `CamFlea Security <security@camflea.example>`.
+- `GMAIL_SMTP_USER`: the Gmail or Google Workspace sender address.
+- `GMAIL_SMTP_APP_PASSWORD`: a 16-character Google app password for that account.
+- `GMAIL_SMTP_FROM`: optional display address; defaults to `GMAIL_SMTP_USER`.
+
+The same SMTP settings are represented without credentials in
+`camflea-supabase/config.toml` for local/config-as-code use. Supabase Auth's built-in email
+templates are configured in the hosted dashboard; the custom MFA email template is kept in
+`camflea-supabase/functions/_shared/mfa-email.ts` because this challenge is issued by CamFlea's
+Edge Function rather than by a native Supabase Auth email endpoint.
 
 Set them in the Supabase dashboard under Edge Function secrets, or with the CLI from the
 repository root:
 
 ```sh
 npx supabase@latest secrets set --workdir camflea-supabase \
-  RESEND_API_KEY=your-resend-key \
-  MFA_EMAIL_FROM="CamFlea Security <security@your-domain.example>"
+  GMAIL_SMTP_USER=camflea.security@gmail.com \
+  GMAIL_SMTP_APP_PASSWORD=your-16-character-app-password \
+  GMAIL_SMTP_FROM="CamFlea Security <camflea.security@gmail.com>"
 ```
 
 The migration `20261216090000_email_mfa.sql` must be applied before enabling email MFA in a

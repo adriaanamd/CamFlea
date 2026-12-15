@@ -26,7 +26,7 @@ Reference: `camflea-new/public/report.html`. Rebuild: `camflea-supabase/function
 
 The rebuild now supports optional email MFA from the authenticated profile. When enabled, the server generates a six-digit code, sends it to the confirmed school email, expires it after ten minutes, limits failed attempts, and issues a short-lived verification token after success. Password recovery remains available, and existing accounts are not forced into MFA until an explicit rollout and recovery policy is approved.
 
-Challenge creation and verification use domain-scoped Supabase Edge Functions backed by private RPCs. Protected marketplace Edge Functions validate the resulting server-issued token before forwarding requests to RLS. Email delivery uses the configured transactional provider and the CamFlea-branded template in `camflea-supabase/functions/_shared/mfa-email.ts`.
+Challenge creation and verification use domain-scoped Supabase Edge Functions backed by private RPCs. Protected marketplace Edge Functions validate the resulting server-issued token before forwarding requests to RLS. Supabase Auth uses the configured Gmail SMTP account for its emails, while the custom MFA sender uses the same Gmail account through Nodemailer and the CamFlea-branded template in `camflea-supabase/functions/_shared/mfa-email.ts`.
 
 Reference: `camflea-new/public/MFA.html` and `camflea-new/public/SignUp_page.html`.
 

@@ -1,5 +1,19 @@
 project_id = "wpialtewgumrssopqyfb"
 
+[auth.email]
+enable_confirmations = true
+max_frequency = "45s"
+otp_length = 6
+otp_expiry = 600
+
+[auth.email.smtp]
+host = "smtp.gmail.com"
+port = 587
+user = "env(GMAIL_SMTP_USER)"
+pass = "env(GMAIL_SMTP_APP_PASSWORD)"
+admin_email = "env(GMAIL_SMTP_USER)"
+sender_name = "CamFlea Security"
+
 [functions.auth-session]
 verify_jwt = false
 

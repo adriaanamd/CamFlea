@@ -1,3 +1,5 @@
+import nodemailer from "npm:nodemailer@^9";
+
 function escapeHtml(value: string) {
   return value
     .replaceAll("&", "&amp;")
@@ -31,26 +33,25 @@ export function mfaEmailHtml(code: string) {
 }
 
 export async function sendMfaEmail(to: string, code: string) {
-  const apiKey = Deno.env.get("RESEND_API_KEY");
-  const from = Deno.env.get("MFA_EMAIL_FROM");
-  if (!apiKey || !from) {
+  const user = Deno.env.get("GMAIL_SMTP_USER");
+  const password = Deno.env.get("GMAIL_SMTP_APP_PASSWORD");
+  const from = Deno.env.get("GMAIL_SMTP_FROM") || user;
+  if (!user || !password || !from) {
     throw new Error("Email delivery is not configured.");
   }
 
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user,
+      pass: password,
     },
-    body: JSON.stringify({
-      from,
-      to: [to],
-      subject: `${code} is your CamFlea sign-in code`,
-      html: mfaEmailHtml(code),
-    }),
   });
-  if (!response.ok) {
-    throw new Error(`Email delivery failed with status ${response.status}.`);
-  }
+  await transporter.sendMail({
+    from,
+    to,
+    subject: `${code} is your CamFlea sign-in code`,
+    text: `Your CamFlea sign-in code is ${code}. It expires in 10 minutes and can be used once.`,
+    html: mfaEmailHtml(code),
+  });
 }
