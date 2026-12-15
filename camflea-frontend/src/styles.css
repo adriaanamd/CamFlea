@@ -7725,6 +7725,59 @@ body {
   text-align: center;
 }
 
+.admin-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 12px;
+  background: var(--cf-surface);
+}
+
+.admin-pagination-summary {
+  margin: 0;
+  color: var(--cf-ink-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-pagination-summary strong {
+  color: var(--cf-ink);
+  font-weight: 700;
+}
+
+.admin-pagination-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.admin-pagination-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.admin-pagination-pages button.is-active {
+  border-color: var(--cf-green) !important;
+  background: var(--cf-green) !important;
+  color: #fff !important;
+  font-weight: 700;
+}
+
+.admin-pagination-ellipsis {
+  padding: 0 0.3rem;
+  color: var(--cf-ink-muted);
+  font-size: 0.85rem;
+  user-select: none;
+}
+
 @media (max-width: 1120px) {
   .admin-analytics-grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -7770,9 +7823,14 @@ body {
   .admin-workspace-header,
   .admin-section-heading,
   .admin-record-card,
-  .admin-user-card-header {
+  .admin-user-card-header,
+  .admin-pagination {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .admin-pagination-controls {
+    justify-content: space-between;
   }
 
   .admin-header-actions {

@@ -8,6 +8,7 @@ import {
   buildAdminAnalytics,
   type AdminListing,
   type AdminReport,
+  type AdminTransaction,
   type AdminUser,
 } from "@/features/admin/admin-dashboard-data";
 
@@ -676,6 +677,99 @@ describe("AdminDashboard", () => {
       await reportView.findByRole("heading", { name: "Reports & violations center" }),
     ).toBeVisible();
     expect(reportView.container.querySelector(".admin-toolbar")).not.toBeNull();
+  });
+
+  it("paginates transaction monitoring to 10 rows per page and resets on filter changes", async () => {
+    const pagedTransactions: AdminTransaction[] = Array.from({ length: 12 }, (_, index) => {
+      const day = String(20 - index).padStart(2, "0");
+      return {
+        id: `tx-${String(index + 1).padStart(2, "0")}-0000-0000-000000000000`,
+        buyer_id: user.user_id,
+        seller_id: user.user_id,
+        listing_id: `missing-listing-${index + 1}`,
+        listing_title_snapshot: `TX Item ${index + 1}`,
+        price_type_snapshot: "single",
+        price_snapshot: 100 + index,
+        price_min_snapshot: null,
+        price_max_snapshot: null,
+        status: "pending",
+        cancellation_reason: null,
+        created_at: `2026-01-${day}T12:00:00Z`,
+        updated_at: `2026-01-${day}T12:00:00Z`,
+      };
+    });
+
+    render(
+      <AdminDashboard
+        tab="transactions"
+        loadWorkspace={vi.fn().mockResolvedValue({
+          ...workspace,
+          users: [user],
+          transactions: pagedTransactions,
+        })}
+      />,
+    );
+
+    const paginationNav = await screen.findByRole("navigation", {
+      name: "Transaction monitoring pagination",
+    });
+    expect(paginationNav).toHaveTextContent("Showing 1–10 of 12");
+    expect(screen.getByText("TX Item 1")).toBeVisible();
+    expect(screen.getByText("TX Item 10")).toBeVisible();
+    expect(screen.queryByText("TX Item 11")).not.toBeInTheDocument();
+
+    fireEvent.click(within(paginationNav).getByRole("button", { name: /Next/i }));
+    expect(paginationNav).toHaveTextContent("Showing 11–12 of 12");
+    expect(screen.getByText("TX Item 11")).toBeVisible();
+    expect(screen.getByText("TX Item 12")).toBeVisible();
+    expect(screen.queryByText("TX Item 1")).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Search transactions"), {
+      target: { value: "TX Item 12" },
+    });
+    expect(screen.getByText("TX Item 12")).toBeVisible();
+    expect(
+      screen.queryByRole("navigation", { name: "Transaction monitoring pagination" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("paginates reports and violations center to 10 cards per page", async () => {
+    const pagedReports: AdminReport[] = Array.from({ length: 12 }, (_, index) => ({
+      ...report,
+      id: `report-${index + 1}`,
+      reason: `Violation ${String(index + 1).padStart(2, "0")}`,
+      details: `Report details ${index + 1}`,
+      listing_id: null,
+    }));
+
+    render(
+      <AdminDashboard
+        tab="reports"
+        loadWorkspace={vi.fn().mockResolvedValue({
+          ...workspace,
+          users: [user],
+          reports: pagedReports,
+        })}
+      />,
+    );
+
+    const paginationNav = await screen.findByRole("navigation", {
+      name: "Reports & violations center pagination",
+    });
+    expect(paginationNav).toHaveTextContent("Showing 1–10 of 12");
+    expect(screen.getByText("Violation 01")).toBeVisible();
+    expect(screen.getByText("Violation 10")).toBeVisible();
+    expect(screen.queryByText("Violation 11")).not.toBeInTheDocument();
+
+    fireEvent.click(within(paginationNav).getByRole("button", { name: "Page 2" }));
+    expect(paginationNav).toHaveTextContent("Showing 11–12 of 12");
+    expect(screen.getByText("Violation 11")).toBeVisible();
+    expect(screen.getByText("Violation 12")).toBeVisible();
+    expect(screen.queryByText("Violation 01")).not.toBeInTheDocument();
+
+    fireEvent.click(within(paginationNav).getByRole("button", { name: /Previous/i }));
+    expect(paginationNav).toHaveTextContent("Showing 1–10 of 12");
+    expect(screen.getByText("Violation 01")).toBeVisible();
   });
 });
 
