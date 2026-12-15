@@ -15,6 +15,8 @@ export function MessagePage() {
   const [listingTitles, setListingTitles] = useState<Record<string, string>>({});
   const [userId, setUserId] = useState("");
   const [selected, setSelected] = useState("");
+  const [hiddenParticipants, setHiddenParticipants] = useState<string[]>([]);
+  const [hiddenReadyFor, setHiddenReadyFor] = useState("");
   const [mobileThread, setMobileThread] = useState(false);
   const [error, setError] = useState("");
   const reload = useCallback(async () => {
@@ -29,13 +31,38 @@ export function MessagePage() {
   useEffect(() => {
     let alive = true;
     void currentUserId().then((id) => {
-      if (alive) setUserId(id ?? "");
+      if (alive) {
+        const nextId = id ?? "";
+        setUserId(nextId);
+        if (nextId) {
+          try {
+            const stored: unknown = JSON.parse(
+              window.localStorage.getItem(`camflea.hidden-conversations.${nextId}`) ?? "[]",
+            );
+            setHiddenParticipants(
+              Array.isArray(stored)
+                ? stored.filter((value): value is string => typeof value === "string")
+                : [],
+            );
+          } catch {
+            setHiddenParticipants([]);
+          }
+          setHiddenReadyFor(nextId);
+        }
+      }
     });
     void reload();
     return () => {
       alive = false;
     };
   }, [reload]);
+  useEffect(() => {
+    if (!hiddenReadyFor) return;
+    window.localStorage.setItem(
+      `camflea.hidden-conversations.${hiddenReadyFor}`,
+      JSON.stringify(hiddenParticipants),
+    );
+  }, [hiddenParticipants, hiddenReadyFor]);
   const conversations = useMemo(() => {
     if (!userId) return [];
     const map = new Map<string, Message[]>();
@@ -62,9 +89,17 @@ export function MessagePage() {
       })
       .sort((a, b) => b.messages.at(-1)!.created_at.localeCompare(a.messages.at(-1)!.created_at));
   }, [rows, userId, profiles, listingTitles]);
+  const visibleConversations = conversations.filter(
+    (conversation) => !hiddenParticipants.includes(conversation.participantId),
+  );
+  const hiddenConversations = conversations.filter((conversation) =>
+    hiddenParticipants.includes(conversation.participantId),
+  );
   useEffect(() => {
-    if (!selected && conversations.length) setSelected(conversations[0]!.participantId);
-  }, [selected, conversations]);
+    if (!selected && visibleConversations.length)
+      setSelected(visibleConversations[0]!.participantId);
+    if (selected && hiddenParticipants.includes(selected)) setSelected("");
+  }, [selected, visibleConversations, hiddenParticipants]);
   const conversation = conversations.find((item) => item.participantId === selected);
   const refreshThread = useCallback(async () => {
     if (!selected || !userId) return;
@@ -87,13 +122,14 @@ export function MessagePage() {
       }),
     );
   }, [selected, refreshThread]);
-  async function submit(body: string, photo?: File) {
+  async function submit(body: string, photos?: File[] | File) {
     if (messagesDisabled || !selected) return;
+    const files = photos ? (Array.isArray(photos) ? photos : [photos]) : undefined;
     await sendMessage(
       selected,
       body,
       conversation?.messages.find((row) => row.listing_id)?.listing_id ?? undefined,
-      photo,
+      files,
     );
     await reload();
   }
@@ -135,12 +171,25 @@ export function MessagePage() {
       <div className="message-grid">
         <div className={mobileThread && selected ? "hidden md:block" : "block"}>
           <ConversationList
-            conversations={conversations}
+            conversations={visibleConversations}
+            hiddenConversations={hiddenConversations}
             selectedId={selected}
             onSelect={(id) => {
               setSelected(id);
               setMobileThread(true);
             }}
+            onHide={(id) => {
+              setHiddenParticipants((current) =>
+                current.includes(id) ? current : [...current, id],
+              );
+              if (selected === id) {
+                setSelected("");
+                setMobileThread(false);
+              }
+            }}
+            onRestore={(id) =>
+              setHiddenParticipants((current) => current.filter((value) => value !== id))
+            }
           />
         </div>
         {conversation && (

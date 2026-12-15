@@ -24,6 +24,11 @@ export type PublicStudentProfile = Pick<
 export type PublicStudentProfileResult = {
   profile: PublicStudentProfile | null;
   listings: Listing[];
+  listingSections?: {
+    available: Listing[];
+    reserved: Listing[];
+    sold: Listing[];
+  };
 };
 export type Transaction = Tables<"marketplace_transactions"> & { reviewed?: boolean };
 export type Notification = Tables<"marketplace_notifications">;
@@ -127,35 +132,60 @@ export const camfleaApi = {
       body: { transactionId, action, ...(reason ? { reason } : {}) },
     }),
   messages: (participantId?: string) =>
-    invokeFunction<Message[]>("messages-list", participantId ? { searchParams: { participantId } } : {}),
+    invokeFunction<Message[]>(
+      "messages-list",
+      participantId ? { searchParams: { participantId } } : {},
+    ),
   markThreadRead: (senderId: string) =>
     invokeFunction<number>("messages-mark-read", { method: "POST", body: { senderId } }),
-  sendMessage: (recipientId: string, body: string, listingId?: string, photo?: File) => {
+  sendMessage: (
+    recipientId: string,
+    body: string,
+    listingId?: string,
+    photos: File[] | File = [],
+  ) => {
+    const files = photos instanceof File ? [photos] : photos;
     const fields = { recipientId, body, ...(listingId ? { listingId } : {}) };
-    if (!photo) return invokeFunction<{ok: true}>("messages-send", {method:"POST",body:fields});
+    if (!files.length)
+      return invokeFunction<{ ok: true }>("messages-send", { method: "POST", body: fields });
     const form = new FormData();
-    for (const [key, value] of Object.entries(fields)) form.set(key,value);
-    form.set("photo",photo);
-    return invokeFunction<{ok: true}>("messages-send", {method:"POST",body:form});
+    for (const [key, value] of Object.entries(fields)) form.set(key, value);
+    files.forEach((photo) => form.append("photos", photo, photo.name));
+    return invokeFunction<{ ok: true }>("messages-send", { method: "POST", body: form });
   },
   removeListing: (id: string) =>
-    invokeFunction<{ok: true}>("listings-manage", {method: "POST", body: {id, action: "remove"}}),
+    invokeFunction<{ ok: true }>("listings-manage", {
+      method: "POST",
+      body: { id, action: "remove" },
+    }),
   editListing: async (id: string, input: ListingInput, files: File[]) => {
     const uploads = await uploadListingPhotos(id, files);
-    const photos = [...input.photos, ...uploads.map(upload => upload.path)];
-    const media = Object.fromEntries(uploads.map(({path,file}) => [path,{mime:file.type,size:file.size}]));
-    return invokeFunction<{ok: true}>("listings-manage", {
-      method: "POST", body: {...input, photos, media, id, action: "edit"},
+    const photos = [...input.photos, ...uploads.map((upload) => upload.path)];
+    const media = Object.fromEntries(
+      uploads.map(({ path, file }) => [path, { mime: file.type, size: file.size }]),
+    );
+    return invokeFunction<{ ok: true }>("listings-manage", {
+      method: "POST",
+      body: { ...input, photos, media, id, action: "edit" },
     });
   },
   updateOwnProfile: (body: FormData) =>
-    invokeFunction<{ok: true}>("profiles-update",{method:"POST",body}),
+    invokeFunction<{ ok: true }>("profiles-update", { method: "POST", body }),
   askHelp: (question: string, useAI: boolean) =>
-    invokeFunction<{answer:string}>("help-answer",{method:"POST",body:{question,useAI}}),
+    invokeFunction<{ answer: string }>("help-answer", {
+      method: "POST",
+      body: { question, useAI },
+    }),
   sellerReviews: (sellerId: string) =>
-    invokeFunction<{ reviews: {rating: number; message: string; created_at: string}[] }>("feedback", { searchParams: { sellerId } }),
+    invokeFunction<{ reviews: { rating: number; message: string; created_at: string }[] }>(
+      "feedback",
+      { searchParams: { sellerId } },
+    ),
   submitFeedback: (transactionId: string, rating: number, message: string) =>
-    invokeFunction<{ok: true}>("feedback", {method: "POST", body: {transactionId, rating, message}}),
+    invokeFunction<{ ok: true }>("feedback", {
+      method: "POST",
+      body: { transactionId, rating, message },
+    }),
   submitReport: (
     listingId: string,
     reportedUserId: string,
@@ -181,6 +211,15 @@ export const camfleaApi = {
     invokeFunction<{ urls: { path: string; url: string }[] }>("report-evidence", {
       searchParams: { reportId },
     }),
+  listingWatch: (listingId: string, action: "status" | "subscribe" | "unsubscribe" = "status") =>
+    action === "status"
+      ? invokeFunction<{ watching: boolean }>("listing-watch", {
+          searchParams: { id: listingId },
+        })
+      : invokeFunction<{ ok: true; watching: boolean }>("listing-watch", {
+          method: "POST",
+          body: { listingId, action },
+        }),
   markNotificationRead: (id: string) =>
     invokeFunction<{ ok: true }>("notifications-read", { method: "POST", body: { id } }),
   markAllNotificationsRead: () =>
@@ -200,9 +239,7 @@ export async function resolvePhotoUrls(photos: string[]): Promise<(string | null
     batches.push(camfleaApi.signedUrls(paths).catch(() => ({})));
   }
   const signed: Record<string, string> = Object.assign({}, ...(await Promise.all(batches)));
-  return photos.map((photo) =>
-    /^https?:\/\//i.test(photo) ? photo : signed[photo] ?? null,
-  );
+  return photos.map((photo) => (/^https?:\/\//i.test(photo) ? photo : (signed[photo] ?? null)));
 }
 
 /** Uploads files through short-lived signed upload URLs issued by `storage-upload-urls`. */
@@ -249,7 +286,8 @@ export async function currentUserId(): Promise<string | null> {
 }
 
 export const authClient = {
-  signIn: (email: string, password: string) => supabase.auth.signInWithPassword({ email, password }),
+  signIn: (email: string, password: string) =>
+    supabase.auth.signInWithPassword({ email, password }),
   signUp: (email: string, password: string, metadata: { first_name: string; last_name: string }) =>
     supabase.auth.signUp({
       email,
@@ -267,7 +305,9 @@ export const authClient = {
     supabase.auth.mfa.challengeAndVerify({ factorId, code }),
   unenrollMfa: (factorId: string) => supabase.auth.mfa.unenroll({ factorId }),
   resetPassword: (email: string) =>
-    supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth?recovery=1` }),
+    supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth?recovery=1`,
+    }),
   onChange(callback: (event: string) => void) {
     const { data } = supabase.auth.onAuthStateChange((event) => callback(event));
     return () => data.subscription.unsubscribe();
@@ -275,7 +315,11 @@ export const authClient = {
 };
 
 /** Fires `onChange` whenever one of the given marketplace tables changes. Returns an unsubscribe. */
-export function subscribeToTables(name: string, tables: string[], onChange: (payload?: unknown) => void) {
+export function subscribeToTables(
+  name: string,
+  tables: string[],
+  onChange: (payload?: unknown) => void,
+) {
   let channel = supabase.channel(name);
   for (const table of tables) {
     channel = channel.on("postgres_changes", { event: "*", schema: "public", table }, onChange);
