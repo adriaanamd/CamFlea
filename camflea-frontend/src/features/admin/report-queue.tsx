@@ -127,7 +127,7 @@ export function AdminReportQueue({
                 setPage(0);
                 setStatus(event.target.value as ReportQueueFilters["status"]);
               }}
-              className="h-10 rounded-lg border border-input bg-white px-3 text-sm font-medium"
+              className="h-10 rounded-lg border border-input bg-background px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <option value="open">Open</option>
               <option value="reviewed">Reviewed</option>
@@ -196,6 +196,7 @@ export function AdminReportQueue({
                   <Button
                     type="button"
                     variant="outline"
+                    size="sm"
                     className="admin-btn-restore shrink-0"
                     disabled={reviewingId !== null}
                     onClick={() => void markReviewed(report.id)}
