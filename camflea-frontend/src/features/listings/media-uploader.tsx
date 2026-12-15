@@ -99,7 +99,7 @@ export function MediaUploader({
                 confirmLabel="Remove photo"
                 onConfirm={() => {
                   const nextPhotos = photos.filter((_, i) => i !== index);
-                  const nextFiles = selectedFiles.filter((_, i) => i !== index);
+                  const nextFiles = selectedFiles.filter((_, i) => i !== index - (photos.length - selectedFiles.length));
                   setSelectedFiles(nextFiles);
                   onFilesChange?.(nextFiles);
                   onChange(nextPhotos);

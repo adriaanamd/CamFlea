@@ -1,8 +1,13 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
-import { createMemoryHistory, createRouter, RouterContextProvider } from "@tanstack/react-router";
+import {
+  createMemoryHistory,
+  createRouter,
+  RouterContextProvider,
+} from "@tanstack/react-router";
 import type { ReactElement } from "react";
-import { describe, expect, it } from "vitest";
+import * as api from "@/lib/camflea-api";
+import { describe, expect, it, vi } from "vitest";
 import { AccountStatusProvider } from "@/components/account-status-context";
 import { ListingDetail } from "@/features/listings/listing-detail";
 import { routeTree } from "@/routeTree.gen";
@@ -13,10 +18,71 @@ function renderListingDetail(element: ReactElement) {
     context: { queryClient: new QueryClient() },
     history: createMemoryHistory({ initialEntries: ["/"] }),
   });
-  return render(<RouterContextProvider router={router}>{element}</RouterContextProvider>);
+  return render(
+    <RouterContextProvider router={router}>{element}</RouterContextProvider>,
+  );
 }
 
 describe("ListingDetail", () => {
+  it("connects the default listing actions to the selected item and seller", async () => {
+    vi.spyOn(api, "currentUserId").mockResolvedValue("buyer");
+    const message = vi
+      .spyOn(api.camfleaApi, "sendMessage")
+      .mockResolvedValue({ ok: true });
+    const report = vi
+      .spyOn(api.camfleaApi, "submitReport")
+      .mockResolvedValue({ ok: true });
+    const cart = vi
+      .spyOn(api.camfleaApi, "addToCart")
+      .mockResolvedValue({ ok: true });
+    try {
+      renderListingDetail(
+        <ListingDetail
+          listing={{
+            id: "1",
+            title: "Calculator",
+            description: "Works well",
+            category: "Books & School Supplies",
+            condition: "Good",
+            meeting_place: "Library",
+            photos: ["https://cdn.example.test/calculator.png"],
+            price_type: "single",
+            price: 100,
+            price_min: null,
+            price_max: null,
+            status: "available",
+            seller_id: "seller",
+            created_at: "2026-01-01",
+            updated_at: "2026-01-01",
+          }}
+        />,
+      );
+      const click = (name: string) =>
+        fireEvent.click(screen.getByRole("button", { name }));
+      click("Message seller");
+      fireEvent.change(screen.getByLabelText("Message"), {
+        target: { value: "Still available?" },
+      });
+      click("Send message");
+      await waitFor(() =>
+        expect(message).toHaveBeenCalledWith("seller", "Still available?", "1"),
+      );
+      click("Report listing");
+      fireEvent.change(screen.getByLabelText("Reason for report"), {
+        target: { value: "Duplicate" },
+      });
+      click("Submit report");
+      await waitFor(() =>
+        expect(report).toHaveBeenCalledWith("1", "seller", "Duplicate"),
+      );
+      click("Purchase");
+      click("Add to cart");
+      await waitFor(() => expect(cart).toHaveBeenCalledWith("1"));
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
   it("shows the item, price, meet-up location, and unavailable status", () => {
     renderListingDetail(
       <ListingDetail
@@ -78,7 +144,13 @@ describe("ListingDetail", () => {
     await screen.findByRole("img", { name: "Calculator photo 1" });
     const images = [...document.querySelectorAll("img")];
     expect(images).toHaveLength(1);
-    expect(images.every((image) => image.getAttribute("src") === "https://cdn.example.test/calculator.png")).toBe(true);
+    expect(
+      images.every(
+        (image) =>
+          image.getAttribute("src") ===
+          "https://cdn.example.test/calculator.png",
+      ),
+    ).toBe(true);
   });
 
   it("disables purchase and seller messaging for a restricted account", () => {
@@ -113,7 +185,9 @@ describe("ListingDetail", () => {
       </AccountStatusProvider>,
     );
 
-    expect(screen.getByRole("button", { name: "Message seller" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Message seller" }),
+    ).toBeDisabled();
     expect(screen.getByRole("button", { name: "Purchase" })).toBeDisabled();
     expect(screen.getByText(/cannot message or purchase/i)).toBeInTheDocument();
   });

@@ -59,3 +59,15 @@ verify_jwt = false
 
 [functions.messages-mark-read]
 verify_jwt = false
+
+[functions.feedback]
+verify_jwt = false
+
+[functions.listings-manage]
+verify_jwt = false
+
+[functions.help-answer]
+verify_jwt = false
+
+[functions.profiles-update]
+verify_jwt = false

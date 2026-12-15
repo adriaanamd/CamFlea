@@ -6,7 +6,7 @@ export type EdgeClient = {
 
 export type InvokeFunctionOptions = {
   method?: "GET" | "POST";
-  body?: Record<string, unknown>;
+  body?: Record<string, unknown> | FormData;
   searchParams?: Record<string, string>;
 };
 

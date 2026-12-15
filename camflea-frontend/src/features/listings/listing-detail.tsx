@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, MapPin, UserRound } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { formatListingPrice } from "@/features/browse/domain";
-import { resolvePhotoUrls } from "@/lib/camflea-api";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { camfleaApi, currentUserId, resolvePhotoUrls } from "@/lib/camflea-api";
 import { useOptionalAccountStatus } from "@/components/account-status-context";
 import { StatusPill } from "@/components/status-pill";
 export function ListingDetail({
@@ -20,6 +23,14 @@ export function ListingDetail({
   onReport?: () => void;
 }) {
   const accountStatus = useOptionalAccountStatus();
+  const navigate = useNavigate();
+  const [action, setAction] = useState<"message" | "report" | "purchase" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  function open(next: NonNullable<typeof action>) {
+    setError("");
+    setAction(next);
+  }
   const [selected, setSelected] = useState(0);
   const [photoUrls, setPhotoUrls] = useState<(string | null)[]>([]);
   useEffect(() => {
@@ -38,6 +49,87 @@ export function ListingDetail({
   const actionsDisabled = !available || marketplaceDisabled;
   return (
     <div className="listing-detail-page">
+      <Dialog
+        open={!!action}
+        onOpenChange={(value) => {
+          if (!value && !busy) setAction(null);
+        }}
+      >
+        <DialogContent>
+          <DialogTitle>
+            {action === "message"
+              ? "Message seller"
+              : action === "report"
+                ? "Report listing"
+                : "Add to cart"}
+          </DialogTitle>
+          <DialogDescription>
+            {listing.title} ? {seller}
+            {action === "purchase" &&
+              " ? Review your cart in My transactions before requesting to buy."}
+          </DialogDescription>
+          <form
+            className="form-stack"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              const content = String(new FormData(event.currentTarget).get("content") ?? "").trim();
+              if (action !== "purchase" && !content) return setError("Please enter some details.");
+              setBusy(true);
+              setError("");
+              try {
+                const id = await currentUserId();
+                if (!id) {
+                  await navigate({ to: "/auth" });
+                  return;
+                }
+                if (id === listing.seller_id)
+                  return setError("This is your own listing. Manage it in My profile.");
+                if (action === "message") {
+                  await camfleaApi.sendMessage(listing.seller_id, content, listing.id);
+                  toast.success("Message sent");
+                } else if (action === "report") {
+                  await camfleaApi.submitReport(listing.id, listing.seller_id, content);
+                  toast.success("Report sent for review");
+                } else {
+                  await camfleaApi.addToCart(listing.id);
+                  toast.success("Added to cart");
+                  await navigate({ to: "/transactions" });
+                }
+                setAction(null);
+              } catch (err) {
+                setError(
+                  err instanceof Error
+                    ? err.message
+                    : "Could not complete this action. Please try again.",
+                );
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            {action !== "purchase" && (
+              <label className="grid gap-2">
+                {action === "message" ? "Message" : "Reason for report"}
+                <textarea
+                  className="p-3 rounded-lg border"
+                  name="content"
+                  rows={4}
+                  maxLength={action === "message" ? 2000 : 1000}
+                  required
+                />
+              </label>
+            )}
+            {error && <p role="alert">{error}</p>}
+            <Button disabled={busy}>
+              {action === "message"
+                ? "Send message"
+                : action === "report"
+                  ? "Submit report"
+                  : "Add to cart"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
       <section aria-label="Listing photos" className="space-y-3">
         <Link
           to="/browse"
@@ -136,7 +228,7 @@ export function ListingDetail({
           <button
             type="button"
             disabled={actionsDisabled}
-            onClick={marketplaceDisabled ? undefined : onMessage}
+            onClick={onMessage ?? (() => open("message"))}
             className="rounded-xl bg-primary px-4 py-2 font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Message seller
@@ -144,14 +236,14 @@ export function ListingDetail({
           <button
             type="button"
             disabled={actionsDisabled}
-            onClick={marketplaceDisabled ? undefined : onPurchase}
+            onClick={onPurchase ?? (() => open("purchase"))}
             className="rounded-xl border px-4 py-2 font-semibold transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
           >
             Purchase
           </button>
           <button
             type="button"
-            onClick={onReport}
+            onClick={onReport ?? (() => open("report"))}
             className="rounded-xl border px-4 py-2 transition hover:bg-accent"
           >
             Report listing

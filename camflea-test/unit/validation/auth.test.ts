@@ -25,6 +25,15 @@ describe("auth input validation", () => {
     ).toBe("student@columban.edu.ph");
   });
 
+  it("accepts nine-digit Gordon College IDs only on the campus domain", () => {
+    const signup = (email: string) => authInputSchema.signup.safeParse({
+      email, password: "correct horse battery staple", firstName: "Ari", lastName: "Student",
+    }).success;
+    expect(signup("123456789@gordoncollege.edu.ph")).toBe(true);
+    expect(signup("12345678@gordoncollege.edu.ph")).toBe(false);
+    expect(signup("123456789@gordoncollege.edu.ph.example.com")).toBe(false);
+  });
+
   it("requires matching passwords for a password update", () => {
     expect(() =>
       authInputSchema.passwordUpdate.parse({

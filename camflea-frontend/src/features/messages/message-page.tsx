@@ -87,12 +87,13 @@ export function MessagePage() {
       }),
     );
   }, [selected, refreshThread]);
-  async function submit(body: string) {
+  async function submit(body: string, photo?: File) {
     if (messagesDisabled || !selected) return;
     await sendMessage(
       selected,
       body,
       conversation?.messages.find((row) => row.listing_id)?.listing_id ?? undefined,
+      photo,
     );
     await reload();
   }
@@ -145,6 +146,7 @@ export function MessagePage() {
         {conversation && (
           <div className={mobileThread ? "block" : "hidden md:block"}>
             <MessageThread
+              key={selected}
               participantName={conversation.name}
               {...(conversation.listingTitle ? { listingTitle: conversation.listingTitle } : {})}
               messages={conversation.messages}

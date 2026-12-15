@@ -1,3 +1,4 @@
+import type { ListingInput } from "@/lib/validation/listing";
 // Typed browser client for CamFlea's Supabase Edge Functions.
 // .tsx components call these domain methods instead of querying Supabase directly.
 import { supabase } from "@/integrations/supabase/client";
@@ -24,7 +25,7 @@ export type PublicStudentProfileResult = {
   profile: PublicStudentProfile | null;
   listings: Listing[];
 };
-export type Transaction = Tables<"marketplace_transactions">;
+export type Transaction = Tables<"marketplace_transactions"> & { reviewed?: boolean };
 export type Notification = Tables<"marketplace_notifications">;
 export type Message = Tables<"marketplace_messages">;
 export type Report = Tables<"marketplace_reports">;
@@ -129,11 +130,32 @@ export const camfleaApi = {
     invokeFunction<Message[]>("messages-list", participantId ? { searchParams: { participantId } } : {}),
   markThreadRead: (senderId: string) =>
     invokeFunction<number>("messages-mark-read", { method: "POST", body: { senderId } }),
-  sendMessage: (recipientId: string, body: string, listingId?: string) =>
-    invokeFunction<{ ok: true }>("messages-send", {
-      method: "POST",
-      body: { recipientId, body, ...(listingId ? { listingId } : {}) },
-    }),
+  sendMessage: (recipientId: string, body: string, listingId?: string, photo?: File) => {
+    const fields = { recipientId, body, ...(listingId ? { listingId } : {}) };
+    if (!photo) return invokeFunction<{ok: true}>("messages-send", {method:"POST",body:fields});
+    const form = new FormData();
+    for (const [key, value] of Object.entries(fields)) form.set(key,value);
+    form.set("photo",photo);
+    return invokeFunction<{ok: true}>("messages-send", {method:"POST",body:form});
+  },
+  removeListing: (id: string) =>
+    invokeFunction<{ok: true}>("listings-manage", {method: "POST", body: {id, action: "remove"}}),
+  editListing: async (id: string, input: ListingInput, files: File[]) => {
+    const uploads = await uploadListingPhotos(id, files);
+    const photos = [...input.photos, ...uploads.map(upload => upload.path)];
+    const media = Object.fromEntries(uploads.map(({path,file}) => [path,{mime:file.type,size:file.size}]));
+    return invokeFunction<{ok: true}>("listings-manage", {
+      method: "POST", body: {...input, photos, media, id, action: "edit"},
+    });
+  },
+  updateOwnProfile: (body: FormData) =>
+    invokeFunction<{ok: true}>("profiles-update",{method:"POST",body}),
+  askHelp: (question: string, useAI: boolean) =>
+    invokeFunction<{answer:string}>("help-answer",{method:"POST",body:{question,useAI}}),
+  sellerReviews: (sellerId: string) =>
+    invokeFunction<{ reviews: {rating: number; message: string; created_at: string}[] }>("feedback", { searchParams: { sellerId } }),
+  submitFeedback: (transactionId: string, rating: number, message: string) =>
+    invokeFunction<{ok: true}>("feedback", {method: "POST", body: {transactionId, rating, message}}),
   submitReport: (listingId: string, reportedUserId: string, reason: string) =>
     invokeFunction<{ ok: true }>("reports-submit", {
       method: "POST",
@@ -150,7 +172,7 @@ export const camfleaApi = {
 
 /** Resolves listing photo references (storage paths or absolute URLs) to displayable URLs. */
 export async function resolvePhotoUrls(photos: string[]): Promise<(string | null)[]> {
-  const storagePaths = photos.filter((photo) => !/^https?:\/\//i.test(photo));
+  const storagePaths = photos.filter((photo) => photo && !/^https?:\/\//i.test(photo));
   const batchSize = 50; // Maximum paths accepted by storage-signed-urls.
   const batches = [];
   for (let i = 0; i < storagePaths.length; i += batchSize) {
@@ -215,8 +237,9 @@ export const authClient = {
       options: { data: metadata, emailRedirectTo: window.location.origin },
     }),
   signOut: () => supabase.auth.signOut(),
+  updatePassword: (password: string) => supabase.auth.updateUser({ password }),
   resetPassword: (email: string) =>
-    supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth` }),
+    supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth?recovery=1` }),
   onChange(callback: (event: string) => void) {
     const { data } = supabase.auth.onAuthStateChange((event) => callback(event));
     return () => data.subscription.unsubscribe();

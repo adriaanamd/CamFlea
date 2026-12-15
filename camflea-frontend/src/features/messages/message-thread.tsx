@@ -18,7 +18,7 @@ export function MessageThread({
   participantName: string;
   listingTitle?: string | undefined;
   messages: Message[];
-  onSend: (body: string) => Promise<void>;
+  onSend: (body: string, photo?: File) => Promise<void>;
   onBack?: () => void;
   currentUserId?: string | undefined;
   disabled?: boolean;
@@ -30,21 +30,21 @@ export function MessageThread({
     endRef.current?.scrollIntoView?.({ block: "end" });
   }, [messages.length]);
   const [body, setBody] = useState("");
-  const [failedBody, setFailedBody] = useState("");
+  const [photo, setPhoto] = useState<File>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   async function submit(event?: FormEvent) {
     event?.preventDefault();
-    const content = failedBody || body;
+    const content = body.trim() || (photo ? "Photo" : "");
     if (messageDisabled || !content.trim() || busy) return;
     setBusy(true);
     setError("");
     try {
-      await onSend(content);
+      if (photo) await onSend(content, photo);
+      else await onSend(content);
       setBody("");
-      setFailedBody("");
+      setPhoto(undefined);
     } catch {
-      setFailedBody(content);
       setError("Your message couldn't be sent. Check your connection and retry.");
     } finally {
       setBusy(false);
@@ -101,12 +101,43 @@ export function MessageThread({
         ))}
         <div ref={endRef} />
       </div>
+      <div className="flex flex-wrap items-center gap-2 px-3 pt-2 text-sm">
+        <label className="cursor-pointer underline focus-within:ring-2">
+          Attach photo
+          <input
+            type="file"
+            className="sr-only"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={busy || messageDisabled}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (!file) return;
+              if (
+                file.size > 5 * 1024 * 1024 ||
+                !["image/jpeg", "image/png", "image/webp"].includes(file.type)
+              ) {
+                setError("Choose a JPEG, PNG or WebP photo up to 5 MB.");
+                setPhoto(undefined);
+                return;
+              }
+              setError("");
+              setPhoto(file);
+            }}
+          />
+        </label>
+        {photo && (
+          <button disabled={busy} className="truncate" onClick={() => setPhoto(undefined)}>
+            Remove {photo.name}
+          </button>
+        )}
+      </div>
       <form className="message-compose" onSubmit={submit}>
         <Input
           aria-label="Message"
           value={body}
           onChange={(event) => setBody(event.target.value)}
-          maxLength={4000}
+          maxLength={2000}
           placeholder="Write a message"
           disabled={messageDisabled || busy}
         />

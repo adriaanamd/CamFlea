@@ -164,6 +164,7 @@ export function PublicStudentProfile({ studentId }: { studentId: string }) {
             <h1 id="student-profile-name" className="font-display">
               {name || "CamFlea student"}
             </h1>
+            <SellerReviews key={studentId} sellerId={studentId} />
             {details.length ? (
               <dl className="student-profile-details">
                 {details.map(({ label, value, Icon }) => (
@@ -253,4 +254,25 @@ export function PublicStudentProfile({ studentId }: { studentId: string }) {
       </section>
     </main>
   );
+}
+
+function SellerReviews({ sellerId }: { sellerId: string }) {
+  const [reviews, setReviews] = useState<Awaited<ReturnType<typeof camfleaApi.sellerReviews>>["reviews"]>([]);
+  useEffect(() => {
+    let active = true;
+    void camfleaApi.sellerReviews(sellerId).then(data => {
+      if (active) setReviews(data.reviews);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [sellerId]);
+  if (!reviews.length) return null;
+  const average = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
+  return <details className="my-3">
+    <summary className="cursor-pointer font-medium">{average.toFixed(1)} / 5 ? Recent seller reviews ({reviews.length})</summary>
+    <ul className="max-h-64 overflow-auto divide-y">{reviews.map((r,i) =>
+      <li key={i} className="py-2 break-words">
+        <strong>{r.rating} / 5</strong> ? {new Date(r.created_at).toLocaleDateString()}
+        <p>{r.message}</p>
+      </li>)}</ul>
+  </details>;
 }

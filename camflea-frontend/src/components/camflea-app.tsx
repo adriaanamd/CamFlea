@@ -1,3 +1,5 @@
+import { SignupAgreements } from "@/components/signup-agreements";
+import { OwnedListings } from "@/features/listings/owned-listings";
 import { LISTING_CATEGORIES } from "@/lib/domain/listings";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -46,7 +48,6 @@ import {
 } from "@/lib/camflea-api";
 import { canTakeTransactionAction, formatPeso, type TransactionAction } from "@/lib/camflea-workflow";
 import { authInputSchema } from "@/lib/validation/auth";
-import { updateOwnProfile } from "@/server/profile";
 
 type RouteView = "browse" | "auth" | "sell" | "transactions" | "messages" | "notifications" | "profile" | "admin";
 
@@ -85,6 +86,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [recovery, setRecovery] = useState(false);
   const [authMode, setAuthMode] = useState<"sign-in" | "sign-up">("sign-in");
   const [searchRecipient, setSearchRecipient] = useState("");
   const [draftFiles, setDraftFiles] = useState<File[]>([]);
@@ -97,8 +99,15 @@ export function CamFleaApp({ view }: { view: RouteView }) {
       const feed = view === "browse" ? await camfleaApi.browseListings() : null;
       setUserId(data.userId);
       setListings(feed?.listings ?? data.listings);
-      setProfile(data.profile);
-      setProfiles(data.profiles);
+      const image = data.profile?.profile_image;
+      const [avatar] = image ? await resolvePhotoUrls([image]) : [];
+      setProfile(data.profile && image ? {...data.profile,profile_image:avatar ?? null} : data.profile);
+      const entries = Object.entries(data.profiles);
+      const profileImages = await resolvePhotoUrls(entries.map(([, value]) => value.profile_image ?? ""));
+      setProfiles(Object.fromEntries(entries.map(([id, value], index) => [id, {
+        ...value,
+        profile_image: value.profile_image ? profileImages[index] ?? null : null,
+      }])));
       setTransactions(data.transactions);
       setNotifications(data.notifications);
       setMessages(data.messages);
@@ -110,7 +119,9 @@ export function CamFleaApp({ view }: { view: RouteView }) {
 
   useEffect(() => {
     void loadData();
+    setRecovery(new URLSearchParams(window.location.search).get("recovery") === "1");
     return authClient.onChange((event) => {
+      if (event === "PASSWORD_RECOVERY") setRecovery(true);
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
         window.setTimeout(() => void loadData(), 0);
       }
@@ -179,6 +190,10 @@ export function CamFleaApp({ view }: { view: RouteView }) {
     const form = new FormData(event.currentTarget);
     const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
+    if (authMode === "sign-up" && password !== form.get("confirmPassword")) {
+      toast.error("Passwords must match.");
+      return;
+    }
     const parsed = authMode === "sign-in"
       ? authInputSchema.signin.safeParse({ email, password })
       : authInputSchema.signup.safeParse({
@@ -314,20 +329,15 @@ export function CamFleaApp({ view }: { view: RouteView }) {
     if (!userId) return;
     const form = new FormData(event.currentTarget);
     try {
-      await updateOwnProfile({
-        data: {
-          firstName: String(form.get("first_name") ?? ""),
-          lastName: String(form.get("last_name") ?? ""),
-          school: String(form.get("school") ?? ""),
-          program: String(form.get("program") ?? ""),
-          yearLevel: String(form.get("year_level") ?? ""),
-          bio: String(form.get("bio") ?? ""),
-        },
-      });
+      setBusy(true);
+      await camfleaApi.updateOwnProfile(form);
       toast.success("Profile saved");
+      window.dispatchEvent(new Event("camflea-profile-updated"));
       await loadData();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not save your profile.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -363,6 +373,30 @@ export function CamFleaApp({ view }: { view: RouteView }) {
 
   const avatarUrl = profile?.profile_image || "/camflea-assets/avatar-placeholder.png";
 
+  if (view === "auth" && recovery) {
+    return <main className="auth-page"><section className="auth-frame"><div className="auth-card">
+      <h1>Choose a new password</h1>
+      {loading ? <p>Checking your link...</p> : !userId ? <p>This link is invalid or expired. Request a new reset email.</p> :
+        <form className="form-stack" onSubmit={async (event) => {
+          event.preventDefault();
+          const parsed = authInputSchema.passwordUpdate.safeParse(Object.fromEntries(new FormData(event.currentTarget)));
+          if (!parsed.success) return void toast.error(parsed.error.issues[0]?.message ?? "Check the passwords.");
+          setBusy(true);
+          try {
+            const { error } = await authClient.updatePassword(parsed.data.password);
+            if (error) return void toast.error(error.message);
+            toast.success("Password updated");
+            await navigate({to: "/browse", replace: true});
+          } catch { toast.error("Unable to update your password. Try again."); }
+          finally { setBusy(false); }
+        }}>
+          <Field label="New password"><PasswordInput name="password" autoComplete="new-password" minLength={8} required /></Field>
+          <Field label="Confirm password"><PasswordInput name="confirmPassword" autoComplete="new-password" minLength={8} required /></Field>
+          <Button disabled={busy}>Update password</Button>
+        </form>}
+      <a className="text-command" href="/auth">Back to sign in</a>
+    </div></section></main>;
+  }
   if (view === "auth") {
     return (
       <main className="auth-page">
@@ -377,6 +411,10 @@ export function CamFleaApp({ view }: { view: RouteView }) {
               {authMode === "sign-up" && <div className="form-row"><Field label="First name"><Input name="first_name" autoComplete="given-name" required /></Field><Field label="Last name"><Input name="last_name" autoComplete="family-name" required /></Field></div>}
               <Field label="School email"><Input name="email" type="email" autoComplete="email" placeholder="you@school.edu" required /></Field>
               <Field label="Password"><PasswordInput name="password" autoComplete={authMode === "sign-in" ? "current-password" : "new-password"} minLength={8} required /></Field>
+              {authMode === "sign-up" && <>
+                <Field label="Confirm password"><PasswordInput name="confirmPassword" autoComplete="new-password" minLength={8} required /></Field>
+                <SignupAgreements />
+              </>}
               <Button type="submit" className="w-full" disabled={busy}>{busy ? "Please wait…" : authMode === "sign-in" ? "Log in" : "Create account"}</Button>
             </form>
             {authMode === "sign-in" && <button className="text-command auth-forgot" onClick={async () => {
@@ -416,7 +454,8 @@ export function CamFleaApp({ view }: { view: RouteView }) {
 
           {view === "notifications" && <section className="content-view"><PageTitle eyebrow="A LITTLE CAMPUS UPDATE" title="Notifications" subtitle="Requests, replies, and the details that move a deal along." />{!userId ? <SignInPrompt onSignIn={() => void navigate({ to: "/auth" })} /> : notifications.length ? <><NotificationToolbar unreadCount={unreadCount} onMarkAllRead={() => void markAllNotificationsRead()} /><div className="notification-list">{notifications.map((item) => <button className={`notification-row ${item.is_read ? "read" : "unread"}`} key={item.id} onClick={() => void markNotificationRead(item)}><span className="notification-symbol"><Bell size={17} /></span><span className="notification-copy"><strong>{item.content}</strong><span>{item.kind.replaceAll("_", " ")} · {shortDate(item.created_at)}</span></span>{!item.is_read && <span className="notification-unread" />}</button>)}</div></> : <EmptyState icon={<Bell size={24} />} title="You’re all caught up." copy="New requests and messages will show up here." />}</section>}
 
-          {view === "profile" && <section className="content-view"><PageTitle eyebrow="YOUR CAMPUS, YOUR PROFILE" title="My profile" subtitle="The details other students see when you trade." />{!userId ? <SignInPrompt onSignIn={() => void navigate({ to: "/auth" })} /> : profile ? <form className="profile-form form-stack" onSubmit={updateProfile}><div className="profile-banner"><img src={avatarUrl} alt="Profile" /><div><strong>{nameOf(profile)}</strong><span>{profile.school || "School not added"}</span></div><span className="member-chip"><ShieldCheck size={14} /> Student member</span></div><div className="form-section"><h2>About you</h2><div className="form-row"><Field label="First name"><Input name="first_name" defaultValue={profile.first_name} required /></Field><Field label="Last name"><Input name="last_name" defaultValue={profile.last_name} required /></Field></div><Field label="School"><Input name="school" defaultValue={profile.school ?? ""} placeholder="School or campus" /></Field><div className="form-row"><Field label="Program"><Input name="program" defaultValue={profile.program ?? ""} placeholder="Program / department" /></Field><Field label="Year level"><Input name="year_level" defaultValue={profile.year_level ?? ""} placeholder="e.g. 2nd year" /></Field></div><Field label="A little about you"><Textarea name="bio" defaultValue={profile.bio ?? ""} rows={4} placeholder="What are you studying? What do you enjoy finding?" /></Field></div><div className="profile-email"><Mail size={17} /><span><strong>Account email</strong><span>Managed securely by your sign-in account</span></span></div><Button type="submit">Save profile</Button></form> : <EmptyState icon={<CircleUserRound size={24} />} title="Finishing your profile…" copy="Your student profile is being prepared." />}</section>}
+          {view === "profile" && userId && <OwnedListings listings={listings.filter(item => item.seller_id === userId)} refresh={loadData} />}
+          {view === "profile" && <section className="content-view"><PageTitle eyebrow="YOUR CAMPUS, YOUR PROFILE" title="My profile" subtitle="The details other students see when you trade." />{!userId ? <SignInPrompt onSignIn={() => void navigate({ to: "/auth" })} /> : profile ? <form className="profile-form form-stack" onSubmit={updateProfile}><div className="profile-banner"><img src={avatarUrl} alt="Profile" /><div><strong>{nameOf(profile)}</strong><span>{profile.school || "School not added"}</span></div><span className="member-chip"><ShieldCheck size={14} /> Student member</span></div><div className="form-section"><h2>About you</h2><Field label="Change profile photo"><Input name="photo" type="file" accept="image/jpeg,image/png,image/webp" /></Field><div className="form-row"><Field label="First name"><Input name="first_name" defaultValue={profile.first_name} required /></Field><Field label="Last name"><Input name="last_name" defaultValue={profile.last_name} required /></Field></div><Field label="School"><Input name="school" defaultValue={profile.school ?? ""} placeholder="School or campus" /></Field><div className="form-row"><Field label="Program"><Input name="program" defaultValue={profile.program ?? ""} placeholder="Program / department" /></Field><Field label="Year level"><Input name="year_level" defaultValue={profile.year_level ?? ""} placeholder="e.g. 2nd year" /></Field></div><Field label="A little about you"><Textarea name="bio" defaultValue={profile.bio ?? ""} rows={4} placeholder="What are you studying? What do you enjoy finding?" /></Field></div><div className="profile-email"><Mail size={17} /><span><strong>Account email</strong><span>Managed securely by your sign-in account</span></span></div><Button type="submit" disabled={busy}>Save profile</Button></form> : <EmptyState icon={<CircleUserRound size={24} />} title="Finishing your profile…" copy="Your student profile is being prepared." />}</section>}
 
           {view === "admin" && <section className="content-view"><PageTitle eyebrow="CAMPUS CARE" title="Admin desk" subtitle="Keep the CamFlea marketplace safe and useful." />{!userId ? <SignInPrompt onSignIn={() => void navigate({ to: "/auth" })} /> : <AdminDesk listings={listings} transactions={transactions} />}</section>}
       </div>
@@ -480,8 +519,34 @@ function TransactionList({ entries, listings, profiles, currentUser, onAction, b
     if (isBuyer && transaction.status === "sent") actions.push({ key: "received", text: "Mark as received" });
     if (!isBuyer && transaction.status === "received") actions.push({ key: "complete", text: "Complete sale" });
     if (["cart", "requested", "sent", "received"].includes(transaction.status)) actions.push({ key: "cancel", text: "Cancel", style: "outline" });
-    return <article className="transaction-row" key={transaction.id}><div className="transaction-thumb">{item?.photos?.[0] ? <TransactionImage path={item.photos[0]} label={item.title} /> : <ShoppingBag size={22} />}</div><div className="transaction-info"><div className="transaction-title-line"><strong>{item?.title ?? "CamFlea listing"}</strong><span className={`status-pill status-${transaction.status}`}>{transaction.status}</span></div><span>{item ? priceOf(item) : "Listing unavailable"} <span className="meta-dot">·</span> {isBuyer ? "Seller" : "Buyer"}: {nameOf(otherPerson)}</span><small>Started {shortDate(transaction.created_at)}</small></div><div className="transaction-controls">{actions.map((action) => <TransactionActionButton key={action.key} action={action} transaction={transaction} itemTitle={item?.title ?? "this listing"} busy={busy} onAction={onAction} />)}</div></article>;
+    return <article className="transaction-row" key={transaction.id}><div className="transaction-thumb">{item?.photos?.[0] ? <TransactionImage path={item.photos[0]} label={item.title} /> : <ShoppingBag size={22} />}</div><div className="transaction-info"><div className="transaction-title-line"><strong>{item?.title ?? "CamFlea listing"}</strong><span className={`status-pill status-${transaction.status}`}>{transaction.status}</span></div><span>{item ? priceOf(item) : "Listing unavailable"} <span className="meta-dot">·</span> {isBuyer ? "Seller" : "Buyer"}: {nameOf(otherPerson)}</span><small>Started {shortDate(transaction.created_at)}</small></div><div className="transaction-controls">{isBuyer && transaction.status === "completed" && <PurchaseFeedback key={transaction.id} transaction={transaction} />}{actions.map((action) => <TransactionActionButton key={action.key} action={action} transaction={transaction} itemTitle={item?.title ?? "this listing"} busy={busy} onAction={onAction} />)}</div></article>;
   })}</div>;
+}
+
+function PurchaseFeedback({ transaction }: { transaction: Transaction }) {
+  const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  if (submitted || transaction.reviewed) return <span role="status">Feedback submitted</span>;
+  return <details>
+    <summary className="text-command cursor-pointer">Leave feedback</summary>
+    <form className="form-stack mt-3" onSubmit={async event => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      setSaving(true);
+      try {
+        await camfleaApi.submitFeedback(transaction.id, Number(data.get("rating")), String(data.get("message")).trim());
+        setSubmitted(true);
+      } catch { toast.error("Could not submit feedback. Refresh and try again."); }
+      finally { setSaving(false); }
+    }}>
+      <Field label="Seller rating"><select required name="rating" className="native-select" defaultValue="">
+        <option value="" disabled>Choose stars</option>
+        {[5,4,3,2,1].map(n => <option key={n} value={n}>{n} {n === 1 ? "star" : "stars"}</option>)}
+      </select></Field>
+      <Field label="Public comment (optional)"><Textarea name="message" maxLength={1000} /></Field>
+      <Button size="sm" disabled={saving}>Submit feedback</Button>
+    </form>
+  </details>;
 }
 
 function TransactionActionButton({ action, transaction, itemTitle, busy, onAction }: { action: { key: TransactionAction; text: string; style?: "default" | "outline" }; transaction: Transaction; itemTitle: string; busy: boolean; onAction: (transaction: Transaction, action: TransactionAction, reason?: string) => void }) {

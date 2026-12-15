@@ -6,6 +6,16 @@ import { MessageThread } from "@/features/messages/message-thread";
 import { refreshOnMessageEvent } from "@/features/messages/realtime";
 
 describe("message thread", () => {
+  it("sends a photo without requiring a caption", async () => {
+    const send = vi.fn().mockResolvedValue(undefined);
+    render(<MessageThread participantName="Seller" messages={[]} onSend={send} />);
+    const photo = new File(["sample"], "book.jpg", {type: "image/jpeg"});
+    fireEvent.change(screen.getByLabelText("Attach photo"), {target: {files: [photo]}});
+    fireEvent.click(screen.getByRole("button", {name: "Send"}));
+    await waitFor(() => expect(send).toHaveBeenCalledWith("Photo", photo));
+    expect(screen.queryByText("Remove book.jpg")).toBeNull();
+  });
+
   it("renders message bodies as text and offers a retry after send failure", async () => {
     const send = vi
       .fn()

@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter, RouterContextProvider } from "@tanst
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const apiMocks = vi.hoisted(() => ({
+  sellerReviews: vi.fn(),
   publicStudentProfile: vi.fn(),
   sendMessage: vi.fn(),
   currentUserId: vi.fn(),
@@ -11,6 +12,7 @@ const apiMocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/camflea-api", () => ({
   camfleaApi: {
+    sellerReviews: apiMocks.sellerReviews,
     publicStudentProfile: apiMocks.publicStudentProfile,
     sendMessage: apiMocks.sendMessage,
   },
@@ -80,6 +82,19 @@ function renderProfile() {
 describe("PublicStudentProfile", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    apiMocks.sellerReviews.mockResolvedValue({ reviews: [] });
+  });
+
+  it("shows the seller's recent feedback without buyer identifiers", async () => {
+    prepareProfile();
+    apiMocks.sellerReviews.mockResolvedValue({reviews: [
+      {rating: 5, message: "Quick pickup", created_at: "2026-12-12"},
+      {rating: 4, message: "Helpful", created_at: "2026-12-13"},
+    ]});
+    renderProfile();
+    fireEvent.click(await screen.findByText(/4.5 \/ 5/));
+    expect(screen.getByText("Quick pickup")).toBeVisible();
+    expect(apiMocks.sellerReviews).toHaveBeenCalledWith(studentId);
   });
 
   it("shows a loading state while the profile request is pending", () => {

@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
 import { AccountStatusProvider } from "@/components/account-status-context";
 import { BannedAccountModal } from "@/components/banned-account-modal";
-import { authClient, camfleaApi } from "@/lib/camflea-api";
+import { authClient, camfleaApi, resolvePhotoUrls } from "@/lib/camflea-api";
 import {
   effectiveAccountStatus,
   type AccountStatusSnapshot,
@@ -38,6 +38,10 @@ export async function loadShellData(): Promise<ShellData> {
     };
   }
 
+  if (session.user.profileImage && !/^https?:/.test(session.user.profileImage)) {
+    const [image] = await resolvePhotoUrls([session.user.profileImage]);
+    session.user.profileImage = image ?? null;
+  }
   const account = session.account;
   // Role checks must remain available if the optional moderation status RPC is temporarily unavailable.
   // Marketplace mutations still enforce account status in Supabase.
@@ -79,9 +83,11 @@ export function CamFleaPageShell({
 
   useEffect(() => {
     let active = true;
+    const refreshProfile = () => { void load().then(data => { if (active) setState(data); }).catch(() => undefined); };
+    window.addEventListener("camflea-profile-updated",refreshProfile);
     setLoadFailed(false);
     void load()
-      .catch(() => {
+      .catch((): ShellData => {
         if (active) setLoadFailed(true);
         return {
           user: null,
@@ -100,6 +106,7 @@ export function CamFleaPageShell({
         if (active) setState(data);
       });
     return () => {
+      window.removeEventListener("camflea-profile-updated",refreshProfile);
       active = false;
     };
   }, [load]);

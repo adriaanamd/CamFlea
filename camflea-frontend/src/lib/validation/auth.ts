@@ -6,7 +6,7 @@ const campusEmail = z
   .string()
   .trim()
   .email("Enter a valid email address.")
-  .refine((value) => value.toLowerCase().endsWith("@columban.edu.ph"), "Use your campus email address.");
+  .refine((value) => value.toLowerCase().endsWith("@columban.edu.ph") || /^\d{9}@gordoncollege\.edu\.ph$/i.test(value), "Use your campus email address.");
 
 const matchingPasswords = <T extends z.ZodRawShape>(schema: z.ZodObject<T>) =>
   schema.superRefine((value, context) => {
