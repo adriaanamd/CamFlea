@@ -22,4 +22,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/students/$studentId");
   });
+
+  it("matches the admin API documentation route", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/admin/api-docs");
+
+    expect(matches.at(-1)?.routeId).toBe("/admin/api-docs");
+  });
 });

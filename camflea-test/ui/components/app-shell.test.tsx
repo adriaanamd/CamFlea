@@ -51,6 +51,7 @@ describe("AppShell", () => {
     expect(screen.getByRole("link", { name: "Post & Item Management" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Transaction Monitoring" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Reports & Violations Center" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "API Documentation" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Browse" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Post item" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Transactions" })).not.toBeInTheDocument();
