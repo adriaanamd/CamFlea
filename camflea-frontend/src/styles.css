@@ -2493,42 +2493,45 @@ body {
 
 .admin-report-header {
   display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  padding: 1.35rem 1.5rem;
-  border: 1px solid rgba(6, 146, 16, 0.16);
-  border-left: 4px solid var(--cf-green);
-  border-radius: 1.15rem;
-  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.92);
-  box-shadow: 0 10px 26px rgba(37, 83, 45, 0.07);
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.15rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 14px;
+  background: var(--cf-panel, #fff);
+  box-shadow: var(--cf-shadow-soft);
 }
 
 .admin-report-header-icon {
   display: grid;
   flex: none;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.35rem;
+  height: 2.35rem;
   place-items: center;
-  border-radius: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--cf-green) 22%, var(--cf-border));
+  border-radius: 10px;
   background: var(--cf-green-soft);
   color: var(--cf-green-deep);
 }
 
 .admin-report-header h1 {
-  margin: 0.2rem 0 0;
+  margin: 0.12rem 0 0;
   font-family: var(--cf-display);
   color: var(--cf-ink);
-  font-size: clamp(1.8rem, 3vw, 2.35rem);
+  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+  letter-spacing: -0.02em;
 }
 
 .admin-report-header p {
   color: var(--cf-ink-muted);
+  font-size: 0.86rem;
 }
 
 .admin-report-section {
-  border-radius: 1.25rem;
-  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.76);
+  border-radius: 14px;
+  border: 1px solid var(--cf-border);
+  background: var(--cf-panel, #fff);
 }
 
 .camflea-standalone-state {
@@ -7630,15 +7633,20 @@ body {
 .admin-transaction-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.83rem;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
   text-align: left;
 }
 
 .admin-transaction-table th,
 .admin-transaction-table td {
-  padding: 0.8rem 0.85rem;
+  padding: 0.68rem 0.85rem;
   border-bottom: 1px solid color-mix(in srgb, var(--cf-border) 65%, transparent);
   white-space: nowrap;
+}
+
+.admin-transaction-table tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--cf-surface) 45%, transparent);
 }
 
 .admin-transaction-table tbody tr:last-child td {
@@ -7650,9 +7658,13 @@ body {
 }
 
 .admin-transaction-table th {
-  background: var(--cf-green-wash);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--cf-surface);
+  border-bottom: 1px solid var(--cf-border);
   color: var(--cf-ink-muted);
-  font-size: 0.7rem;
+  font-size: 0.69rem;
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -7728,7 +7740,8 @@ body {
 }
 
 @media (max-width: 900px) {
-  .admin-kpi-grid {
+  .admin-kpi-grid,
+  .admin-triage-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -7769,6 +7782,7 @@ body {
   .admin-analytics-grid,
   .admin-analytics-grid-3,
   .admin-kpi-grid,
+  .admin-triage-strip,
   .admin-filter-row,
   .admin-filter-row-4,
   .admin-filter-row-items,
@@ -7784,7 +7798,6 @@ body {
   }
 
   .admin-user-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     min-width: 0;
   }
 
