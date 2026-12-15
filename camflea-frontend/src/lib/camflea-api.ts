@@ -147,9 +147,15 @@ export const camfleaApi = {
 /** Resolves listing photo references (storage paths or absolute URLs) to displayable URLs. */
 export async function resolvePhotoUrls(photos: string[]): Promise<(string | null)[]> {
   const storagePaths = photos.filter((photo) => !/^https?:\/\//i.test(photo));
-  const signed = storagePaths.length ? await camfleaApi.signedUrls(storagePaths).catch(() => ({})) : {};
+  const batchSize = 50; // Maximum paths accepted by storage-signed-urls.
+  const batches = [];
+  for (let i = 0; i < storagePaths.length; i += batchSize) {
+    const paths = storagePaths.slice(i, i + batchSize);
+    batches.push(camfleaApi.signedUrls(paths).catch(() => ({})));
+  }
+  const signed: Record<string, string> = Object.assign({}, ...(await Promise.all(batches)));
   return photos.map((photo) =>
-    /^https?:\/\//i.test(photo) ? photo : (signed as Record<string, string>)[photo] ?? null,
+    /^https?:\/\//i.test(photo) ? photo : signed[photo] ?? null,
   );
 }
 

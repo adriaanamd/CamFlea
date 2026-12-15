@@ -9,7 +9,7 @@ export default defineConfig({
     globals: true,
     testTimeout: 15000,
     setupFiles: [path.resolve(__dirname, "../camflea-test/setup.ts")],
-    include: ["../camflea-test/**/*.{test,spec}.{ts,tsx}"],
+    include: ["../camflea-test/**/*.{test,spec}.{ts,tsx}", "src/**/*.{test,spec}.{ts,tsx}"],
   },
   resolve: {
     alias: {
