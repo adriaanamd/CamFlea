@@ -57,4 +57,20 @@ describe("ListingForm", () => {
     expect(screen.getByRole("button", { name: /post item/i })).toBeDisabled();
     expect(screen.getByText(/cannot post/i)).toBeInTheDocument();
   });
+
+  it("switches to price range inputs and renders edit mode cleanly", () => {
+    render(
+      <ListingForm
+        initial={{ title: "Desk chair", priceType: "single", price: 450 }}
+        onSave={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Edit listing" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("radio", { name: /price range/i }));
+    expect(screen.getByLabelText("Minimum price")).toBeInTheDocument();
+    expect(screen.getByLabelText("Maximum price")).toBeInTheDocument();
+  });
 });
