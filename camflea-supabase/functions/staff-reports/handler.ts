@@ -6,7 +6,7 @@ import {
   unwrap,
 } from "../_shared/client.ts";
 import { createEndpoint } from "../_shared/endpoint.ts";
-import { parseJsonBody, str } from "../_shared/validation.ts";
+import { parseJsonBody, REPORT_PROJECTION, str } from "../_shared/validation.ts";
 
 export type StaffReportsDeps = {
   getAuthContext(req: Request): Promise<AuthContext>;
@@ -39,7 +39,7 @@ export function createStaffReportsHandler(deps: StaffReportsDeps = defaultDeps) 
       }
       let query = ctx.db
         .from("marketplace_reports")
-        .select("*")
+        .select(REPORT_PROJECTION)
         .order("created_at", { ascending: false });
       if (status !== "all") query = query.eq("status", status);
       const reports = unwrap(await query.range(pageValue * 25, pageValue * 25 + 24)) ?? [];

@@ -1,6 +1,12 @@
 import { type AuthContext, getAuthContext, unwrap } from "../_shared/client.ts";
 import { createEndpoint } from "../_shared/endpoint.ts";
-import { profilesByIds } from "../_shared/validation.ts";
+import {
+  LISTING_PROJECTION,
+  MESSAGE_PROJECTION,
+  NOTIFICATION_PROJECTION,
+  profilesByIds,
+  TRANSACTION_PROJECTION,
+} from "../_shared/validation.ts";
 
 export type MarketplaceBootstrapDeps = {
   getAuthContext(req: Request): Promise<AuthContext>;
@@ -16,7 +22,7 @@ export function createMarketplaceBootstrapHandler(
     const user = ctx.user;
     const listingsQuery = ctx.db
       .from("marketplace_listings")
-      .select("*")
+      .select(LISTING_PROJECTION)
       .order("created_at", { ascending: false });
     const authed = Boolean(user) && !(ctx.mfaRequired && !ctx.mfaVerified);
     // Fire every independent query at once instead of in sequence.
@@ -26,20 +32,20 @@ export function createMarketplaceBootstrapHandler(
         authed
           ? ctx.db
               .from("marketplace_transactions")
-              .select("*")
+              .select(TRANSACTION_PROJECTION)
               .order("created_at", { ascending: false })
           : null,
         authed
           ? ctx.db
               .from("marketplace_notifications")
-              .select("*")
+              .select(NOTIFICATION_PROJECTION)
               .order("created_at", { ascending: false })
               .limit(40)
           : null,
         authed
           ? ctx.db
               .from("marketplace_messages")
-              .select("*")
+              .select(MESSAGE_PROJECTION)
               .order("created_at", { ascending: true })
               .limit(200)
           : null,

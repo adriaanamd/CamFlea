@@ -1,5 +1,6 @@
 import { ApiError, getAuthContext, requireUser, unwrap } from "../_shared/client.ts";
 import { createEndpoint } from "../_shared/endpoint.ts";
+import { MESSAGE_PROJECTION } from "../_shared/validation.ts";
 
 Deno.serve(createEndpoint(["GET"], "messages-list", async (req) => {
   const ctx = await getAuthContext(req);
@@ -15,7 +16,7 @@ Deno.serve(createEndpoint(["GET"], "messages-list", async (req) => {
     const filter = peer
       ? `and(sender_id.eq.${id},recipient_id.eq.${peer}),and(sender_id.eq.${peer},recipient_id.eq.${id})`
       : `sender_id.eq.${id},recipient_id.eq.${id}`;
-    const page = unwrap(await ctx.db.from("marketplace_messages").select("*")
+    const page = unwrap(await ctx.db.from("marketplace_messages").select(MESSAGE_PROJECTION)
       .or(filter).order("created_at").order("id").range(offset, offset + size - 1)) ?? [];
     messages.push(...page);
     if (page.length < size) break;
