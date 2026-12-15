@@ -58,7 +58,9 @@ export function MediaUploader({
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed p-6 text-center transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 ${
-          dragging ? "border-primary bg-accent" : "border-primary/50 bg-white hover:bg-accent/60"
+          dragging
+            ? "border-primary bg-accent text-accent-foreground"
+            : "border-primary/50 bg-card text-card-foreground hover:border-primary hover:bg-accent/60"
         }`}
       >
         <ImagePlus aria-hidden="true" className="text-primary" size={28} />
@@ -108,7 +110,7 @@ export function MediaUploader({
                 <button
                   type="button"
                   aria-label={`Remove photo ${index + 1}`}
-                  className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full border bg-background shadow hover:bg-destructive hover:text-destructive-foreground"
+                  className="absolute -right-2 -top-2 grid h-6 w-6 cursor-pointer place-items-center rounded-full border border-border bg-background text-foreground shadow hover:bg-destructive hover:text-destructive-foreground"
                 >
                   <X aria-hidden="true" size={14} />
                 </button>

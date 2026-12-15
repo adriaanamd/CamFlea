@@ -120,7 +120,7 @@ export function ListingForm({
         <div>
           <p className="eyebrow">{initial ? "UPDATE YOUR POST" : "GIVE IT A SECOND LIFE"}</p>
           <h1 className="text-3xl font-semibold">{initial ? "Edit listing" : "Post an item"}</h1>
-          <p className="text-muted-foreground">
+          <p className="page-intro">
             Share clear details so students know what you’re selling.
           </p>
         </div>
@@ -234,10 +234,10 @@ export function ListingForm({
             {PRICE_TYPES.map(({ value, title, hint }) => (
               <label
                 key={value}
-                className={`cursor-pointer rounded-xl border-2 p-3 transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 ${
+                className={`cursor-pointer rounded-xl border-2 p-3.5 transition focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 ${
                   form.priceType === value
-                    ? "border-primary bg-accent"
-                    : "border-border bg-white hover:border-primary/50"
+                    ? "border-primary bg-accent text-accent-foreground"
+                    : "border-border bg-card text-card-foreground hover:border-primary/50"
                 }`}
               >
                 <input
@@ -269,7 +269,7 @@ export function ListingForm({
                     aria-label="Price (PHP)"
                     aria-invalid={invalid("price")}
                     aria-describedby={describedBy("price")}
-                    className="w-full !pl-8"
+                    className="listing-price-input w-full"
                     type="number"
                     inputMode="decimal"
                     min="0"
@@ -324,7 +324,7 @@ export function ListingForm({
         </fieldset>
       </section>
 
-      <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card/95 p-4 shadow-lg backdrop-blur">
+      <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-4 text-card-foreground shadow-lg backdrop-blur">
         <p className="text-sm text-muted-foreground">
           {marketplaceDisabled
             ? "Your account is restricted and cannot post items."
@@ -335,7 +335,7 @@ export function ListingForm({
         <button
           type="submit"
           disabled={saving || marketplaceDisabled}
-          className="rounded-full bg-primary px-8 py-3 font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="cursor-pointer rounded-full bg-primary px-8 py-3 font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {saving ? "Saving…" : initial ? "Save changes" : "Post item"}
         </button>
