@@ -3508,15 +3508,15 @@ body {
 .listing-detail-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
-  gap: 1rem;
+  gap: 1.25rem;
   padding: 0;
 }
 
 .listing-detail-page > section {
-  padding: 1rem;
+  padding: 1.25rem;
   border: 1px solid var(--cf-border);
   border-radius: 18px;
-  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.86);
+  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.9);
   box-shadow: var(--cf-shadow-soft);
 }
 
@@ -3530,7 +3530,7 @@ body {
   transform: translateY(-50%);
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 999px;
-  background: rgba(18, 28, 21, 0.7);
+  background: rgba(18, 28, 21, 0.72);
   color: #fff;
   cursor: pointer;
   transition:
@@ -3540,7 +3540,7 @@ body {
 
 .listing-media-control:hover,
 .listing-media-control:focus-visible {
-  background: var(--cf-green-deep);
+  background: var(--cf-green);
   transform: translateY(-50%) scale(1.04);
 }
 
@@ -3559,7 +3559,7 @@ body {
   bottom: 0.75rem;
   padding: 0.25rem 0.55rem;
   border-radius: 999px;
-  background: rgba(18, 28, 21, 0.7);
+  background: rgba(18, 28, 21, 0.74);
   color: #fff;
   font-size: 0.72rem;
   font-weight: 750;
@@ -3580,43 +3580,46 @@ body {
   align-self: start;
 }
 
-.listing-detail-page > section:first-child > div:first-child {
+.listing-detail-media {
   overflow: hidden;
   border-radius: 14px;
   background: var(--cf-green-mist);
 }
 
-.listing-detail-page > section:first-child > div:first-child img {
+.listing-detail-media img {
   display: block;
   width: 100%;
-  max-height: 560px;
+  height: 100%;
   object-fit: cover;
 }
 
 .listing-detail-page > section:last-child {
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
+  gap: 0.85rem;
+  min-width: 0;
 }
 
 .listing-detail-page > section:last-child h1 {
   margin: 0;
   color: var(--cf-ink);
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3.4rem);
-  line-height: 1;
+  font-size: clamp(1.75rem, 3.2vw, 2.65rem);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
 }
 
 .listing-detail-page > section:last-child > p {
   margin: 0;
   color: var(--cf-ink-muted);
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .listing-detail-page > section:last-child > div:last-child {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.6rem;
 }
 
 @media (max-width: 900px) {
