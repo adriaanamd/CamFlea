@@ -1,3 +1,4 @@
+import { LISTING_CATEGORIES } from "@/lib/domain/listings";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
@@ -49,7 +50,7 @@ import { updateOwnProfile } from "@/server/profile";
 
 type RouteView = "browse" | "auth" | "sell" | "transactions" | "messages" | "notifications" | "profile" | "admin";
 
-const categories = ["All items", "Books & School Supplies", "Clothes & Accessories", "Gadgets & Electronics", "Sports & Outdoors", "Crafted & Collectibles", "Other"];
+const categories = ["All items", ...LISTING_CATEGORIES];
 const conditions = ["New", "Like new", "Good", "Fair"];
 function nameOf(profile?: Profile | null) {
   if (!profile) return "Campus student";

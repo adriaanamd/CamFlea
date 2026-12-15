@@ -11,6 +11,7 @@ import {
   Laptop,
   MapPin,
   MessageCircle,
+  Music,
   Package,
   PackageCheck,
   Pin,
@@ -74,6 +75,12 @@ const CATEGORY_META: Record<
     icon: Sparkles,
     shortName: "Crafted & Collectibles",
     blurb: "Student-made crochet, art prints, enamel pins & ceramics",
+    tone: "crafted",
+  },
+  "Instruments & Recreation": {
+    icon: Music,
+    shortName: "Instruments & Recreation",
+    blurb: "Guitars, keyboards, board games & hobby supplies",
     tone: "crafted",
   },
   Other: {

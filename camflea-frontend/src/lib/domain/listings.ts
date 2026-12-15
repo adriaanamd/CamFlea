@@ -15,6 +15,7 @@ export const LISTING_CATEGORIES = [
   "Gadgets & Electronics",
   "Sports & Outdoors",
   "Crafted & Collectibles",
+  "Instruments & Recreation",
   "Other",
 ] as const;
 
