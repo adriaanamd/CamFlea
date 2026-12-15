@@ -93,7 +93,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [recovery, setRecovery] = useState(false);
-  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  const [mfaChallengeId, setMfaChallengeId] = useState<string | null>(null);
   const [authMode, setAuthMode] = useState<"sign-in" | "sign-up">("sign-in");
   const [searchRecipient, setSearchRecipient] = useState("");
   const [draftFiles, setDraftFiles] = useState<File[]>([]);
@@ -148,26 +148,19 @@ export function CamFleaApp({ view }: { view: RouteView }) {
 
   useEffect(() => {
     let active = true;
-    async function enforceAuthenticator() {
+    async function enforceEmailMfa() {
       const current = await authClient.currentUser();
       if (!active || current.error || !current.data.user) return;
-      const assurance = await authClient.assuranceLevel();
-      if (!active) return;
-      if (assurance.error) {
+      try {
+        const settings = await authClient.emailMfaSettings();
+        if (!active || !settings.enabled || settings.verified) return;
+        const challenge = await authClient.sendEmailMfaCode();
+        if (active) setMfaChallengeId(challenge.challengeId);
+      } catch {
         await authClient.signOut();
-        return;
       }
-      if (assurance.data?.nextLevel !== "aal2" || assurance.data.currentLevel === "aal2") return;
-      const factors = await authClient.listMfaFactors();
-      if (!active) return;
-      const verifiedFactor = factors.data?.totp.find((factor) => factor.status === "verified");
-      if (factors.error || !verifiedFactor) {
-        await authClient.signOut();
-        return;
-      }
-      setMfaFactorId(verifiedFactor.id);
     }
-    void enforceAuthenticator();
+    void enforceEmailMfa();
     return () => {
       active = false;
     };
@@ -266,35 +259,22 @@ export function CamFleaApp({ view }: { view: RouteView }) {
     }
     setBusy(true);
     if (authMode === "sign-in") {
+      setMfaChallengeId(null);
       const { error } = await authClient.signIn(email, password);
       if (error) toast.error(error.message);
       else {
-        const assurance = await authClient.assuranceLevel();
-        if (assurance.error) {
-          await authClient.signOut();
-          toast.error("We could not verify your account security state. Please try again.");
-        } else if (assurance.data?.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2") {
-          const factors = await authClient.listMfaFactors();
-          const verifiedFactor = factors.data?.totp.find((factor) => factor.status === "verified");
-          if (factors.error) {
-            await authClient.signOut();
-            toast.error("We could not load your authenticator. Please try again.");
-          } else if (verifiedFactor) setMfaFactorId(verifiedFactor.id);
-          else {
-            await authClient.signOut();
-            toast.error(
-              "Your account needs an authenticator factor before it can complete sign-in.",
-            );
+        try {
+          const settings = await authClient.emailMfaSettings();
+          if (settings.enabled) {
+            const challenge = await authClient.sendEmailMfaCode();
+            setMfaChallengeId(challenge.challengeId);
+          } else {
+            toast.success("Welcome back to CamFlea");
+            await navigateAfterAuth();
           }
-        } else if (
-          assurance.data?.currentLevel === "aal2" ||
-          assurance.data?.nextLevel === "aal1"
-        ) {
-          toast.success("Welcome back to CamFlea");
-          await navigateAfterAuth();
-        } else {
+        } catch {
           await authClient.signOut();
-          toast.error("Your account needs an authenticator factor before it can complete sign-in.");
+          toast.error("We could not send your email verification code. Please try again.");
         }
       }
     } else {
@@ -540,7 +520,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
       </main>
     );
   }
-  if (mfaFactorId) {
+  if (mfaChallengeId) {
     return (
       <main className="auth-page">
         <section className="auth-frame">
@@ -548,18 +528,23 @@ export function CamFleaApp({ view }: { view: RouteView }) {
             <img src="/camflea-assets/logo.png" alt="CamFlea" className="auth-logo" />
             <p className="eyebrow">SECURE SIGN-IN</p>
             <MfaChallenge
-              factorId={mfaFactorId}
+              challengeId={mfaChallengeId}
               onVerified={() => {
-                setMfaFactorId(null);
+                setMfaChallengeId(null);
                 toast.success("Welcome back to CamFlea");
+                void loadData();
                 void navigateAfterAuth();
+              }}
+              onResend={async () => {
+                const challenge = await authClient.sendEmailMfaCode();
+                setMfaChallengeId(challenge.challengeId);
               }}
             />
             <button
               type="button"
               className="text-command"
               onClick={() => {
-                setMfaFactorId(null);
+                setMfaChallengeId(null);
                 void authClient.signOut();
                 void navigate({ to: "/auth" });
               }}
@@ -1491,7 +1476,11 @@ function TransactionList({
         return (
           <article className="transaction-row" key={transaction.id}>
             <div className="transaction-thumb">
-              {item?.photos?.[0] ? <TransactionImage path={item.photos[0]} label={item.title} /> : <ShoppingBag size={22} />}
+              {item?.photos?.[0] ? (
+                <TransactionImage path={item.photos[0]} label={item.title} />
+              ) : (
+                <ShoppingBag size={22} />
+              )}
             </div>
             <div className="transaction-info">
               <div className="transaction-title-line">

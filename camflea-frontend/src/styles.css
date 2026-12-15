@@ -2058,14 +2058,6 @@ body {
   margin-top: 1.25rem;
 }
 
-.mfa-qr-code {
-  width: min(100%, 190px);
-  padding: 0.65rem;
-  border: 1px solid var(--cf-border);
-  border-radius: 12px;
-  background: #fff;
-}
-
 .auth-forgot,
 .auth-switch {
   margin-top: 1rem;

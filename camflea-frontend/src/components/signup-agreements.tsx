@@ -32,7 +32,7 @@ export const agreements = [
       "Last Updated: March 7, 2025",
       "Data We Collect: Account Information (School email, real name, campus, profile picture). Transaction Data (Item listings, messages, ratings). Usage Data (Search queries, device information, e.g., IP address).",
       "How We Use Data: Provide, improve, and personalize the app. Enforce security (e.g., MFA, fraud detection). Comply with legal obligations.",
-      "Data Sharing: Third-Party Services (Algolia - search, Dialogflow - chatbot, Microsoft Authenticator - MFA). Legal Compliance: Disclose data if required by law.",
+      "Data Sharing: Third-Party Services (Algolia - search, Dialogflow - chatbot, transactional email delivery - account security). Legal Compliance: Disclose data if required by law.",
       "Data Security: Encrypt sensitive data (e.g., passwords). Regular security audits.",
       "Your Rights: Access, correct, or delete your data. Opt out of non-essential communications.",
       "Data Retention: Retain data as long as your account is active. Delete data upon request (exceptions apply for legal compliance).",

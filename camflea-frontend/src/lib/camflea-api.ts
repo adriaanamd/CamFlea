@@ -4,7 +4,7 @@ import type { ListingInput } from "@/lib/validation/listing";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import type { TransactionAction } from "@/lib/camflea-workflow";
-import { invokeFunction } from "@/lib/api/transport";
+import { invokeFunction, setCamfleaMfaToken } from "@/lib/api/transport";
 
 const BUCKET = "camflea-listings";
 
@@ -314,16 +314,34 @@ export const authClient = {
       password,
       options: { data: metadata, emailRedirectTo: window.location.origin },
     }),
-  signOut: () => supabase.auth.signOut(),
+  signOut: async () => {
+    setCamfleaMfaToken(null);
+    return supabase.auth.signOut();
+  },
   currentUser: () => supabase.auth.getUser(),
   updatePassword: (password: string) => supabase.auth.updateUser({ password }),
-  assuranceLevel: () => supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
-  listMfaFactors: () => supabase.auth.mfa.listFactors(),
-  enrollMfa: (friendlyName: string) =>
-    supabase.auth.mfa.enroll({ factorType: "totp", friendlyName }),
-  verifyMfa: (factorId: string, code: string) =>
-    supabase.auth.mfa.challengeAndVerify({ factorId, code }),
-  unenrollMfa: (factorId: string) => supabase.auth.mfa.unenroll({ factorId }),
+  emailMfaSettings: () =>
+    invokeFunction<{ enabled: boolean; verified: boolean; email: string | null }>(
+      "mfa-email-settings",
+    ),
+  enableEmailMfa: (enabled: boolean) =>
+    invokeFunction<{ enabled: boolean; verified: boolean; email: string | null }>(
+      "mfa-email-settings",
+      { method: "POST", body: { enabled } },
+    ),
+  sendEmailMfaCode: () =>
+    invokeFunction<{ challengeId: string; expiresAt: string }>("mfa-email-challenge", {
+      method: "POST",
+      body: {},
+    }),
+  verifyEmailMfaCode: async (challengeId: string, code: string) => {
+    const result = await invokeFunction<{ verificationToken: string; expiresAt: string }>(
+      "mfa-email-verify",
+      { method: "POST", body: { challengeId, code } },
+    );
+    setCamfleaMfaToken(result.verificationToken);
+    return result;
+  },
   resetPassword: (email: string) =>
     supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/auth?recovery=1`,

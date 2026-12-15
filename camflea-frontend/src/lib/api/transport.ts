@@ -1,5 +1,11 @@
 import { supabase } from "@/integrations/supabase/client";
 
+let camfleaMfaToken: string | null = null;
+
+export function setCamfleaMfaToken(token: string | null) {
+  camfleaMfaToken = token;
+}
+
 export type EdgeClient = {
   functions: Pick<typeof supabase.functions, "invoke">;
 };
@@ -23,10 +29,12 @@ export async function invokeFunction<T>(
     ? `?${new URLSearchParams(options.searchParams).toString()}`
     : "";
   const method = options?.method ?? "GET";
-  const invokeOptions =
-    method === "POST" && options?.body !== undefined
-      ? { method, body: options.body }
-      : { method };
+  const headers = camfleaMfaToken ? { "x-camflea-mfa-token": camfleaMfaToken } : undefined;
+  const invokeOptions = {
+    method,
+    ...(method === "POST" && options?.body !== undefined ? { body: options.body } : {}),
+    ...(headers ? { headers } : {}),
+  };
   const { data, error } = await client.functions.invoke(`${name}${query}`, invokeOptions);
 
   if (error) {
