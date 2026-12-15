@@ -186,153 +186,155 @@ export function AdminItemManagement({
         </div>
       </div>
 
-      <div className="admin-chip-strip" role="group" aria-label="Quick inventory filters">
-        {(
-          [
-            { id: "all", label: "All items", count: counts.all },
-            { id: "available", label: "Available", count: counts.available },
-            { id: "reserved", label: "Reserved", count: counts.reserved },
-            { id: "sold", label: "Sold", count: counts.sold },
-          ] as const
-        ).map((chip) => {
-          const active = status === chip.id && flagFilter === "all";
-          return (
-            <button
-              key={chip.id}
+      <div className="admin-toolbar">
+        <div className="admin-chip-strip" role="group" aria-label="Quick inventory filters">
+          {(
+            [
+              { id: "all", label: "All items", count: counts.all },
+              { id: "available", label: "Available", count: counts.available },
+              { id: "reserved", label: "Reserved", count: counts.reserved },
+              { id: "sold", label: "Sold", count: counts.sold },
+            ] as const
+          ).map((chip) => {
+            const active = status === chip.id && flagFilter === "all";
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                className={`admin-filter-chip${active ? " is-active" : ""}`}
+                aria-pressed={active}
+                onClick={() => {
+                  setStatus(chip.id);
+                  setFlagFilter("all");
+                }}
+              >
+                <span>{chip.label}</span>
+                <span className="admin-filter-chip-count">{chip.count}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            className={`admin-filter-chip${flagFilter === "pinned" ? " is-active" : ""}`}
+            aria-pressed={flagFilter === "pinned"}
+            onClick={() => setFlagFilter((curr) => (curr === "pinned" ? "all" : "pinned"))}
+          >
+            <Pin aria-hidden="true" size={12} />
+            <span>Pinned</span>
+            <span className="admin-filter-chip-count">{counts.pinned}</span>
+          </button>
+          <button
+            type="button"
+            className={`admin-filter-chip${flagFilter === "verified" ? " is-active" : ""}`}
+            aria-pressed={flagFilter === "verified"}
+            onClick={() => setFlagFilter((curr) => (curr === "verified" ? "all" : "verified"))}
+          >
+            <BadgeCheck aria-hidden="true" size={13} />
+            <span>Verified</span>
+            <span className="admin-filter-chip-count">{counts.verified}</span>
+          </button>
+        </div>
+
+        <div className="admin-filter-row admin-filter-row-items">
+          <Label>
+            Search items
+            <div className="admin-search-input-wrap">
+              <Search aria-hidden="true" className="admin-search-icon" />
+              <Input
+                aria-label="Search items"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Title, description, seller, or meet-up"
+                className="admin-search-input"
+              />
+              {search ? (
+                <button
+                  type="button"
+                  aria-label="Clear item search"
+                  className="admin-search-clear"
+                  onClick={() => setSearch("")}
+                >
+                  <X aria-hidden="true" size={14} />
+                </button>
+              ) : null}
+            </div>
+          </Label>
+          <Label>
+            Status
+            <select
+              aria-label="Filter items by status"
+              value={status}
+              onChange={(event) => setStatus(event.target.value)}
+            >
+              <option value="all">All statuses</option>
+              <option value="available">Available</option>
+              <option value="reserved">Reserved</option>
+              <option value="sold">Sold</option>
+            </select>
+          </Label>
+          <Label>
+            Category
+            <select
+              aria-label="Filter items by category"
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
+            >
+              <option value="all">All categories</option>
+              {categories.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </Label>
+          <Label>
+            Flags
+            <select
+              aria-label="Filter items by moderation flags"
+              value={flagFilter}
+              onChange={(event) => setFlagFilter(event.target.value as FlagFilter)}
+            >
+              <option value="all">All flags</option>
+              <option value="pinned">Pinned only</option>
+              <option value="verified">Verified only</option>
+              <option value="unverified">Unverified only</option>
+            </select>
+          </Label>
+          <Label>
+            Sort by
+            <select
+              aria-label="Sort items"
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as ItemSort)}
+            >
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+            </select>
+          </Label>
+        </div>
+
+        {hasFilters ? (
+          <div className="admin-active-filters-bar">
+            <span>
+              Filtered results: <strong>{visibleListings.length}</strong>{" "}
+              {visibleListings.length === 1 ? "listing" : "listings"}
+            </span>
+            <Button
               type="button"
-              className={`admin-filter-chip${active ? " is-active" : ""}`}
-              aria-pressed={active}
+              variant="ghost"
+              size="sm"
               onClick={() => {
-                setStatus(chip.id);
+                setSearch("");
+                setStatus("all");
+                setCategory("all");
                 setFlagFilter("all");
               }}
             >
-              <span>{chip.label}</span>
-              <span className="admin-filter-chip-count">{chip.count}</span>
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          className={`admin-filter-chip${flagFilter === "pinned" ? " is-active" : ""}`}
-          aria-pressed={flagFilter === "pinned"}
-          onClick={() => setFlagFilter((curr) => (curr === "pinned" ? "all" : "pinned"))}
-        >
-          <Pin aria-hidden="true" size={12} />
-          <span>Pinned</span>
-          <span className="admin-filter-chip-count">{counts.pinned}</span>
-        </button>
-        <button
-          type="button"
-          className={`admin-filter-chip${flagFilter === "verified" ? " is-active" : ""}`}
-          aria-pressed={flagFilter === "verified"}
-          onClick={() => setFlagFilter((curr) => (curr === "verified" ? "all" : "verified"))}
-        >
-          <BadgeCheck aria-hidden="true" size={13} />
-          <span>Verified</span>
-          <span className="admin-filter-chip-count">{counts.verified}</span>
-        </button>
-      </div>
-
-      <div className="admin-filter-row admin-filter-row-items">
-        <Label>
-          Search items
-          <div className="admin-search-input-wrap">
-            <Search aria-hidden="true" className="admin-search-icon" />
-            <Input
-              aria-label="Search items"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Title, description, seller, or meet-up"
-              className="admin-search-input"
-            />
-            {search ? (
-              <button
-                type="button"
-                aria-label="Clear item search"
-                className="admin-search-clear"
-                onClick={() => setSearch("")}
-              >
-                <X aria-hidden="true" size={14} />
-              </button>
-            ) : null}
+              Reset filters
+            </Button>
           </div>
-        </Label>
-        <Label>
-          Status
-          <select
-            aria-label="Filter items by status"
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
-          >
-            <option value="all">All statuses</option>
-            <option value="available">Available</option>
-            <option value="reserved">Reserved</option>
-            <option value="sold">Sold</option>
-          </select>
-        </Label>
-        <Label>
-          Category
-          <select
-            aria-label="Filter items by category"
-            value={category}
-            onChange={(event) => setCategory(event.target.value)}
-          >
-            <option value="all">All categories</option>
-            {categories.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-        </Label>
-        <Label>
-          Flags
-          <select
-            aria-label="Filter items by moderation flags"
-            value={flagFilter}
-            onChange={(event) => setFlagFilter(event.target.value as FlagFilter)}
-          >
-            <option value="all">All flags</option>
-            <option value="pinned">Pinned only</option>
-            <option value="verified">Verified only</option>
-            <option value="unverified">Unverified only</option>
-          </select>
-        </Label>
-        <Label>
-          Sort by
-          <select
-            aria-label="Sort items"
-            value={sortBy}
-            onChange={(event) => setSortBy(event.target.value as ItemSort)}
-          >
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="price-asc">Price: low to high</option>
-            <option value="price-desc">Price: high to low</option>
-          </select>
-        </Label>
+        ) : null}
       </div>
-
-      {hasFilters ? (
-        <div className="admin-active-filters-bar">
-          <span>
-            Filtered results: <strong>{visibleListings.length}</strong>{" "}
-            {visibleListings.length === 1 ? "listing" : "listings"}
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setSearch("");
-              setStatus("all");
-              setCategory("all");
-              setFlagFilter("all");
-            }}
-          >
-            Reset filters
-          </Button>
-        </div>
-      ) : null}
 
       <div className="admin-record-list">
         {visibleListings.length ? (
@@ -456,12 +458,13 @@ function ItemRecord({
       </div>
 
       <div className="admin-record-actions">
-        <Button type="button" variant="outline" onClick={() => onView(listing)}>
+        <Button type="button" variant="outline" size="sm" onClick={() => onView(listing)}>
           <Eye aria-hidden="true" /> View listing
         </Button>
         <Button
           type="button"
           variant="outline"
+          size="sm"
           className={listing.is_pinned ? "admin-btn-active-flag" : undefined}
           onClick={() =>
             void onAction(
@@ -480,6 +483,7 @@ function ItemRecord({
         <Button
           type="button"
           variant="outline"
+          size="sm"
           className={listing.is_verified ? "admin-btn-active-flag" : undefined}
           onClick={() =>
             void onAction(
@@ -510,7 +514,7 @@ function ItemRecord({
             )
           }
         >
-          <Button type="button" variant="outline" className="admin-btn-ban">
+          <Button type="button" variant="outline" size="sm" className="admin-btn-ban">
             <Trash2 aria-hidden="true" /> Remove
           </Button>
         </ConfirmAction>
