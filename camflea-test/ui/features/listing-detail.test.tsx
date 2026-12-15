@@ -191,4 +191,38 @@ describe("ListingDetail", () => {
     expect(screen.getByRole("button", { name: "Purchase" })).toBeDisabled();
     expect(screen.getByText(/cannot message or purchase/i)).toBeInTheDocument();
   });
+
+  it("cycles through multiple listing photos and opens the expanded lightbox", async () => {
+    renderListingDetail(
+      <ListingDetail
+        listing={{
+          id: "1",
+          title: "Desk Lamp",
+          description: "Warm LED lamp",
+          category: "Home & Dorm",
+          condition: "Like new",
+          meeting_place: "Main Gate",
+          photos: [
+            "https://cdn.example.test/lamp-1.png",
+            "https://cdn.example.test/lamp-2.png",
+          ],
+          price_type: "single",
+          price: 350,
+          price_min: null,
+          price_max: null,
+          status: "available",
+          seller_id: "seller",
+          created_at: "2026-01-01",
+          updated_at: "2026-01-01",
+        }}
+      />,
+    );
+
+    expect(await screen.findByText("1 / 2")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Next listing photo" }));
+    expect(screen.getByText("2 / 2")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Open photo larger/i }));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
 });
