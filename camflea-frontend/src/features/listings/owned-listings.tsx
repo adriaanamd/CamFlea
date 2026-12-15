@@ -37,7 +37,7 @@ export function OwnedListings({
   if (editor) {
     const { item, urls } = editor;
     return (
-      <section className="content-view">
+      <section className="form-section mt-5 space-y-4" aria-label="Edit listing">
         <Button disabled={busy} variant="outline" onClick={() => setEditor(null)}>
           Cancel edit
         </Button>
@@ -68,11 +68,17 @@ export function OwnedListings({
 
   if (!visible.length) return null;
   return (
-    <section className="content-view" aria-label="My listings">
-      <h2 className="text-xl font-semibold">My listings</h2>
-      <ul className="divide-y">
+    <section className="form-section mt-5" aria-label="My listings">
+      <div className="owned-listings-header">
+        <div>
+          <p className="eyebrow">YOUR SHOP</p>
+          <h2 className="text-xl font-semibold">My listings</h2>
+        </div>
+        <span className="section-count">{visible.length}</span>
+      </div>
+      <ul className="divide-y divide-border">
         {visible.map((item) => (
-          <li key={item.id} className="owned-listing-row flex flex-wrap items-center gap-3 py-3">
+          <li key={item.id} className="owned-listing-row flex flex-wrap items-center gap-3.5 py-3.5">
             <OwnedListingImage path={item.photos[0]} title={item.title} />
             <div className="min-w-40 flex-1 break-words">
               <Link
@@ -89,37 +95,40 @@ export function OwnedListings({
               </div>
               <p className="mt-1 text-xs text-muted-foreground">Meet-up: {item.meeting_place}</p>
             </div>
-            <StatusPill status={item.status} />
-            {item.status === "available" && (
-              <>
-                <Button
-                  variant="outline"
-                  disabled={busy}
-                  onClick={async () => {
-                    setBusy(true);
-                    try {
-                      const urls = await resolvePhotoUrls(item.photos);
-                      if (urls.some((url) => !url))
-                        return void toast.error("Could not load listing photos. Please try again.");
-                      setEditor({ item, urls: urls as string[] });
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                >
-                  Edit
-                </Button>
-                <ConfirmAction
-                  description={"Remove " + item.title + " from the marketplace?"}
-                  confirmLabel="Remove listing"
-                  onConfirm={() => change(() => camfleaApi.removeListing(item.id))}
-                >
-                  <Button variant="outline" disabled={busy}>
-                    Remove
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusPill status={item.status} />
+              {item.status === "available" && (
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={busy}
+                    onClick={async () => {
+                      setBusy(true);
+                      try {
+                        const urls = await resolvePhotoUrls(item.photos);
+                        if (urls.some((url) => !url))
+                          return void toast.error("Could not load listing photos. Please try again.");
+                        setEditor({ item, urls: urls as string[] });
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    Edit
                   </Button>
-                </ConfirmAction>
-              </>
-            )}
+                  <ConfirmAction
+                    description={"Remove " + item.title + " from the marketplace?"}
+                    confirmLabel="Remove listing"
+                    onConfirm={() => change(() => camfleaApi.removeListing(item.id))}
+                  >
+                    <Button variant="outline" size="sm" disabled={busy}>
+                      Remove
+                    </Button>
+                  </ConfirmAction>
+                </>
+              )}
+            </div>
           </li>
         ))}
       </ul>

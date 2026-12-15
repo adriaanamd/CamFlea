@@ -1041,12 +1041,6 @@ export function CamFleaApp({ view }: { view: RouteView }) {
           </section>
         )}
 
-        {view === "profile" && userId && (
-          <OwnedListings
-            listings={listings.filter((item) => item.seller_id === userId)}
-            refresh={loadData}
-          />
-        )}
         {view === "profile" && (
           <section className="content-view">
             <PageTitle
@@ -1069,7 +1063,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
                       <ShieldCheck size={14} /> Student member
                     </span>
                   </div>
-                  <div className="form-section">
+                  <div className="form-stack">
                     <h2>About you</h2>
                     <Field label="Change profile photo">
                       <Input name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
@@ -1121,11 +1115,17 @@ export function CamFleaApp({ view }: { view: RouteView }) {
                       <span>Managed securely by your sign-in account</span>
                     </span>
                   </div>
-                  <Button type="submit" disabled={busy}>
-                    Save profile
-                  </Button>
+                  <div className="profile-submit-bar">
+                    <Button type="submit" disabled={busy}>
+                      Save profile
+                    </Button>
+                  </div>
                 </form>
                 <MfaSecurityPanel />
+                <OwnedListings
+                  listings={listings.filter((item) => item.seller_id === userId)}
+                  refresh={loadData}
+                />
               </>
             ) : (
               <EmptyState
