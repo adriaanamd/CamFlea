@@ -1,7 +1,14 @@
-import { createClient, type SupabaseClient, type User } from "npm:@supabase/supabase-js@2";
+import {
+  createClient,
+  type SupabaseClient,
+  type User,
+} from "npm:@supabase/supabase-js@2";
 
 export class ApiError extends Error {
-  constructor(message: string, readonly status = 400) {
+  constructor(
+    message: string,
+    readonly status = 400,
+  ) {
     super(message);
   }
 }
@@ -9,6 +16,8 @@ export class ApiError extends Error {
 export type AuthContext = {
   db: SupabaseClient;
   user: User | null;
+  mfaRequired: boolean;
+  mfaVerified: boolean;
 };
 
 /**
@@ -30,18 +39,46 @@ export async function getAuthContext(req: Request): Promise<AuthContext> {
   const db = createRequestClient(req);
   const authorization = req.headers.get("Authorization") ?? "";
   const token = authorization.replace(/^Bearer\s+/i, "");
-  if (!token) return { db, user: null };
+  if (!token) return { db, user: null, mfaRequired: false, mfaVerified: false };
 
   const { data } = await db.auth.getUser(token);
-  return { db, user: data.user ?? null };
+  const user = data.user ?? null;
+  if (!user) return { db, user: null, mfaRequired: false, mfaVerified: false };
+
+  const mfaToken = req.headers.get("x-camflea-mfa-token");
+  const { data: mfaState, error: mfaError } = await db.rpc(
+    "marketplace_email_mfa_status",
+    { _token: mfaToken },
+  );
+  if (mfaError) {
+    throw new ApiError("Unable to verify account security.", 500);
+  }
+  const state = Array.isArray(mfaState) ? mfaState[0] : mfaState;
+  return {
+    db,
+    user,
+    mfaRequired: state?.enabled === true,
+    mfaVerified: state?.verified === true,
+  };
 }
 
 export function requireUser(ctx: AuthContext): User {
   if (!ctx.user) throw new ApiError("Sign in to continue.", 401);
+  if (ctx.mfaRequired && !ctx.mfaVerified) {
+    throw new ApiError("Complete email verification to continue.", 403);
+  }
   return ctx.user;
 }
 
-export function unwrap<T>(result: { data: T; error: { message: string } | null }): T {
+export function requireUserBeforeMfa(ctx: AuthContext): User {
+  if (!ctx.user) throw new ApiError("Sign in to continue.", 401);
+  return ctx.user;
+}
+
+export function unwrap<T>(result: {
+  data: T;
+  error: { message: string } | null;
+}): T {
   if (result.error) throw new ApiError(result.error.message);
   return result.data;
 }

@@ -77,3 +77,12 @@ verify_jwt = false
 
 [functions.profiles-update]
 verify_jwt = false
+
+[functions.mfa-email-challenge]
+verify_jwt = false
+
+[functions.mfa-email-verify]
+verify_jwt = false
+
+[functions.mfa-email-settings]
+verify_jwt = false

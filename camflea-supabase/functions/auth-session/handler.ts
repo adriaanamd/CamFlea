@@ -1,4 +1,8 @@
-import { type AuthContext, getAuthContext, hasRole } from "../_shared/client.ts";
+import {
+  type AuthContext,
+  getAuthContext,
+  hasRole,
+} from "../_shared/client.ts";
 import { createEndpoint } from "../_shared/endpoint.ts";
 
 export type AuthSessionDeps = {
@@ -12,6 +16,9 @@ export function createAuthSessionHandler(deps: AuthSessionDeps = defaultDeps) {
     const ctx = await deps.getAuthContext(req);
     const user = ctx.user;
     if (!user) return { user: null };
+    if (ctx.mfaRequired && !ctx.mfaVerified) {
+      return { user: null, mfaRequired: true };
+    }
 
     const [profile, unread, admin, moderator, account] = await Promise.all([
       ctx.db
@@ -19,7 +26,10 @@ export function createAuthSessionHandler(deps: AuthSessionDeps = defaultDeps) {
         .select("first_name,profile_image,program")
         .eq("user_id", user.id)
         .maybeSingle(),
-      ctx.db.from("marketplace_notifications").select("id").eq("is_read", false),
+      ctx.db
+        .from("marketplace_notifications")
+        .select("id")
+        .eq("is_read", false),
       hasRole(ctx.db, user.id, "admin"),
       hasRole(ctx.db, user.id, "moderator"),
       ctx.db.rpc("marketplace_get_my_account_status"),

@@ -14,14 +14,27 @@ export function createMarketplaceBootstrapHandler(
   return createEndpoint(["GET"], "marketplace-bootstrap", async (req) => {
     const ctx = await deps.getAuthContext(req);
     const user = ctx.user;
-    const listings = unwrap(
-      await ctx.db
-        .from("marketplace_listings")
-        .select("*")
-        .order("created_at", { ascending: false }),
-    ) ?? [];
+    const listings =
+      unwrap(
+        await ctx.db
+          .from("marketplace_listings")
+          .select("*")
+          .order("created_at", { ascending: false }),
+      ) ?? [];
 
     if (!user) {
+      return {
+        userId: null,
+        profile: null,
+        profiles: {},
+        listings,
+        transactions: [],
+        notifications: [],
+        messages: [],
+      };
+    }
+
+    if (ctx.mfaRequired && !ctx.mfaVerified) {
       return {
         userId: null,
         profile: null,
@@ -49,7 +62,9 @@ export function createMarketplaceBootstrapHandler(
           .select("*")
           .order("created_at", { ascending: true })
           .limit(200),
-        ctx.db.from("marketplace_feedback").select("transaction_id,listing_id")
+        ctx.db
+          .from("marketplace_feedback")
+          .select("transaction_id,listing_id")
           .eq("user_id", user.id),
       ],
     );
@@ -77,18 +92,17 @@ export function createMarketplaceBootstrapHandler(
       profile: profiles[user.id] ?? null,
       profiles,
       listings,
-      transactions: (transactions.data ?? []).map((
-        t: { id: string; listing_id: string },
-      ) => ({
-        ...t,
-        reviewed: feedback.data?.some((
-          r: { transaction_id: string | null; listing_id: string },
-        ) =>
-          r.transaction_id
-            ? r.transaction_id === t.id
-            : r.listing_id === t.listing_id
-        ),
-      })),
+      transactions: (transactions.data ?? []).map(
+        (t: { id: string; listing_id: string }) => ({
+          ...t,
+          reviewed: feedback.data?.some(
+            (r: { transaction_id: string | null; listing_id: string }) =>
+              r.transaction_id
+                ? r.transaction_id === t.id
+                : r.listing_id === t.listing_id,
+          ),
+        }),
+      ),
       notifications: notifications.data ?? [],
       messages: messages.data ?? [],
     };
