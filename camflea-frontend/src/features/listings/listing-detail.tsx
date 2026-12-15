@@ -193,22 +193,28 @@ export function ListingDetail({
             }}
           >
             {action === "message" && (
-              <label className="grid gap-2">
+              <label className="grid gap-2 text-sm font-medium">
                 Message
                 <textarea
-                  className="p-3 rounded-lg border"
+                  className="min-h-[104px] w-full rounded-lg border border-input bg-background p-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   name="content"
                   rows={4}
                   maxLength={2000}
+                  placeholder="Ask about condition, availability, or a campus meet-up spot…"
                   required
                 />
               </label>
             )}
             {action === "report" && (
               <>
-                <label className="grid gap-2">
+                <label className="grid gap-2 text-sm font-medium">
                   Reason for report
-                  <select className="rounded-lg border p-3" name="reason" required defaultValue="">
+                  <select
+                    className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    name="reason"
+                    required
+                    defaultValue=""
+                  >
                     <option value="" disabled>
                       Choose a reason
                     </option>
@@ -222,23 +228,24 @@ export function ListingDetail({
                     <option value="Other">Other</option>
                   </select>
                 </label>
-                <label className="grid gap-2">
+                <label className="grid gap-2 text-sm font-medium">
                   Details (optional)
                   <textarea
-                    className="rounded-lg border p-3"
+                    className="min-h-[104px] w-full rounded-lg border border-input bg-background p-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     name="details"
                     rows={4}
                     maxLength={1000}
                     placeholder="Add details that will help staff review this report."
                   />
                 </label>
-                <label className="grid gap-2">
+                <label className="grid gap-2 text-sm font-medium">
                   Evidence images (optional)
-                  <span className="flex items-center gap-2 rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-                    <ImagePlus size={17} aria-hidden="true" />
+                  <span className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-input bg-background p-3 text-sm text-muted-foreground transition-colors hover:border-primary/60">
+                    <ImagePlus size={17} aria-hidden="true" className="shrink-0 text-primary" />
                     <input
                       type="file"
                       name="files"
+                      className="min-w-0 flex-1 text-xs file:mr-2 file:rounded-md file:border-0 file:bg-secondary file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-secondary-foreground"
                       accept="image/jpeg,image/png,image/webp"
                       multiple
                       onChange={(event) => {
@@ -249,13 +256,17 @@ export function ListingDetail({
                       }}
                     />
                   </span>
-                  <span className="text-xs text-muted-foreground">
+                  <span className="text-xs font-normal text-muted-foreground">
                     JPEG, PNG, or WebP up to 5 MB each.
                   </span>
                 </label>
               </>
             )}
-            {error && <p role="alert">{error}</p>}
+            {error && (
+              <p role="alert" className="text-sm font-medium text-destructive">
+                {error}
+              </p>
+            )}
             <Button disabled={busy}>
               {action === "message"
                 ? "Send message"
@@ -311,7 +322,7 @@ export function ListingDetail({
         >
           <ArrowLeft size={16} aria-hidden="true" /> Back to browse
         </Link>
-        <div className="relative aspect-square overflow-hidden rounded-3xl bg-muted">
+        <div className="listing-detail-media relative aspect-square overflow-hidden rounded-2xl border border-border bg-muted">
           {selectedUrl ? (
             selectedIsVideo ? (
               <video
@@ -460,30 +471,29 @@ export function ListingDetail({
             Your account is restricted. You can browse listings, but you cannot message or purchase.
           </p>
         )}
-        <div className="flex flex-wrap gap-3">
-          <button
+        <div className="flex flex-wrap gap-2.5 pt-2">
+          <Button
             type="button"
             disabled={actionsDisabled}
             onClick={onMessage ?? (() => open("message"))}
-            className="rounded-xl bg-primary px-4 py-2 font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Message seller
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="outline"
             disabled={actionsDisabled}
             onClick={onPurchase ?? (() => open("purchase"))}
-            className="rounded-xl border px-4 py-2 font-semibold transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
           >
             Purchase
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="ghost"
             onClick={onReport ?? (() => open("report"))}
-            className="rounded-xl border px-4 py-2 transition hover:bg-accent"
           >
             Report listing
-          </button>
+          </Button>
         </div>
       </section>
     </div>
