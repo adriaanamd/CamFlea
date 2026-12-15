@@ -257,7 +257,15 @@ export const authClient = {
       options: { data: metadata, emailRedirectTo: window.location.origin },
     }),
   signOut: () => supabase.auth.signOut(),
+  currentUser: () => supabase.auth.getUser(),
   updatePassword: (password: string) => supabase.auth.updateUser({ password }),
+  assuranceLevel: () => supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+  listMfaFactors: () => supabase.auth.mfa.listFactors(),
+  enrollMfa: (friendlyName: string) =>
+    supabase.auth.mfa.enroll({ factorType: "totp", friendlyName }),
+  verifyMfa: (factorId: string, code: string) =>
+    supabase.auth.mfa.challengeAndVerify({ factorId, code }),
+  unenrollMfa: (factorId: string) => supabase.auth.mfa.unenroll({ factorId }),
   resetPassword: (email: string) =>
     supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth?recovery=1` }),
   onChange(callback: (event: string) => void) {

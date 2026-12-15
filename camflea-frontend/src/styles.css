@@ -1976,6 +1976,39 @@ body {
   margin-top: 1.6rem;
 }
 
+.auth-security-panel {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.auth-security-panel h1 {
+  margin: 0;
+}
+
+.auth-security-icon {
+  display: inline-grid;
+  width: 2.65rem;
+  height: 2.65rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cf-green-soft);
+  color: var(--cf-green-deep);
+}
+
+.auth-security-section {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.mfa-qr-code {
+  width: min(100%, 190px);
+  padding: 0.65rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 12px;
+  background: #fff;
+}
+
 .auth-forgot,
 .auth-switch {
   margin-top: 1rem;

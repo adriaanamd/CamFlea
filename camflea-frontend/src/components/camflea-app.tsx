@@ -1,4 +1,5 @@
 import { SignupAgreements } from "@/components/signup-agreements";
+import { MfaChallenge, MfaSecurityPanel } from "@/components/mfa-auth";
 import { OwnedListings } from "@/features/listings/owned-listings";
 import { LISTING_CATEGORIES } from "@/lib/domain/listings";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
@@ -87,6 +88,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [recovery, setRecovery] = useState(false);
+  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
   const [authMode, setAuthMode] = useState<"sign-in" | "sign-up">("sign-in");
   const [searchRecipient, setSearchRecipient] = useState("");
   const [draftFiles, setDraftFiles] = useState<File[]>([]);
@@ -127,6 +129,33 @@ export function CamFleaApp({ view }: { view: RouteView }) {
       }
     });
   }, [loadData]);
+
+  useEffect(() => {
+    let active = true;
+    async function enforceAuthenticator() {
+      const current = await authClient.currentUser();
+      if (!active || current.error || !current.data.user) return;
+      const assurance = await authClient.assuranceLevel();
+      if (!active) return;
+      if (assurance.error) {
+        await authClient.signOut();
+        return;
+      }
+      if (assurance.data?.nextLevel !== "aal2" || assurance.data.currentLevel === "aal2") return;
+      const factors = await authClient.listMfaFactors();
+      if (!active) return;
+      const verifiedFactor = factors.data?.totp.find((factor) => factor.status === "verified");
+      if (factors.error || !verifiedFactor) {
+        await authClient.signOut();
+        return;
+      }
+      setMfaFactorId(verifiedFactor.id);
+    }
+    void enforceAuthenticator();
+    return () => {
+      active = false;
+    };
+  }, [view]);
 
   useEffect(() => {
     if (!userId) return;
@@ -211,8 +240,29 @@ export function CamFleaApp({ view }: { view: RouteView }) {
       const { error } = await authClient.signIn(email, password);
       if (error) toast.error(error.message);
       else {
-        toast.success("Welcome back to CamFlea");
-        await navigateAfterAuth();
+        const assurance = await authClient.assuranceLevel();
+        if (assurance.error) {
+          await authClient.signOut();
+          toast.error("We could not verify your account security state. Please try again.");
+        } else if (assurance.data?.nextLevel === "aal2" && assurance.data.currentLevel !== "aal2") {
+          const factors = await authClient.listMfaFactors();
+          const verifiedFactor = factors.data?.totp.find((factor) => factor.status === "verified");
+          if (factors.error) {
+            await authClient.signOut();
+            toast.error("We could not load your authenticator. Please try again.");
+          }
+          else if (verifiedFactor) setMfaFactorId(verifiedFactor.id);
+          else {
+            await authClient.signOut();
+            toast.error("Your account needs an authenticator factor before it can complete sign-in.");
+          }
+        } else if (assurance.data?.currentLevel === "aal2" || assurance.data?.nextLevel === "aal1") {
+          toast.success("Welcome back to CamFlea");
+          await navigateAfterAuth();
+        } else {
+          await authClient.signOut();
+          toast.error("Your account needs an authenticator factor before it can complete sign-in.");
+        }
       }
     } else {
       const metadata = {
@@ -397,6 +447,14 @@ export function CamFleaApp({ view }: { view: RouteView }) {
       <a className="text-command" href="/auth">Back to sign in</a>
     </div></section></main>;
   }
+  if (mfaFactorId) {
+    return <main className="auth-page"><section className="auth-frame"><div className="auth-card">
+      <img src="/camflea-assets/logo.png" alt="CamFlea" className="auth-logo" />
+      <p className="eyebrow">SECURE SIGN-IN</p>
+      <MfaChallenge factorId={mfaFactorId} onVerified={() => { setMfaFactorId(null); toast.success("Welcome back to CamFlea"); void navigateAfterAuth(); }} />
+      <button type="button" className="text-command" onClick={() => { setMfaFactorId(null); void authClient.signOut(); void navigate({ to: "/auth" }); }}>Sign out and use a different account</button>
+    </div></section></main>;
+  }
   if (view === "auth") {
     return (
       <main className="auth-page">
@@ -455,7 +513,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
           {view === "notifications" && <section className="content-view"><PageTitle eyebrow="A LITTLE CAMPUS UPDATE" title="Notifications" subtitle="Requests, replies, and the details that move a deal along." />{!userId ? <SignInPrompt onSignIn={() => void navigate({ to: "/auth" })} /> : notifications.length ? <><NotificationToolbar unreadCount={unreadCount} onMarkAllRead={() => void markAllNotificationsRead()} /><div className="notification-list">{notifications.map((item) => <button className={`notification-row ${item.is_read ? "read" : "unread"}`} key={item.id} onClick={() => void markNotificationRead(item)}><span className="notification-symbol"><Bell size={17} /></span><span className="notification-copy"><strong>{item.content}</strong><span>{item.kind.replaceAll("_", " ")} · {shortDate(item.created_at)}</span></span>{!item.is_read && <span className="notification-unread" />}</button>)}</div></> : <EmptyState icon={<Bell size={24} />} title="You’re all caught up." copy="New requests and messages will show up here." />}</section>}
 
           {view === "profile" && userId && <OwnedListings listings={listings.filter(item => item.seller_id === userId)} refresh={loadData} />}
-          {view === "profile" && <section className="content-view"><PageTitle eyebrow="YOUR CAMPUS, YOUR PROFILE" title="My profile" subtitle="The details other students see when you trade." />{!userId ? <SignInPrompt onSignIn={() => void navigate({ to: "/auth" })} /> : profile ? <form className="profile-form form-stack" onSubmit={updateProfile}><div className="profile-banner"><img src={avatarUrl} alt="Profile" /><div><strong>{nameOf(profile)}</strong><span>{profile.school || "School not added"}</span></div><span className="member-chip"><ShieldCheck size={14} /> Student member</span></div><div className="form-section"><h2>About you</h2><Field label="Change profile photo"><Input name="photo" type="file" accept="image/jpeg,image/png,image/webp" /></Field><div className="form-row"><Field label="First name"><Input name="first_name" defaultValue={profile.first_name} required /></Field><Field label="Last name"><Input name="last_name" defaultValue={profile.last_name} required /></Field></div><Field label="School"><Input name="school" defaultValue={profile.school ?? ""} placeholder="School or campus" /></Field><div className="form-row"><Field label="Program"><Input name="program" defaultValue={profile.program ?? ""} placeholder="Program / department" /></Field><Field label="Year level"><Input name="year_level" defaultValue={profile.year_level ?? ""} placeholder="e.g. 2nd year" /></Field></div><Field label="A little about you"><Textarea name="bio" defaultValue={profile.bio ?? ""} rows={4} placeholder="What are you studying? What do you enjoy finding?" /></Field></div><div className="profile-email"><Mail size={17} /><span><strong>Account email</strong><span>Managed securely by your sign-in account</span></span></div><Button type="submit" disabled={busy}>Save profile</Button></form> : <EmptyState icon={<CircleUserRound size={24} />} title="Finishing your profile…" copy="Your student profile is being prepared." />}</section>}
+          {view === "profile" && <section className="content-view"><PageTitle eyebrow="YOUR CAMPUS, YOUR PROFILE" title="My profile" subtitle="The details other students see when you trade." />{!userId ? <SignInPrompt onSignIn={() => void navigate({ to: "/auth" })} /> : profile ? <><form className="profile-form form-stack" onSubmit={updateProfile}><div className="profile-banner"><img src={avatarUrl} alt="Profile" /><div><strong>{nameOf(profile)}</strong><span>{profile.school || "School not added"}</span></div><span className="member-chip"><ShieldCheck size={14} /> Student member</span></div><div className="form-section"><h2>About you</h2><Field label="Change profile photo"><Input name="photo" type="file" accept="image/jpeg,image/png,image/webp" /></Field><div className="form-row"><Field label="First name"><Input name="first_name" defaultValue={profile.first_name} required /></Field><Field label="Last name"><Input name="last_name" defaultValue={profile.last_name} required /></Field></div><Field label="School"><Input name="school" defaultValue={profile.school ?? ""} placeholder="School or campus" /></Field><div className="form-row"><Field label="Program"><Input name="program" defaultValue={profile.program ?? ""} placeholder="Program / department" /></Field><Field label="Year level"><Input name="year_level" defaultValue={profile.year_level ?? ""} placeholder="e.g. 2nd year" /></Field></div><Field label="A little about you"><Textarea name="bio" defaultValue={profile.bio ?? ""} rows={4} placeholder="What are you studying? What do you enjoy finding?" /></Field></div><div className="profile-email"><Mail size={17} /><span><strong>Account email</strong><span>Managed securely by your sign-in account</span></span></div><Button type="submit" disabled={busy}>Save profile</Button></form><MfaSecurityPanel /></> : <EmptyState icon={<CircleUserRound size={24} />} title="Finishing your profile…" copy="Your student profile is being prepared." />}</section>}
 
           {view === "admin" && <section className="content-view"><PageTitle eyebrow="CAMPUS CARE" title="Admin desk" subtitle="Keep the CamFlea marketplace safe and useful." />{!userId ? <SignInPrompt onSignIn={() => void navigate({ to: "/auth" })} /> : <AdminDesk listings={listings} transactions={transactions} />}</section>}
       </div>
