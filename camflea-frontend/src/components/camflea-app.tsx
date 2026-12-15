@@ -1025,41 +1025,11 @@ export function CamFleaApp({ view }: { view: RouteView }) {
                   unreadCount={unreadCount}
                   onMarkAllRead={() => void markAllNotificationsRead()}
                 />
-                <div className="notification-list">
-                  {notifications.map((item) => (
-                    <button
-                      className={`notification-row ${item.is_read ? "read" : "unread"}`}
-                      key={item.id}
-                      onClick={() => void openNotification(item)}
-                      aria-label={`${item.is_read ? "Read" : "Unread"} notification: ${item.content}`}
-                    >
-                      <span className="notification-avatar" aria-hidden="true">
-                        <img
-                          src={
-                            item.sender_id
-                              ? (profiles[item.sender_id]?.profile_image ??
-                                "/camflea-assets/avatar-placeholder.png")
-                              : "/camflea-assets/avatar-placeholder.png"
-                          }
-                          alt=""
-                        />
-                      </span>
-                      <span className="notification-symbol">
-                        <Bell size={17} />
-                      </span>
-                      <span className="notification-copy">
-                        <strong>{item.content}</strong>
-                        <span>
-                          {item.sender_id && profiles[item.sender_id]
-                            ? `${nameOf(profiles[item.sender_id])} · `
-                            : ""}
-                          {item.kind.replaceAll("_", " ")} · {shortDate(item.created_at)}
-                        </span>
-                      </span>
-                      {!item.is_read && <span className="notification-unread" />}
-                    </button>
-                  ))}
-                </div>
+                <NotificationList
+                  notifications={notifications}
+                  profiles={profiles}
+                  onOpen={(item) => void openNotification(item)}
+                />
               </>
             ) : (
               <EmptyState
@@ -1244,6 +1214,61 @@ export function NotificationToolbar({
           Mark all as read
         </Button>
       )}
+    </div>
+  );
+}
+
+export function NotificationList({
+  notifications,
+  profiles,
+  onOpen,
+}: {
+  notifications: Notification[];
+  profiles: Record<string, Profile>;
+  onOpen: (notification: Notification) => void;
+}) {
+  return (
+    <div className="notification-list">
+      {notifications.map((item) => {
+        const sender = item.sender_id ? profiles[item.sender_id] : undefined;
+        return (
+          <button
+            type="button"
+            className={`notification-row ${item.is_read ? "read" : "unread"}`}
+            key={item.id}
+            onClick={() => onOpen(item)}
+            aria-label={`${item.is_read ? "Read" : "Unread"} notification: ${item.content}`}
+          >
+            <span className="notification-media" aria-hidden="true">
+              {sender ? (
+                <span className="notification-avatar">
+                  <img
+                    src={sender.profile_image ?? "/camflea-assets/avatar-placeholder.png"}
+                    alt=""
+                  />
+                </span>
+              ) : (
+                <span className="notification-symbol">
+                  <Bell size={17} />
+                </span>
+              )}
+              {sender ? (
+                <span className="notification-badge">
+                  <Bell size={10} />
+                </span>
+              ) : null}
+            </span>
+            <span className="notification-copy">
+              <strong>{item.content}</strong>
+              <span>
+                {sender ? `${nameOf(sender)} · ` : ""}
+                {item.kind.replaceAll("_", " ")} · {shortDate(item.created_at)}
+              </span>
+            </span>
+            {!item.is_read && <span className="notification-unread" aria-hidden="true" />}
+          </button>
+        );
+      })}
     </div>
   );
 }
