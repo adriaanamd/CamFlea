@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { AccountStatusProvider } from "@/components/account-status-context";
+import { ConversationList } from "@/features/messages/conversation-list";
 import { MessageThread } from "@/features/messages/message-thread";
 import { refreshOnMessageEvent } from "@/features/messages/realtime";
 
@@ -88,5 +89,80 @@ describe("message thread", () => {
     refreshOnMessageEvent(reload)({ new: { body: "private payload" } });
     expect(reload).toHaveBeenCalledOnce();
     expect(reload).not.toHaveBeenCalledWith({ body: "private payload" });
+  });
+
+  it("renders conversation rows with participant name, preview, listing, and hide trigger", () => {
+    const onSelect = vi.fn();
+    render(
+      <ConversationList
+        selectedId="u-1"
+        onSelect={onSelect}
+        onHide={vi.fn()}
+        conversations={[
+          {
+            participantId: "u-1",
+            name: "Asheya Mae Lousie",
+            listingTitle: "Dumbbells Pair",
+            unreadCount: 2,
+            messages: [
+              {
+                id: "m-1",
+                sender_id: "u-1",
+                recipient_id: "me",
+                listing_id: "l-1",
+                body: "Is this still available?",
+                attachments: null,
+                is_read: false,
+                created_at: "2026-11-24T08:31:38.000Z",
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("Asheya Mae Lousie")).toBeInTheDocument();
+    expect(screen.getByText("Is this still available?")).toBeInTheDocument();
+    expect(screen.getByText("About Dumbbells Pair")).toBeInTheDocument();
+    expect(screen.getByLabelText("2 unread messages")).toHaveTextContent("2");
+    expect(
+      screen.getByRole("button", { name: "Hide conversation with Asheya Mae Lousie" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /^Asheya Mae Lousie/i }));
+    expect(onSelect).toHaveBeenCalledWith("u-1");
+  });
+
+  it("keeps the composer outside the scrollable message stream", () => {
+    const { container } = render(
+      <MessageThread
+        participantName="Asheya Mae Lousie"
+        listingTitle="Dumbbells Pair"
+        currentUserId="me"
+        onSend={vi.fn()}
+        messages={[
+          {
+            id: "m-1",
+            sender_id: "me",
+            recipient_id: "u-1",
+            listing_id: "l-1",
+            body: "Still available?",
+            attachments: null,
+            is_read: true,
+            created_at: "2026-11-24T08:31:38.000Z",
+          },
+        ]}
+      />,
+    );
+
+    const stream = container.querySelector(".message-thread-stream");
+    const dock = container.querySelector(".message-composer-dock");
+    const input = screen.getByPlaceholderText("Write a message...");
+
+    expect(stream).not.toBeNull();
+    expect(dock).not.toBeNull();
+    expect(stream).not.toContainElement(input);
+    expect(dock).toContainElement(input);
+    expect(container.querySelector('[data-sender="self"]')).toBeInTheDocument();
   });
 });
