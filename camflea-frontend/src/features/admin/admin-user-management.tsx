@@ -156,113 +156,115 @@ export function AdminUserManagement({
         </div>
       </div>
 
-      <div className="admin-chip-strip" role="group" aria-label="Quick status filters">
-        {statusChips.map((chip) => {
-          const active = status === chip.id;
-          return (
-            <button
-              key={chip.id}
-              type="button"
-              className={`admin-filter-chip${active ? " is-active" : ""}${
-                chip.id === "banned" && chip.count > 0 ? " is-danger" : ""
-              }${chip.id === "restricted" && chip.count > 0 ? " is-warn" : ""}`}
-              aria-pressed={active}
-              onClick={() => setStatus(chip.id)}
-            >
-              <span>{chip.label}</span>
-              <span className="admin-filter-chip-count">{chip.count}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="admin-filter-row admin-filter-row-4">
-        <Label>
-          Search users
-          <div className="admin-search-input-wrap">
-            <Search aria-hidden="true" className="admin-search-icon" />
-            <Input
-              aria-label="Search users"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Name, email, school, or program"
-              className="admin-search-input"
-            />
-            {search ? (
+      <div className="admin-toolbar">
+        <div className="admin-chip-strip" role="group" aria-label="Quick status filters">
+          {statusChips.map((chip) => {
+            const active = status === chip.id;
+            return (
               <button
+                key={chip.id}
                 type="button"
-                aria-label="Clear user search"
-                className="admin-search-clear"
-                onClick={() => setSearch("")}
+                className={`admin-filter-chip${active ? " is-active" : ""}${
+                  chip.id === "banned" && chip.count > 0 ? " is-danger" : ""
+                }${chip.id === "restricted" && chip.count > 0 ? " is-warn" : ""}`}
+                aria-pressed={active}
+                onClick={() => setStatus(chip.id)}
               >
-                <X aria-hidden="true" size={14} />
+                <span>{chip.label}</span>
+                <span className="admin-filter-chip-count">{chip.count}</span>
               </button>
-            ) : null}
-          </div>
-        </Label>
-        <Label>
-          Status
-          <select
-            aria-label="Filter users by status"
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
-          >
-            <option value="all">All statuses</option>
-            <option value="active">Active</option>
-            <option value="restricted">Restricted</option>
-            <option value="banned">Banned</option>
-            <option value="warned">Warned</option>
-          </select>
-        </Label>
-        <Label>
-          School
-          <select
-            aria-label="Filter users by school"
-            value={school}
-            onChange={(event) => setSchool(event.target.value)}
-          >
-            <option value="all">All schools</option>
-            {schools.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-        </Label>
-        <Label>
-          Sort by
-          <select
-            aria-label="Sort users"
-            value={sortBy}
-            onChange={(event) => setSortBy(event.target.value as UserSort)}
-          >
-            <option value="recent">Recently joined</option>
-            <option value="warnings">Most warnings</option>
-            <option value="reports">Most reports</option>
-            <option value="listings">Most listings</option>
-            <option value="name">Name (A–Z)</option>
-          </select>
-        </Label>
-      </div>
-
-      {hasFilters ? (
-        <div className="admin-active-filters-bar">
-          <span>
-            Filtered results: <strong>{visibleUsers.length}</strong>{" "}
-            {visibleUsers.length === 1 ? "account" : "accounts"}
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setSearch("");
-              setStatus("all");
-              setSchool("all");
-            }}
-          >
-            Reset filters
-          </Button>
+            );
+          })}
         </div>
-      ) : null}
+
+        <div className="admin-filter-row admin-filter-row-4">
+          <Label>
+            Search users
+            <div className="admin-search-input-wrap">
+              <Search aria-hidden="true" className="admin-search-icon" />
+              <Input
+                aria-label="Search users"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Name, email, school, or program"
+                className="admin-search-input"
+              />
+              {search ? (
+                <button
+                  type="button"
+                  aria-label="Clear user search"
+                  className="admin-search-clear"
+                  onClick={() => setSearch("")}
+                >
+                  <X aria-hidden="true" size={14} />
+                </button>
+              ) : null}
+            </div>
+          </Label>
+          <Label>
+            Status
+            <select
+              aria-label="Filter users by status"
+              value={status}
+              onChange={(event) => setStatus(event.target.value)}
+            >
+              <option value="all">All statuses</option>
+              <option value="active">Active</option>
+              <option value="restricted">Restricted</option>
+              <option value="banned">Banned</option>
+              <option value="warned">Warned</option>
+            </select>
+          </Label>
+          <Label>
+            School
+            <select
+              aria-label="Filter users by school"
+              value={school}
+              onChange={(event) => setSchool(event.target.value)}
+            >
+              <option value="all">All schools</option>
+              {schools.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </Label>
+          <Label>
+            Sort by
+            <select
+              aria-label="Sort users"
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as UserSort)}
+            >
+              <option value="recent">Recently joined</option>
+              <option value="warnings">Most warnings</option>
+              <option value="reports">Most reports</option>
+              <option value="listings">Most listings</option>
+              <option value="name">Name (A–Z)</option>
+            </select>
+          </Label>
+        </div>
+
+        {hasFilters ? (
+          <div className="admin-active-filters-bar">
+            <span>
+              Filtered results: <strong>{visibleUsers.length}</strong>{" "}
+              {visibleUsers.length === 1 ? "account" : "accounts"}
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setSearch("");
+                setStatus("all");
+                setSchool("all");
+              }}
+            >
+              Reset filters
+            </Button>
+          </div>
+        ) : null}
+      </div>
 
       <div className="admin-record-list">
         {visibleUsers.length ? (
@@ -415,7 +417,7 @@ function AdminUserRecord({
               )
             }
           >
-            <Button type="button" variant="outline" className="admin-btn-warn">
+            <Button type="button" variant="outline" size="sm" className="admin-btn-warn">
               <CircleAlert aria-hidden="true" /> Warn
             </Button>
           </ConfirmAction>
@@ -424,6 +426,7 @@ function AdminUserRecord({
             <Button
               type="button"
               variant="outline"
+              size="sm"
               className="admin-btn-restore"
               onClick={() =>
                 void onAction(
@@ -456,7 +459,7 @@ function AdminUserRecord({
                 )
               }
             >
-              <Button type="button" variant="outline" className="admin-btn-restrict">
+              <Button type="button" variant="outline" size="sm" className="admin-btn-restrict">
                 <Clock aria-hidden="true" /> Restrict
               </Button>
             </RestrictUserAction>
@@ -485,6 +488,7 @@ function AdminUserRecord({
             <Button
               type="button"
               variant="outline"
+              size="sm"
               className={isBanned ? "admin-btn-restore" : "admin-btn-ban"}
             >
               {isBanned ? (
