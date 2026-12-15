@@ -40,6 +40,24 @@ Supabase injects `SUPABASE_URL` and `SUPABASE_ANON_KEY` into every function runt
 automatically. `verify_jwt = false` is configured per function in `camflea-supabase/config.toml`
 so publishable-key requests reach the function and each handler validates the caller JWT itself.
 
+Email MFA delivery also requires these Edge Function secrets:
+
+- `RESEND_API_KEY`: API key for the transactional email provider.
+- `MFA_EMAIL_FROM`: a verified sender, such as `CamFlea Security <security@camflea.example>`.
+
+Set them in the Supabase dashboard under Edge Function secrets, or with the CLI from the
+repository root:
+
+```sh
+npx supabase@latest secrets set --workdir camflea-supabase \
+  RESEND_API_KEY=your-resend-key \
+  MFA_EMAIL_FROM="CamFlea Security <security@your-domain.example>"
+```
+
+The migration `20261216090000_email_mfa.sql` must be applied before enabling email MFA in a
+profile. The branded six-digit email is defined in
+`camflea-supabase/functions/_shared/mfa-email.ts`.
+
 ## Vercel Deployment (Frontend)
 
 The TanStack Start frontend uses Nitro, which automatically emits Vercel Build Output API v3

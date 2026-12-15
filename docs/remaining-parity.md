@@ -24,9 +24,9 @@ Reference: `camflea-new/public/report.html`. Rebuild: `camflea-supabase/function
 
 ### Multi-factor authentication
 
-The rebuild now supports optional TOTP authenticator enrollment from the authenticated profile, QR/setup-key provisioning, verification, removal, and a six-digit challenge during sign-in when Supabase reports that the account requires AAL2. Password recovery remains available, and existing accounts are not forced into MFA until an explicit rollout and recovery policy is approved.
+The rebuild now supports optional email MFA from the authenticated profile. When enabled, the server generates a six-digit code, sends it to the confirmed school email, expires it after ten minutes, limits failed attempts, and issues a short-lived verification token after success. Password recovery remains available, and existing accounts are not forced into MFA until an explicit rollout and recovery policy is approved.
 
-Enrollment, challenge, and factor-management calls use the Supabase Auth client; marketplace role decisions remain server-authorized through the existing role redirect and Edge Functions. Hosted sign-in and lost-device recovery still require a separate-account check before enabling a mandatory MFA policy.
+Challenge creation and verification use domain-scoped Supabase Edge Functions backed by private RPCs. Protected marketplace Edge Functions validate the resulting server-issued token before forwarding requests to RLS. Email delivery uses the configured transactional provider and the CamFlea-branded template in `camflea-supabase/functions/_shared/mfa-email.ts`.
 
 Reference: `camflea-new/public/MFA.html` and `camflea-new/public/SignUp_page.html`.
 
