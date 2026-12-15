@@ -21,6 +21,7 @@ This is the full-scale behavior inventory completed against the read-only `camfl
 ## Security decisions made during parity work
 
 - Legacy direct browser table writes, client-controlled sender IDs, client-generated OTPs, public message buckets, and public report evidence were not copied.
+- Reachable sell, moderation, and report-queue UI actions now call authenticated domain Edge Functions through `camflea-api`; role checks and state changes remain server-side. The old server-helper modules are retained only for existing input/authorization compatibility tests and are no longer imported by those UI paths.
 - Listing and message media use allowlisted MIME types, size limits, private buckets, signed URLs, owner/participant RLS, and server-side image signature checks for new message uploads.
 - Reserved/sold profile and listing data is returned only when the authenticated RLS policy authorizes the viewer. This intentionally differs from the legacy public profile implementation.
 - Recent searches, filter state, and hidden conversations are non-sensitive browser preferences. They are capped, namespaced where account identity is available, and do not grant access to server data.
