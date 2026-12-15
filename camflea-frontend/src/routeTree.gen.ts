@@ -15,8 +15,11 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BrowseRouteImport } from './routes/browse'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as RulesRouteImport } from './routes/rules'
 import { Route as SellRouteImport } from './routes/sell'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TransactionsRouteImport } from './routes/transactions'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminItemsRouteImport } from './routes/admin.items'
@@ -56,14 +59,29 @@ const NotificationsRoute = NotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RulesRoute = RulesRouteImport.update({
+  id: '/rules',
+  path: '/rules',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SellRoute = SellRouteImport.update({
   id: '/sell',
   path: '/sell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TransactionsRoute = TransactionsRouteImport.update({
@@ -114,8 +132,11 @@ export interface FileRoutesByFullPath {
   '/browse': typeof BrowseRoute
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/rules': typeof RulesRoute
   '/sell': typeof SellRoute
+  '/terms': typeof TermsRoute
   '/transactions': typeof TransactionsRoute
   '/admin/items': typeof AdminItemsRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -131,8 +152,11 @@ export interface FileRoutesByTo {
   '/browse': typeof BrowseRoute
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/rules': typeof RulesRoute
   '/sell': typeof SellRoute
+  '/terms': typeof TermsRoute
   '/transactions': typeof TransactionsRoute
   '/admin/items': typeof AdminItemsRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -150,8 +174,11 @@ export interface FileRoutesById {
   '/browse': typeof BrowseRoute
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
+  '/rules': typeof RulesRoute
   '/sell': typeof SellRoute
+  '/terms': typeof TermsRoute
   '/transactions': typeof TransactionsRoute
   '/admin/items': typeof AdminItemsRoute
   '/admin/reports': typeof AdminReportsRoute
@@ -170,8 +197,11 @@ export interface FileRouteTypes {
     | '/browse'
     | '/messages'
     | '/notifications'
+    | '/privacy'
     | '/profile'
+    | '/rules'
     | '/sell'
+    | '/terms'
     | '/transactions'
     | '/admin/items'
     | '/admin/reports'
@@ -187,8 +217,11 @@ export interface FileRouteTypes {
     | '/browse'
     | '/messages'
     | '/notifications'
+    | '/privacy'
     | '/profile'
+    | '/rules'
     | '/sell'
+    | '/terms'
     | '/transactions'
     | '/admin/items'
     | '/admin/reports'
@@ -205,8 +238,11 @@ export interface FileRouteTypes {
     | '/browse'
     | '/messages'
     | '/notifications'
+    | '/privacy'
     | '/profile'
+    | '/rules'
     | '/sell'
+    | '/terms'
     | '/transactions'
     | '/admin/items'
     | '/admin/reports'
@@ -224,8 +260,11 @@ export interface RootRouteChildren {
   BrowseRoute: typeof BrowseRoute
   MessagesRoute: typeof MessagesRoute
   NotificationsRoute: typeof NotificationsRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
+  RulesRoute: typeof RulesRoute
   SellRoute: typeof SellRoute
+  TermsRoute: typeof TermsRoute
   TransactionsRoute: typeof TransactionsRoute
   ListingListingIdRoute: typeof ListingListingIdRoute
   StudentsStudentIdRoute: typeof StudentsStudentIdRoute
@@ -275,6 +314,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -282,11 +328,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rules': {
+      id: '/rules'
+      path: '/rules'
+      fullPath: '/rules'
+      preLoaderRoute: typeof RulesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sell': {
       id: '/sell'
       path: '/sell'
       fullPath: '/sell'
       preLoaderRoute: typeof SellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/transactions': {
@@ -373,8 +433,11 @@ const rootRouteChildren: RootRouteChildren = {
   BrowseRoute: BrowseRoute,
   MessagesRoute: MessagesRoute,
   NotificationsRoute: NotificationsRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
+  RulesRoute: RulesRoute,
   SellRoute: SellRoute,
+  TermsRoute: TermsRoute,
   TransactionsRoute: TransactionsRoute,
   ListingListingIdRoute: ListingListingIdRoute,
   StudentsStudentIdRoute: StudentsStudentIdRoute,

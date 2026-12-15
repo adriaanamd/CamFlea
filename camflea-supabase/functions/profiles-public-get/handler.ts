@@ -41,10 +41,22 @@ export function createProfilesPublicGetHandler(
         .from("marketplace_listings")
         .select(LISTING_PROJECTION)
         .eq("seller_id", id)
-        .eq("status", "available")
+        .in("status", ["available", "reserved", "sold"])
         .order("created_at", { ascending: false }),
     ) ?? [];
 
-    return { profile, listings };
+    // RLS exposes available listings to other students, while reserved and sold
+    // rows are returned only to the owner or an authorized transaction participant.
+    // Keep the status buckets in the response so the owner profile can mirror the
+    // legacy selling/sold views without making private transaction history public.
+    return {
+      profile,
+      listings: listings.filter((listing) => listing.status === "available"),
+      listingSections: {
+        available: listings.filter((listing) => listing.status === "available"),
+        reserved: listings.filter((listing) => listing.status === "reserved"),
+        sold: listings.filter((listing) => listing.status === "sold"),
+      },
+    };
   });
 }

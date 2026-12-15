@@ -6,7 +6,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 
-const agreements = [
+export const agreements = [
   {
     key: "terms",
     title: "Terms and Conditions",

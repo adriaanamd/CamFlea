@@ -145,6 +145,20 @@ export function PublicStudentProfile({ studentId }: { studentId: string }) {
     { label: "Program", value: profile.program, Icon: BookOpen },
     { label: "Year", value: profile.year_level, Icon: GraduationCap },
   ].filter((detail) => detail.value?.trim());
+  const listingSections = result.listingSections ?? {
+    available: result.listings,
+    reserved: [],
+    sold: [],
+  };
+  const sections = [
+    {
+      key: "available",
+      title: isOwner ? "Currently selling" : "Available listings",
+      items: listingSections.available,
+    },
+    { key: "reserved", title: "Reserved listings", items: listingSections.reserved },
+    { key: "sold", title: "Sold items", items: listingSections.sold },
+  ] as const;
 
   return (
     <main className="public-student-profile content-view" aria-labelledby="student-profile-name">
@@ -190,7 +204,10 @@ export function PublicStudentProfile({ studentId }: { studentId: string }) {
         </div>
 
         {!isOwner ? (
-          <aside className="student-profile-contact" aria-labelledby="student-profile-contact-title">
+          <aside
+            className="student-profile-contact"
+            aria-labelledby="student-profile-contact-title"
+          >
             <div>
               <p className="eyebrow">Contact</p>
               <h2 id="student-profile-contact-title" className="font-display">
@@ -229,50 +246,79 @@ export function PublicStudentProfile({ studentId }: { studentId: string }) {
         ) : null}
       </section>
 
-      <section className="student-profile-listings" aria-labelledby="student-profile-listings-title">
-        <header className="student-profile-listings-heading">
-          <div>
-            <h2 id="student-profile-listings-title" className="font-display">
-              Available listings
-            </h2>
-          </div>
-        </header>
-        {result.listings.length ? (
-          <div className="listing-grid">
-            {result.listings.map((listing) => (
-              <ListingCard
-                key={listing.id}
-                listing={listing}
-                seller={name}
-                showSellerLink={!isOwner}
-              />
-            ))}
-          </div>
-        ) : (
-          <p className="student-profile-empty-listings">No available items right now.</p>
-        )}
-      </section>
+      <div className="space-y-8">
+        {sections.map(({ key, title, items }) => (
+          <section
+            className="student-profile-listings"
+            aria-labelledby={`student-profile-${key}-title`}
+            key={key}
+          >
+            <header className="student-profile-listings-heading">
+              <div>
+                <h2 id={`student-profile-${key}-title`} className="font-display">
+                  {title}
+                </h2>
+                {key !== "available" && !isOwner && items.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    Only participants with an authorized transaction can see this status.
+                  </p>
+                ) : null}
+              </div>
+            </header>
+            {items.length ? (
+              <div className="listing-grid">
+                {items.map((listing) => (
+                  <ListingCard
+                    key={listing.id}
+                    listing={listing}
+                    seller={name}
+                    showSellerLink={!isOwner}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="student-profile-empty-listings">
+                {key === "available" ? "No available items right now." : `No ${key} items to show.`}
+              </p>
+            )}
+          </section>
+        ))}
+      </div>
     </main>
   );
 }
 
 function SellerReviews({ sellerId }: { sellerId: string }) {
-  const [reviews, setReviews] = useState<Awaited<ReturnType<typeof camfleaApi.sellerReviews>>["reviews"]>([]);
+  const [reviews, setReviews] = useState<
+    Awaited<ReturnType<typeof camfleaApi.sellerReviews>>["reviews"]
+  >([]);
   useEffect(() => {
     let active = true;
-    void camfleaApi.sellerReviews(sellerId).then(data => {
-      if (active) setReviews(data.reviews);
-    }).catch(() => {});
-    return () => { active = false; };
+    void camfleaApi
+      .sellerReviews(sellerId)
+      .then((data) => {
+        if (active) setReviews(data.reviews);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [sellerId]);
   if (!reviews.length) return null;
   const average = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
-  return <details className="my-3">
-    <summary className="cursor-pointer font-medium">{average.toFixed(1)} / 5 ? Recent seller reviews ({reviews.length})</summary>
-    <ul className="max-h-64 overflow-auto divide-y">{reviews.map((r,i) =>
-      <li key={i} className="py-2 break-words">
-        <strong>{r.rating} / 5</strong> ? {new Date(r.created_at).toLocaleDateString()}
-        <p>{r.message}</p>
-      </li>)}</ul>
-  </details>;
+  return (
+    <details className="my-3">
+      <summary className="cursor-pointer font-medium">
+        {average.toFixed(1)} / 5 ? Recent seller reviews ({reviews.length})
+      </summary>
+      <ul className="max-h-64 overflow-auto divide-y">
+        {reviews.map((r, i) => (
+          <li key={i} className="py-2 break-words">
+            <strong>{r.rating} / 5</strong> ? {new Date(r.created_at).toLocaleDateString()}
+            <p>{r.message}</p>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
 }

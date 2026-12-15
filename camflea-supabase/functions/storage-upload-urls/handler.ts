@@ -24,8 +24,10 @@ export function createStorageUploadUrlsHandler(
     const fileNames = strList(body, "fileNames", 5);
     const uploads = [];
     for (const name of fileNames) {
-      const ext =
-        name.split(".").pop()?.replace(/[^a-z0-9]/gi, "").slice(0, 8) || "jpg";
+      const ext = name.split(".").pop()?.toLocaleLowerCase() ?? "";
+      if (!/^(?:jpe?g|png|webp)$/.test(ext)) {
+        throw new ApiError("Only JPEG, PNG, or WebP listing images are supported.");
+      }
       const path = `${user.id}/${listingId}/${crypto.randomUUID()}.${ext}`;
       const { data, error } = await ctx.db.storage
         .from(LISTING_BUCKET)

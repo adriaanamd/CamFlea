@@ -55,6 +55,10 @@ function createDeps({
           calls.push(`${table}.eq:${column}:${value}`);
           return chain;
         },
+        in(column: string, values: string[]) {
+          calls.push(`${table}.in:${column}:${values.join(",")}`);
+          return chain;
+        },
         maybeSingle() {
           calls.push(`${table}.maybeSingle`);
           return Promise.resolve({ data: profile, error: null });
@@ -122,8 +126,8 @@ Deno.test("profiles-public-get selects only approved fields and available listin
     "The listings must be scoped to the requested student.",
   );
   assertTrue(
-    calls.includes("marketplace_listings.eq:status:available"),
-    "The listings must be available only.",
+    calls.includes("marketplace_listings.in:status:available,reserved,sold"),
+    "The listings must request only marketplace-visible statuses.",
   );
   assertTrue(
     calls.includes("marketplace_listings.order:created_at:false"),
@@ -144,6 +148,11 @@ Deno.test("profiles-public-get selects only approved fields and available listin
     seller_id: studentId,
     status: "available",
   }]);
+  assertDeepEqual(payload.listingSections, {
+    available: [{ id: "listing-1", seller_id: studentId, status: "available" }],
+    reserved: [],
+    sold: [],
+  });
 });
 
 Deno.test("profiles-public-get returns an empty result when no profile is visible", async () => {
