@@ -62,8 +62,8 @@ function countBy(values: string[], order?: string[]): AdminDistribution[] {
     .map(([label, count]) => ({ label, count }))
     .sort((left, right) => {
       if (orderMap) {
-        const leftIndex = orderMap.get(left.label.toLowerCase()) ?? order.length;
-        const rightIndex = orderMap.get(right.label.toLowerCase()) ?? order.length;
+        const leftIndex = orderMap.get(left.label.toLowerCase()) ?? orderMap.size;
+        const rightIndex = orderMap.get(right.label.toLowerCase()) ?? orderMap.size;
         if (leftIndex !== rightIndex) return leftIndex - rightIndex;
       }
       return right.count - left.count || left.label.localeCompare(right.label);

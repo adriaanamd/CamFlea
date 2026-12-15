@@ -101,7 +101,7 @@ function getCategoryMeta(category: string) {
 function splitDemoTitle(title: string): { isDemo: boolean; cleanTitle: string } {
   const match = title.match(/^\[DEMO DATA\]\s*(.+)$/i);
   if (!match) return { isDemo: false, cleanTitle: title };
-  return { isDemo: true, cleanTitle: match[1] };
+  return { isDemo: true, cleanTitle: match[1] ?? "" };
 }
 
 function cleanDemoDescription(description: string): string {
@@ -675,7 +675,7 @@ export function LandingPage({
             <ShoppingBag size={15} aria-hidden="true" />
             <span>All Departments</span>
             {!loading && listings.length > 0 ? (
-              <span className="landing-dept-count">{categoryCounts.all}</span>
+              <span className="landing-dept-count">{categoryCounts["all"]}</span>
             ) : null}
           </button>
           {LISTING_CATEGORIES.map((cat) => {

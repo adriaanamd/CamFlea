@@ -1,3 +1,4 @@
+import { searchRank } from "./search";
 import { formatPeso } from "@/lib/camflea-workflow";
 import { LISTING_CATEGORIES, LISTING_CONDITIONS } from "@/lib/domain/listings";
 
@@ -52,22 +53,21 @@ export function filterAndSortListings<T extends BrowseListing>(
   options: BrowseOptions,
 ): T[] {
   const query = options.query.trim().toLocaleLowerCase();
+  const ranks = new Map<T,number>();
   const filtered = listings.filter((listing) => {
-    const matchesQuery =
-      !query ||
-      [listing.title, listing.description, listing.category, listing.meeting_place].some((value) =>
-        value.toLocaleLowerCase().includes(query),
-      );
+    const rank = searchRank(query, [listing.title, listing.description, listing.category, listing.meeting_place]);
+    if (rank < 0) return false;
+    ranks.set(listing,rank);
     const matchesCategory = options.category === "all" || same(listing.category, options.category);
     const matchesCondition =
       options.condition === "all" || same(listing.condition, options.condition);
     const matchesStatus =
       !options.availableOnly || !listing.status || listing.status === "available";
-    return matchesQuery && matchesCategory && matchesCondition && matchesStatus;
+    return matchesCategory && matchesCondition && matchesStatus;
   });
 
   return filtered.sort((left, right) => {
-    if (options.sort === "recommended") return 0;
+    if (options.sort === "recommended") return ranks.get(left)! - ranks.get(right)!;
     if (options.sort === "newest") return right.created_at.localeCompare(left.created_at);
     const leftPrice = comparablePrice(left);
     const rightPrice = comparablePrice(right);

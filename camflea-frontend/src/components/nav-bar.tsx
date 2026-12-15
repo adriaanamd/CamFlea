@@ -1,3 +1,4 @@
+import { ThemeSwitch } from "@/components/theme-switch";
 import { useState, type ReactNode } from "react";
 
 import { LogOut } from "lucide-react";
@@ -47,7 +48,8 @@ export function NavBar({ children, user, unreadCount, isStaff, isAdmin = false }
           <span>{isAdmin ? "Admin workspace" : "Campus marketplace"}</span>
           <strong>{isAdmin ? "Campus safety & operations." : "Good finds stay local."}</strong>
         </div>
-        <div className="camflea-header-account">
+        <div className="camflea-header-account flex items-center gap-2 text-white">
+          <ThemeSwitch />
           {user ? (
             <Link to={isAdmin ? "/admin" : "/profile"} className="camflea-account-chip">
               <img src={user.profileImage || "/camflea-assets/avatar-placeholder.png"} alt="" />

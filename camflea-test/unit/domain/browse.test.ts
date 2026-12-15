@@ -51,6 +51,17 @@ const listings: BrowseListing[] = [
 ];
 
 describe("browse domain", () => {
+  it("ranks literal matches ahead of related items and handles a transposed letter", () => {
+    const items = ["Laptop", "Gadgets bundle", "Basketball"].map(title => ({
+      ...listings[0]!, title, category: "Other", description: "", meeting_place: "Library",
+    }));
+    const search = (query: string) => filterAndSortListings(items, {
+      query, category:"all", condition:"all", sort:"recommended",
+    }).map(item => item.title);
+    expect(search("gadgets")).toEqual(["Gadgets bundle", "Laptop"]);
+    expect(search("lapotp")).toEqual(["Laptop"]);
+  });
+
   it("exposes the supported category and condition values", () => {
     expect(browseCategories).toContain("Sports & Outdoors");
     expect(browseCategories).toContain("Crafted & Collectibles");

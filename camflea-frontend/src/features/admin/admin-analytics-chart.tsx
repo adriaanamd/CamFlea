@@ -219,7 +219,7 @@ function renderColumnBars(values: AdminDistribution[]): ReactNode {
   );
 }
 
-function renderDonutChart(values: AdminDistribution[]): ReactNode {
+function renderDonutChart(values: AdminDistribution[]) {
   return (
     <PieChart>
       <ChartTooltip content={<ChartTooltipContent labelFormatter={formatTooltipCategory} />} />
@@ -248,7 +248,7 @@ function renderAreaChart(
   values: AdminDistribution[],
   categoryLabel: string,
   valueLabel: string,
-): ReactNode {
+) {
   return (
     <AreaChart data={values} margin={{ top: 8, right: 16, bottom: 34, left: 24 }}>
       <defs>

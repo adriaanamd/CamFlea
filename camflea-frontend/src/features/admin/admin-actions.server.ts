@@ -71,7 +71,7 @@ export async function warnUserForAdmin(
   await assertAdminAccess(client, userId);
   const { data, error } = await client.rpc("admin_warn_user", {
     _user_id: input.userId,
-    _reason: input.reason ?? null,
+    ...(input.reason == null ? {} : { _reason: input.reason }),
   });
   if (error) throw new Error("Unable to warn this user.");
   return { warningCount: data };
@@ -86,7 +86,7 @@ export async function setAccountStatusForAdmin(
   const { error } = await client.rpc("admin_set_account_status", {
     _user_id: input.userId,
     _status: input.status,
-    _reason: input.reason ?? null,
+    ...(input.reason == null ? {} : { _reason: input.reason }),
     _restriction_expires_at: input.restrictionExpiresAt ?? null,
   });
   if (error) throw new Error("Unable to update this account status.");
@@ -116,7 +116,7 @@ export async function deleteListingForAdmin(
   await assertAdminAccess(client, userId);
   const { error } = await client.rpc("admin_delete_listing", {
     _listing_id: input.listingId,
-    _reason: input.reason ?? null,
+    ...(input.reason == null ? {} : { _reason: input.reason }),
   });
   if (error) throw new Error("Unable to remove this listing.");
   return { success: true };

@@ -1,3 +1,4 @@
+import { MarketplaceHelp } from "./marketplace-help";
 import { useEffect, useMemo, useState } from "react";
 import { Search, X } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
@@ -73,6 +74,7 @@ export function BrowsePage({
           </h1>
           <p className="page-intro">Browse useful items listed by your campus community.</p>
         </div>
+        <MarketplaceHelp />
       </header>
       <div className="browse-search">
         <label htmlFor="browse-search-input">Search the campus marketplace</label>
