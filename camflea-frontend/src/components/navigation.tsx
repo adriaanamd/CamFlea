@@ -1,5 +1,6 @@
 import {
   Bell,
+  Braces,
   CircleUserRound,
   FileText,
   Flag,
@@ -59,6 +60,10 @@ const adminGroups = [
       { to: "/admin/transactions", label: "Transaction Monitoring", icon: ReceiptText },
       { to: "/admin/reports", label: "Reports & Violations Center", icon: Flag },
     ],
+  },
+  {
+    label: "Developer",
+    items: [{ to: "/admin/api-docs", label: "API Documentation", icon: Braces }],
   },
 ] as const;
 

@@ -22,6 +22,7 @@ import { Route as SellRouteImport } from './routes/sell'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TransactionsRouteImport } from './routes/transactions'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminApiDocsRouteImport } from './routes/admin.api-docs'
 import { Route as AdminItemsRouteImport } from './routes/admin.items'
 import { Route as AdminReportsRouteImport } from './routes/admin.reports'
 import { Route as AdminTransactionsRouteImport } from './routes/admin.transactions'
@@ -94,6 +95,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminApiDocsRoute = AdminApiDocsRouteImport.update({
+  id: '/api-docs',
+  path: '/api-docs',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminItemsRoute = AdminItemsRouteImport.update({
   id: '/items',
   path: '/items',
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/sell': typeof SellRoute
   '/terms': typeof TermsRoute
   '/transactions': typeof TransactionsRoute
+  '/admin/api-docs': typeof AdminApiDocsRoute
   '/admin/items': typeof AdminItemsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/transactions': typeof AdminTransactionsRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/sell': typeof SellRoute
   '/terms': typeof TermsRoute
   '/transactions': typeof TransactionsRoute
+  '/admin/api-docs': typeof AdminApiDocsRoute
   '/admin/items': typeof AdminItemsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/transactions': typeof AdminTransactionsRoute
@@ -180,6 +188,7 @@ export interface FileRoutesById {
   '/sell': typeof SellRoute
   '/terms': typeof TermsRoute
   '/transactions': typeof TransactionsRoute
+  '/admin/api-docs': typeof AdminApiDocsRoute
   '/admin/items': typeof AdminItemsRoute
   '/admin/reports': typeof AdminReportsRoute
   '/admin/transactions': typeof AdminTransactionsRoute
@@ -203,6 +212,7 @@ export interface FileRouteTypes {
     | '/sell'
     | '/terms'
     | '/transactions'
+    | '/admin/api-docs'
     | '/admin/items'
     | '/admin/reports'
     | '/admin/transactions'
@@ -223,6 +233,7 @@ export interface FileRouteTypes {
     | '/sell'
     | '/terms'
     | '/transactions'
+    | '/admin/api-docs'
     | '/admin/items'
     | '/admin/reports'
     | '/admin/transactions'
@@ -244,6 +255,7 @@ export interface FileRouteTypes {
     | '/sell'
     | '/terms'
     | '/transactions'
+    | '/admin/api-docs'
     | '/admin/items'
     | '/admin/reports'
     | '/admin/transactions'
@@ -363,6 +375,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/api-docs': {
+      id: '/admin/api-docs'
+      path: '/api-docs'
+      fullPath: '/admin/api-docs'
+      preLoaderRoute: typeof AdminApiDocsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/items': {
       id: '/admin/items'
       path: '/items'
@@ -409,6 +428,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminApiDocsRoute: typeof AdminApiDocsRoute
   AdminItemsRoute: typeof AdminItemsRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminTransactionsRoute: typeof AdminTransactionsRoute
@@ -417,6 +437,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminApiDocsRoute: AdminApiDocsRoute,
   AdminItemsRoute: AdminItemsRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminTransactionsRoute: AdminTransactionsRoute,
