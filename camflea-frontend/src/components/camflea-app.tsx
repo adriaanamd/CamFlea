@@ -30,6 +30,7 @@ import { toast } from "sonner";
 
 import { ConfirmAction } from "@/components/confirm-action";
 import { PasswordInput } from "@/components/password-input";
+import { StatusPill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -933,8 +934,10 @@ export function CamFleaApp({ view }: { view: RouteView }) {
                     </div>
                     <span className="section-count">
                       {
-                        transactions.filter((transaction) =>
-                          ["requested", "sent", "received"].includes(transaction.status),
+                        transactions.filter(
+                          (transaction) =>
+                            ["requested", "sent", "received"].includes(transaction.status) &&
+                            (transaction.buyer_id === userId || transaction.seller_id === userId),
                         ).length
                       }
                     </span>
@@ -958,6 +961,15 @@ export function CamFleaApp({ view }: { view: RouteView }) {
                       <h2>Completed</h2>
                       <p>Good finds, good hand-offs</p>
                     </div>
+                    <span className="section-count">
+                      {
+                        transactions.filter(
+                          (transaction) =>
+                            transaction.status === "completed" &&
+                            (transaction.buyer_id === userId || transaction.seller_id === userId),
+                        ).length
+                      }
+                    </span>
                   </div>
                   <TransactionList
                     entries={transactions.filter(
@@ -1423,7 +1435,7 @@ function ListingDetail({
   );
 }
 
-function TransactionList({
+export function TransactionList({
   entries,
   listings,
   profiles,
@@ -1485,9 +1497,7 @@ function TransactionList({
                 ) : (
                   <strong>CamFlea listing</strong>
                 )}
-                <span className={`status-pill status-${transaction.status}`}>
-                  {transaction.status}
-                </span>
+                <StatusPill status={transaction.status} />
               </div>
               <span>
                 {item ? priceOf(item) : "Listing unavailable"} <span className="meta-dot">·</span>{" "}
@@ -1520,9 +1530,15 @@ function TransactionList({
 function PurchaseFeedback({ transaction }: { transaction: Transaction }) {
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
-  if (submitted || transaction.reviewed) return <span role="status">Feedback submitted</span>;
+  if (submitted || transaction.reviewed) {
+    return (
+      <span role="status" className="transaction-feedback-done">
+        Feedback submitted
+      </span>
+    );
+  }
   return (
-    <details>
+    <details className="transaction-feedback">
       <summary className="text-command cursor-pointer">Leave feedback</summary>
       <form
         className="form-stack mt-3"
