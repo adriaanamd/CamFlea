@@ -896,70 +896,72 @@ function ReportsCenter({
         </div>
       </div>
 
-      <div className="admin-chip-strip" role="group" aria-label="Quick report status filters">
-        {(
-          [
-            { id: "open", label: "Open", count: counts.open },
-            { id: "reviewed", label: "Reviewed", count: counts.reviewed },
-            { id: "dismissed", label: "Dismissed", count: counts.dismissed },
-            { id: "all", label: "All reports", count: counts.all },
-          ] as const
-        ).map((chip) => {
-          const active = status === chip.id;
-          return (
-            <button
-              key={chip.id}
-              type="button"
-              className={`admin-filter-chip${active ? " is-active" : ""}${
-                chip.id === "open" && chip.count > 0 ? " is-warn" : ""
-              }`}
-              aria-pressed={active}
-              onClick={() => setStatus(chip.id)}
-            >
-              <span>{chip.label}</span>
-              <span className="admin-filter-chip-count">{chip.count}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="admin-filter-row admin-filter-row-reports">
-        <Label>
-          Search reports
-          <div className="admin-search-input-wrap">
-            <Search aria-hidden="true" className="admin-search-icon" />
-            <Input
-              aria-label="Search reports"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Violation reason, details, user, or listing"
-              className="admin-search-input"
-            />
-            {search ? (
+      <div className="admin-toolbar">
+        <div className="admin-chip-strip" role="group" aria-label="Quick report status filters">
+          {(
+            [
+              { id: "open", label: "Open", count: counts.open },
+              { id: "reviewed", label: "Reviewed", count: counts.reviewed },
+              { id: "dismissed", label: "Dismissed", count: counts.dismissed },
+              { id: "all", label: "All reports", count: counts.all },
+            ] as const
+          ).map((chip) => {
+            const active = status === chip.id;
+            return (
               <button
+                key={chip.id}
                 type="button"
-                aria-label="Clear report search"
-                className="admin-search-clear"
-                onClick={() => setSearch("")}
+                className={`admin-filter-chip${active ? " is-active" : ""}${
+                  chip.id === "open" && chip.count > 0 ? " is-warn" : ""
+                }`}
+                aria-pressed={active}
+                onClick={() => setStatus(chip.id)}
               >
-                <X aria-hidden="true" size={14} />
+                <span>{chip.label}</span>
+                <span className="admin-filter-chip-count">{chip.count}</span>
               </button>
-            ) : null}
-          </div>
-        </Label>
-        <Label>
-          Status
-          <select
-            aria-label="Filter reports by status"
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
-          >
-            <option value="open">Open</option>
-            <option value="reviewed">Reviewed</option>
-            <option value="dismissed">Dismissed</option>
-            <option value="all">All reports</option>
-          </select>
-        </Label>
+            );
+          })}
+        </div>
+
+        <div className="admin-filter-row admin-filter-row-reports">
+          <Label>
+            Search reports
+            <div className="admin-search-input-wrap">
+              <Search aria-hidden="true" className="admin-search-icon" />
+              <Input
+                aria-label="Search reports"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Violation reason, details, user, or listing"
+                className="admin-search-input"
+              />
+              {search ? (
+                <button
+                  type="button"
+                  aria-label="Clear report search"
+                  className="admin-search-clear"
+                  onClick={() => setSearch("")}
+                >
+                  <X aria-hidden="true" size={14} />
+                </button>
+              ) : null}
+            </div>
+          </Label>
+          <Label>
+            Status
+            <select
+              aria-label="Filter reports by status"
+              value={status}
+              onChange={(event) => setStatus(event.target.value)}
+            >
+              <option value="open">Open</option>
+              <option value="reviewed">Reviewed</option>
+              <option value="dismissed">Dismissed</option>
+              <option value="all">All reports</option>
+            </select>
+          </Label>
+        </div>
       </div>
 
       <div className="admin-record-list">
@@ -1032,6 +1034,7 @@ function ReportsCenter({
                     <Button
                       type="button"
                       variant="outline"
+                      size="sm"
                       onClick={() => setPreviewListing(targetListing)}
                     >
                       <Eye aria-hidden="true" /> Preview listing
@@ -1042,6 +1045,7 @@ function ReportsCenter({
                       <Button
                         type="button"
                         variant="outline"
+                        size="sm"
                         className="admin-btn-restore"
                         onClick={() =>
                           void onAction(
@@ -1062,7 +1066,7 @@ function ReportsCenter({
                           )
                         }
                       >
-                        <Button type="button" variant="outline" className="admin-btn-ban">
+                        <Button type="button" variant="outline" size="sm" className="admin-btn-ban">
                           <XCircle aria-hidden="true" /> Dismiss
                         </Button>
                       </ConfirmAction>
@@ -1071,6 +1075,7 @@ function ReportsCenter({
                     <Button
                       type="button"
                       variant="outline"
+                      size="sm"
                       onClick={() =>
                         void onAction(
                           () => reviewReport({ id: report.id, status: "open" }),
