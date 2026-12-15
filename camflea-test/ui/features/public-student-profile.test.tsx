@@ -92,7 +92,7 @@ describe("PublicStudentProfile", () => {
       {rating: 4, message: "Helpful", created_at: "2026-12-13"},
     ]});
     renderProfile();
-    fireEvent.click(await screen.findByText(/4.5 \/ 5/));
+    fireEvent.click(await screen.findByText(/4\.5 \/ 5 · Recent seller reviews/));
     expect(screen.getByText("Quick pickup")).toBeVisible();
     expect(apiMocks.sellerReviews).toHaveBeenCalledWith(studentId);
   });
