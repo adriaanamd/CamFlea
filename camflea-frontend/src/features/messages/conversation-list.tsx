@@ -2,7 +2,9 @@ import { EyeOff, MessageCircle, RotateCcw } from "lucide-react";
 import { ConfirmAction } from "@/components/confirm-action";
 import { Button } from "@/components/ui/button";
 import type { Tables } from "@/integrations/supabase/types";
+
 type Message = Tables<"marketplace_messages">;
+
 export type Conversation = {
   participantId: string;
   name: string;
@@ -27,6 +29,14 @@ function shortActivity(value: string | undefined) {
     new Date(value),
   );
 }
+
+function previewText(conversation: Conversation) {
+  const last = conversation.messages.at(-1);
+  if (last?.body?.trim()) return last.body;
+  if (last?.attachments?.length) return "Sent a photo";
+  return conversation.listingTitle ?? "Conversation";
+}
+
 export function ConversationList({
   conversations,
   selectedId,
@@ -44,86 +54,105 @@ export function ConversationList({
 }) {
   return (
     <nav aria-label="Conversations" className="conversation-list-panel">
-      <h2 className="px-2 py-2 font-semibold">Conversations</h2>
-      {conversations.length ? (
-        conversations.map((conversation) => (
-          <div key={conversation.participantId} className="mb-1 flex items-stretch gap-1">
-            <Button
-              variant={selectedId === conversation.participantId ? "secondary" : "ghost"}
-              className="h-auto min-w-0 flex-1 justify-start whitespace-normal p-3 text-left"
-              onClick={() => onSelect(conversation.participantId)}
-            >
-              <span className="conversation-list-avatar" aria-hidden="true">
-                {initials(conversation.name) || <MessageCircle size={16} />}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center justify-between gap-2">
-                  <strong className="truncate">{conversation.name}</strong>
-                  <time className="shrink-0 text-[0.65rem] text-muted-foreground">
-                    {shortActivity(conversation.messages.at(-1)?.created_at)}
-                  </time>
-                </span>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {conversation.messages.at(-1)?.body ?? conversation.listingTitle ?? "Conversation"}
-                </span>
-                {conversation.listingTitle ? (
-                  <span className="block truncate text-[0.68rem] text-muted-foreground/80">
-                    About {conversation.listingTitle}
-                  </span>
-                ) : null}
-              </span>
-              {conversation.unreadCount ? (
-                <span className="conversation-unread-count" aria-label={`${conversation.unreadCount} unread messages`}>
-                  {conversation.unreadCount > 9 ? "9+" : conversation.unreadCount}
-                </span>
-              ) : null}
-            </Button>
-            {onHide ? (
-              <ConfirmAction
-                title="Hide this conversation?"
-                description="It will leave this list on this device. New messages can make it visible again."
-                confirmLabel="Hide conversation"
-                onConfirm={() => onHide(conversation.participantId)}
-              >
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={`Hide conversation with ${conversation.name}`}
+      <div className="conversation-list-header">
+        <h2>Conversations</h2>
+        {conversations.length > 0 && (
+          <span className="conversation-count-pill">{conversations.length}</span>
+        )}
+      </div>
+
+      <div className="conversation-list-scroll">
+        {conversations.length ? (
+          <div className="conversation-list-items">
+            {conversations.map((conversation) => {
+              const isSelected = selectedId === conversation.participantId;
+              return (
+                <div
+                  key={conversation.participantId}
+                  className="conversation-row"
+                  data-selected={isSelected ? "true" : "false"}
                 >
-                  <EyeOff size={16} aria-hidden="true" />
-                </Button>
-              </ConfirmAction>
-            ) : null}
+                  <button
+                    type="button"
+                    aria-current={isSelected ? "true" : undefined}
+                    className="conversation-row-btn"
+                    onClick={() => onSelect(conversation.participantId)}
+                  >
+                    <span className="conversation-list-avatar" aria-hidden="true">
+                      {initials(conversation.name) || <MessageCircle size={16} />}
+                    </span>
+                    <span className="conversation-row-content">
+                      <span className="conversation-row-top">
+                        <strong className="conversation-row-name">{conversation.name}</strong>
+                        <time className="conversation-row-time">
+                          {shortActivity(conversation.messages.at(-1)?.created_at)}
+                        </time>
+                      </span>
+                      <span className="conversation-row-preview">
+                        {previewText(conversation)}
+                      </span>
+                      {conversation.listingTitle ? (
+                        <span className="conversation-row-listing" title={conversation.listingTitle}>
+                          About {conversation.listingTitle}
+                        </span>
+                      ) : null}
+                    </span>
+                    {conversation.unreadCount ? (
+                      <span
+                        className="conversation-unread-count"
+                        aria-label={`${conversation.unreadCount} unread messages`}
+                      >
+                        {conversation.unreadCount > 9 ? "9+" : conversation.unreadCount}
+                      </span>
+                    ) : null}
+                  </button>
+
+                  {onHide ? (
+                    <ConfirmAction
+                      title="Hide this conversation?"
+                      description="It will leave this list on this device. New messages can make it visible again."
+                      confirmLabel="Hide conversation"
+                      onConfirm={() => onHide(conversation.participantId)}
+                    >
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="conversation-hide-btn"
+                        aria-label={`Hide conversation with ${conversation.name}`}
+                      >
+                        <EyeOff size={15} aria-hidden="true" />
+                      </Button>
+                    </ConfirmAction>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
-        ))
-      ) : (
-        <p className="p-2 text-sm text-muted-foreground">No conversations yet.</p>
-      )}
-      {hiddenConversations.length > 0 && onRestore ? (
-        <details className="mt-4 border-t pt-3">
-          <summary className="cursor-pointer px-2 text-sm font-medium text-muted-foreground">
-            Hidden conversations ({hiddenConversations.length})
-          </summary>
-          <div className="mt-2 space-y-1">
-            {hiddenConversations.map((conversation) => (
-              <div
-                key={conversation.participantId}
-                className="flex items-center gap-2 px-2 text-sm"
-              >
-                <span className="min-w-0 flex-1 truncate">{conversation.name}</span>
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1 rounded px-2 py-1 text-primary hover:bg-accent"
-                  onClick={() => onRestore(conversation.participantId)}
-                >
-                  <RotateCcw size={13} aria-hidden="true" /> Restore
-                </button>
-              </div>
-            ))}
-          </div>
-        </details>
-      ) : null}
+        ) : (
+          <p className="conversation-list-empty">No conversations yet.</p>
+        )}
+
+        {hiddenConversations.length > 0 && onRestore ? (
+          <details className="conversation-hidden-drawer">
+            <summary>Hidden conversations ({hiddenConversations.length})</summary>
+            <div className="conversation-hidden-list">
+              {hiddenConversations.map((conversation) => (
+                <div key={conversation.participantId} className="conversation-hidden-item">
+                  <span className="truncate">{conversation.name}</span>
+                  <button
+                    type="button"
+                    className="conversation-restore-btn"
+                    onClick={() => onRestore(conversation.participantId)}
+                  >
+                    <RotateCcw size={13} aria-hidden="true" /> Restore
+                  </button>
+                </div>
+              ))}
+            </div>
+          </details>
+        ) : null}
+      </div>
     </nav>
   );
 }
