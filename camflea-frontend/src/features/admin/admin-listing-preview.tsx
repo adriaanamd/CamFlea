@@ -158,9 +158,9 @@ export function AdminListingPreview({
                 </div>
               </div>
             </div>
-            <DialogFooter>
+            <DialogFooter className="border-t border-border pt-3">
               <DialogClose asChild>
-                <Button type="button" variant="outline" aria-label="Close listing preview">
+                <Button type="button" variant="outline" size="sm" aria-label="Close listing preview">
                   Close
                 </Button>
               </DialogClose>
