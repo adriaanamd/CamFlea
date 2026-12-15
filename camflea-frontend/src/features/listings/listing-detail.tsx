@@ -27,11 +27,15 @@ export function ListingDetail({
   const [action, setAction] = useState<"message" | "report" | "purchase" | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [viewerId, setViewerId] = useState<string | null>(null);
+  const [watching, setWatching] = useState(false);
+  const [watchBusy, setWatchBusy] = useState(false);
   function open(next: NonNullable<typeof action>) {
     setError("");
     setAction(next);
   }
   const [selected, setSelected] = useState(0);
+  const [zoomOpen, setZoomOpen] = useState(false);
   const [photoUrls, setPhotoUrls] = useState<(string | null)[]>([]);
   useEffect(() => {
     let active = true;
@@ -43,10 +47,58 @@ export function ListingDetail({
       active = false;
     };
   }, [listing.photos]);
+  useEffect(() => {
+    let active = true;
+    setViewerId(null);
+    setWatching(false);
+    if (listing.status !== "reserved") return;
+    void currentUserId().then((id) => {
+      if (!active) return;
+      setViewerId(id);
+      if (id && id !== listing.seller_id) {
+        void camfleaApi
+          .listingWatch(listing.id)
+          .then((result) => {
+            if (active) setWatching(result.watching);
+          })
+          .catch(() => undefined);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [listing.id, listing.seller_id, listing.status]);
   const selectedUrl = photoUrls[selected] ?? null;
+  const selectedPath = listing.photos[selected] ?? "";
+  const selectedIsVideo = /\.(?:mp4|mov|avi|wmv|webm|m4v)(?:\?|$)/i.test(selectedPath);
   const available = listing.status === "available";
   const marketplaceDisabled = accountStatus ? !accountStatus.canUseMarketplace : false;
   const actionsDisabled = !available || marketplaceDisabled;
+  async function toggleWatch() {
+    if (!viewerId) {
+      await navigate({ to: "/auth" });
+      return;
+    }
+    setWatchBusy(true);
+    try {
+      const result = await camfleaApi.listingWatch(
+        listing.id,
+        watching ? "unsubscribe" : "subscribe",
+      );
+      setWatching(result.watching);
+      toast.success(
+        result.watching
+          ? "We’ll let you know if it becomes available."
+          : "Availability updates turned off.",
+      );
+    } catch (watchError) {
+      toast.error(
+        watchError instanceof Error ? watchError.message : "Could not update availability updates.",
+      );
+    } finally {
+      setWatchBusy(false);
+    }
+  }
   return (
     <div className="listing-detail-page">
       <Dialog
@@ -96,7 +148,13 @@ export function ListingDetail({
                   toast.success("Message sent");
                 } else if (action === "report") {
                   if (reportDetails || reportFiles.length) {
-                    await camfleaApi.submitReport(listing.id, listing.seller_id, reportReason, reportDetails, reportFiles);
+                    await camfleaApi.submitReport(
+                      listing.id,
+                      listing.seller_id,
+                      reportReason,
+                      reportDetails,
+                      reportFiles,
+                    );
                   } else {
                     await camfleaApi.submitReport(listing.id, listing.seller_id, reportReason);
                   }
@@ -142,7 +200,9 @@ export function ListingDetail({
                     <option value="Prohibited item">Prohibited item</option>
                     <option value="Misleading listing">Misleading listing</option>
                     <option value="Scam or fraud concern">Scam or fraud concern</option>
-                    <option value="Harassment or unsafe behavior">Harassment or unsafe behavior</option>
+                    <option value="Harassment or unsafe behavior">
+                      Harassment or unsafe behavior
+                    </option>
                     <option value="Other">Other</option>
                   </select>
                 </label>
@@ -173,7 +233,9 @@ export function ListingDetail({
                       }}
                     />
                   </span>
-                  <span className="text-xs text-muted-foreground">JPEG, PNG, or WebP up to 5 MB each.</span>
+                  <span className="text-xs text-muted-foreground">
+                    JPEG, PNG, or WebP up to 5 MB each.
+                  </span>
                 </label>
               </>
             )}
@@ -188,6 +250,19 @@ export function ListingDetail({
           </form>
         </DialogContent>
       </Dialog>
+      <Dialog open={zoomOpen} onOpenChange={setZoomOpen}>
+        <DialogContent className="max-w-5xl bg-black/95 p-2">
+          <DialogTitle className="sr-only">Expanded listing photo</DialogTitle>
+          <DialogDescription className="sr-only">{listing.title}</DialogDescription>
+          {selectedUrl ? (
+            <img
+              src={selectedUrl}
+              alt={`${listing.title} expanded photo ${selected + 1}`}
+              className="max-h-[82vh] w-full rounded object-contain"
+            />
+          ) : null}
+        </DialogContent>
+      </Dialog>
       <section aria-label="Listing photos" className="space-y-3">
         <Link
           to="/browse"
@@ -195,13 +270,29 @@ export function ListingDetail({
         >
           <ArrowLeft size={16} aria-hidden="true" /> Back to browse
         </Link>
-        <div className="aspect-square overflow-hidden rounded-3xl bg-muted">
+        <div className="relative aspect-square overflow-hidden rounded-3xl bg-muted">
           {selectedUrl ? (
-            <img
-              className="h-full w-full object-cover"
-              src={selectedUrl}
-              alt={`${listing.title} photo ${selected + 1}`}
-            />
+            selectedIsVideo ? (
+              <video
+                className="h-full w-full object-contain"
+                src={selectedUrl}
+                controls
+                preload="metadata"
+              />
+            ) : (
+              <button
+                type="button"
+                className="h-full w-full cursor-zoom-in"
+                onClick={() => setZoomOpen(true)}
+              >
+                <img
+                  className="h-full w-full object-cover"
+                  src={selectedUrl}
+                  alt={`${listing.title} photo ${selected + 1}`}
+                />
+                <span className="sr-only">Open photo larger</span>
+              </button>
+            )
           ) : (
             <div className="flex h-full items-center justify-center text-muted-foreground">
               No photos available
@@ -224,11 +315,20 @@ export function ListingDetail({
                 }`}
               >
                 {photoUrls[index] ? (
-                  <img
-                    src={photoUrls[index] ?? undefined}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
+                  /\.(?:mp4|mov|avi|wmv|webm|m4v)(?:\?|$)/i.test(photo) ? (
+                    <video
+                      src={photoUrls[index] ?? undefined}
+                      muted
+                      preload="metadata"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={photoUrls[index] ?? undefined}
+                      alt=""
+                      className="h-full w-full object-cover"
+                    />
+                  )
                 ) : (
                   <span aria-hidden="true" className="block h-full w-full bg-muted" />
                 )}
@@ -277,6 +377,20 @@ export function ListingDetail({
             This item is no longer available, so messaging and purchase are disabled.
           </p>
         )}
+        {listing.status === "reserved" && viewerId !== listing.seller_id ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={watchBusy}
+            onClick={() => void toggleWatch()}
+          >
+            {watchBusy
+              ? "Saving…"
+              : watching
+                ? "Stop availability updates"
+                : "Notify me when available"}
+          </Button>
+        ) : null}
         {marketplaceDisabled && available && (
           <p role="note" className="rounded-xl bg-muted p-3 text-sm text-muted-foreground">
             Your account is restricted. You can browse listings, but you cannot message or purchase.
