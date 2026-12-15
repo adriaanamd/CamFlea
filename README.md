@@ -65,8 +65,10 @@ npx supabase@latest secrets set --workdir camflea-supabase \
   GMAIL_SMTP_FROM="CamFlea Security <camflea.security@gmail.com>"
 ```
 
-The migration `20261216090000_email_mfa.sql` must be applied before enabling email MFA in a
-profile. The branded six-digit email is defined in
+Apply `20261216090000_email_mfa.sql` and then
+`20261216100000_grandfather_existing_email_mfa.sql` before enabling email MFA in a profile.
+The second migration disables any prior test enrollment for accounts that already existed at
+rollout, so those users are not interrupted. The branded six-digit email is defined in
 `camflea-supabase/functions/_shared/mfa-email.ts`.
 
 ## Vercel Deployment (Frontend)
