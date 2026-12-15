@@ -1,5 +1,6 @@
 import { SignupAgreements } from "@/components/signup-agreements";
 import { MfaChallenge, MfaSecurityPanel } from "@/components/mfa-auth";
+import { useMarketplaceData } from "@/components/marketplace-data-context";
 import { OwnedListings } from "@/features/listings/owned-listings";
 import { LISTING_CATEGORIES } from "@/lib/domain/listings";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
@@ -38,8 +39,8 @@ import {
   camfleaApi,
   discardUploads,
   resolvePhotoUrls,
-  subscribeToTables,
   uploadListingPhotos,
+  type Bootstrap,
   type Listing,
   type Message,
   type Notification,
@@ -78,6 +79,7 @@ function shortDate(value: string) {
 
 export function CamFleaApp({ view }: { view: RouteView }) {
   const navigate = useNavigate();
+  const { data: marketplaceData, ensureLoaded, refresh } = useMarketplaceData();
   const [userId, setUserId] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
@@ -90,7 +92,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
   const [condition, setCondition] = useState("All conditions");
   const [sortBy, setSortBy] = useState("Recommended for you");
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => marketplaceData === null);
   const [busy, setBusy] = useState(false);
   const [recovery, setRecovery] = useState(false);
   const [mfaChallengeId, setMfaChallengeId] = useState<string | null>(null);
@@ -99,52 +101,49 @@ export function CamFleaApp({ view }: { view: RouteView }) {
   const [draftFiles, setDraftFiles] = useState<File[]>([]);
   const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
 
-  const loadData = useCallback(async () => {
+  const applyData = useCallback((data: Bootstrap | null) => {
+    if (!data) {
+      setUserId(null);
+      setProfile(null);
+      setProfiles({});
+      setListings([]);
+      setTransactions([]);
+      setNotifications([]);
+      setMessages([]);
+      return;
+    }
+
+    setUserId(data.userId);
+    setListings(data.listings);
+    setProfile(data.profile);
+    setProfiles(data.profiles);
+    setTransactions(data.transactions);
+    setNotifications(data.notifications);
+    setMessages(data.messages);
+  }, []);
+
+  const loadData = useCallback(async (force = true) => {
     setLoading(true);
     try {
-      const data = await camfleaApi.bootstrap();
-      const feed = view === "browse" ? await camfleaApi.browseListings() : null;
-      setUserId(data.userId);
-      setListings(feed?.listings ?? data.listings);
-      const image = data.profile?.profile_image;
-      const [avatar] = image ? await resolvePhotoUrls([image]) : [];
-      setProfile(
-        data.profile && image ? { ...data.profile, profile_image: avatar ?? null } : data.profile,
-      );
-      const entries = Object.entries(data.profiles);
-      const profileImages = await resolvePhotoUrls(
-        entries.map(([, value]) => value.profile_image ?? ""),
-      );
-      setProfiles(
-        Object.fromEntries(
-          entries.map(([id, value], index) => [
-            id,
-            {
-              ...value,
-              profile_image: value.profile_image ? (profileImages[index] ?? null) : null,
-            },
-          ]),
-        ),
-      );
-      setTransactions(data.transactions);
-      setNotifications(data.notifications);
-      setMessages(data.messages);
+      const data = force ? await refresh() : await ensureLoaded();
+      applyData(data);
     } catch (error) {
       console.error("Unable to load marketplace data", error);
     }
     setLoading(false);
-  }, [view]);
+  }, [applyData, ensureLoaded, refresh]);
 
   useEffect(() => {
-    void loadData();
+    void loadData(false);
     setRecovery(new URLSearchParams(window.location.search).get("recovery") === "1");
     return authClient.onChange((event) => {
       if (event === "PASSWORD_RECOVERY") setRecovery(true);
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
-        window.setTimeout(() => void loadData(), 0);
-      }
     });
   }, [loadData]);
+
+  useEffect(() => {
+    if (marketplaceData) applyData(marketplaceData);
+  }, [applyData, marketplaceData]);
 
   useEffect(() => {
     let active = true;
@@ -165,15 +164,6 @@ export function CamFleaApp({ view }: { view: RouteView }) {
       active = false;
     };
   }, [view]);
-
-  useEffect(() => {
-    if (!userId) return;
-    return subscribeToTables(
-      `camflea-${userId}`,
-      ["marketplace_transactions", "marketplace_messages", "marketplace_notifications"],
-      () => void loadData(),
-    );
-  }, [userId, loadData]);
 
   useEffect(() => {
     const previews = draftFiles.map((file) => URL.createObjectURL(file));
