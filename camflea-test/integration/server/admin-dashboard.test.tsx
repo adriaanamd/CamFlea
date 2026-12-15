@@ -618,6 +618,65 @@ describe("AdminDashboard", () => {
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveAccessibleName(listing.title);
   });
+
+  it("renders dashboard triage strip links and analytics bar counts", async () => {
+    const analyticsWorkspace: AdminWorkspaceData = {
+      ...workspace,
+      analytics: {
+        ...emptyAnalytics,
+        listingsByCategory: [
+          { label: "Books & School Supplies", count: 3, share: 100 },
+        ],
+      },
+    };
+    const { container } = render(
+      <AdminDashboard
+        tab="dashboard"
+        loadWorkspace={vi.fn().mockResolvedValue(analyticsWorkspace)}
+      />,
+    );
+
+    const reportsLink = await screen.findByRole("link", { name: /Reports queue/i });
+    expect(reportsLink).toHaveAttribute("href", "/admin/reports");
+    expect(screen.getByRole("link", { name: /Account moderation/i })).toHaveAttribute(
+      "href",
+      "/admin/users",
+    );
+    expect(screen.getByRole("link", { name: /Listing inventory/i })).toHaveAttribute(
+      "href",
+      "/admin/items",
+    );
+    expect(screen.getByRole("link", { name: /Active hand-offs/i })).toHaveAttribute(
+      "href",
+      "/admin/transactions",
+    );
+    expect(container.querySelector(".admin-triage-strip")).not.toBeNull();
+    expect(container.querySelector(".admin-horizontal-bar-count")).toHaveTextContent("3");
+  });
+
+  it("wraps transaction and report filters in the unified admin toolbar", async () => {
+    const txView = render(
+      <AdminDashboard
+        tab="transactions"
+        loadWorkspace={vi.fn().mockResolvedValue(workspace)}
+      />,
+    );
+    expect(
+      await txView.findByRole("heading", { name: "Transaction monitoring" }),
+    ).toBeVisible();
+    expect(txView.container.querySelector(".admin-toolbar")).not.toBeNull();
+
+    const reportView = render(
+      <AdminDashboard
+        tab="reports"
+        loadWorkspace={vi.fn().mockResolvedValue(workspace)}
+      />,
+    );
+    expect(
+      await reportView.findByRole("heading", { name: "Reports & violations center" }),
+    ).toBeVisible();
+    expect(reportView.container.querySelector(".admin-toolbar")).not.toBeNull();
+  });
 });
 
 describe("buildAdminAnalytics", () => {

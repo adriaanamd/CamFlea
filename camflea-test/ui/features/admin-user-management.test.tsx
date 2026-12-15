@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { AdminUserManagement } from "@/features/admin/admin-user-management";
@@ -103,5 +103,38 @@ describe("AdminUserManagement", () => {
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveTextContent("Senior CS student");
     expect(dialog).toHaveTextContent("Indefinite");
+  });
+
+  it("shows Unban account inside the detail dialog for banned accounts", async () => {
+    const setAccountStatus = vi.fn().mockResolvedValue({ success: true });
+    const { container } = render(
+      <AdminUserManagement
+        users={[
+          {
+            ...adminUserFixture,
+            is_banned: true,
+            status: "banned",
+            reason: "Fraudulent listings",
+          },
+        ]}
+        onAction={(action) => action()}
+        warnUser={vi.fn()}
+        setAccountStatus={setAccountStatus}
+      />,
+    );
+
+    expect(container.querySelector(".admin-toolbar")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Inspect A Student" }));
+
+    const dialog = screen.getByRole("dialog");
+    const unbanButton = within(dialog).getByRole("button", { name: "Unban account" });
+    fireEvent.click(unbanButton);
+
+    expect(setAccountStatus).toHaveBeenCalledWith({
+      userId: adminUserFixture.user_id,
+      status: "active",
+      reason: "Unbanned by administrator",
+      restrictionExpiresAt: null,
+    });
   });
 });
