@@ -454,6 +454,13 @@ export function CamFleaApp({ view }: { view: RouteView }) {
       <main className="auth-page">
         <section className="auth-frame">
           <div className="auth-card">
+            <img src="/camflea-assets/logo.png" alt="CamFlea" className="auth-logo dark:hidden" />
+            <img
+              src="/camflea-assets/logo-white.png"
+              alt="CamFlea"
+              className="auth-logo hidden dark:block"
+            />
+            <p className="eyebrow">ACCOUNT RECOVERY</p>
             <h1>Choose a new password</h1>
             {loading ? (
               <p>Checking your link...</p>
@@ -516,7 +523,12 @@ export function CamFleaApp({ view }: { view: RouteView }) {
       <main className="auth-page">
         <section className="auth-frame">
           <div className="auth-card">
-            <img src="/camflea-assets/logo.png" alt="CamFlea" className="auth-logo" />
+            <img src="/camflea-assets/logo.png" alt="CamFlea" className="auth-logo dark:hidden" />
+            <img
+              src="/camflea-assets/logo-white.png"
+              alt="CamFlea"
+              className="auth-logo hidden dark:block"
+            />
             <p className="eyebrow">SECURE SIGN-IN</p>
             <MfaChallenge
               challengeId={mfaChallengeId}
@@ -555,7 +567,12 @@ export function CamFleaApp({ view }: { view: RouteView }) {
             <ArrowLeft size={17} /> Back to CamFlea
           </Link>
           <div className="auth-card">
-            <img src="/camflea-assets/logo.png" alt="CamFlea" className="auth-logo" />
+            <img src="/camflea-assets/logo.png" alt="CamFlea" className="auth-logo dark:hidden" />
+            <img
+              src="/camflea-assets/logo-white.png"
+              alt="CamFlea"
+              className="auth-logo hidden dark:block"
+            />
             <p className="eyebrow">YOUR CAMPUS MARKETPLACE</p>
             <h1>{authMode === "sign-in" ? "Welcome back." : "Join your campus."}</h1>
             <p className="muted-copy">
@@ -610,6 +627,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
             </form>
             {authMode === "sign-in" && (
               <button
+                type="button"
                 className="text-command auth-forgot"
                 onClick={async () => {
                   const email = window.prompt("Enter your account email to receive a reset link");
@@ -625,6 +643,7 @@ export function CamFleaApp({ view }: { view: RouteView }) {
             <p className="auth-switch">
               {authMode === "sign-in" ? "New to CamFlea?" : "Already have an account?"}{" "}
               <button
+                type="button"
                 className="text-command"
                 onClick={() => setAuthMode(authMode === "sign-in" ? "sign-up" : "sign-in")}
               >
