@@ -125,6 +125,10 @@ export const camfleaApi = {
       method: "POST",
       body: { transactionId, action, ...(reason ? { reason } : {}) },
     }),
+  messages: (participantId?: string) =>
+    invokeFunction<Message[]>("messages-list", participantId ? { searchParams: { participantId } } : {}),
+  markThreadRead: (senderId: string) =>
+    invokeFunction<number>("messages-mark-read", { method: "POST", body: { senderId } }),
   sendMessage: (recipientId: string, body: string, listingId?: string) =>
     invokeFunction<{ ok: true }>("messages-send", {
       method: "POST",

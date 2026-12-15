@@ -1,39 +1,7 @@
-import { createServerFn } from "@tanstack/react-start";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { camfleaApi } from "@/lib/camflea-api";
 
-type AuthContext = { supabase: SupabaseClient<Database>; userId: string };
-
-const auth = [requireSupabaseAuth] as const;
-export const listConversations = createServerFn({ method: "GET" })
-  .middleware(auth)
-  .handler(async ({ context }) => {
-    const { createMessageService, createRepository } = await import("@/server/messages.server");
-    const { supabase, userId } = context as AuthContext;
-    return createMessageService(createRepository(supabase, userId)).listConversations();
-  });
-export const listThread = createServerFn({ method: "GET" })
-  .middleware(auth)
-  .validator((input: { participantId: string; listingId?: string }) => input)
-  .handler(async ({ context, data }) => {
-    const { createMessageService, createRepository } = await import("@/server/messages.server");
-    const { supabase, userId } = context as AuthContext;
-    return createMessageService(createRepository(supabase, userId)).listThread(data);
-  });
-export const sendMessage = createServerFn({ method: "POST" })
-  .middleware(auth)
-  .validator((input: unknown) => input)
-  .handler(async ({ context, data }) => {
-    const { createMessageService, createRepository } = await import("@/server/messages.server");
-    const { supabase, userId } = context as AuthContext;
-    return createMessageService(createRepository(supabase, userId)).sendMessage(data);
-  });
-export const markThreadRead = createServerFn({ method: "POST" })
-  .middleware(auth)
-  .validator((input: { senderId: string; listingId?: string }) => input)
-  .handler(async ({ context, data }) => {
-    const { createMessageService, createRepository } = await import("@/server/messages.server");
-    const { supabase, userId } = context as AuthContext;
-    return createMessageService(createRepository(supabase, userId)).markThreadRead(data);
-  });
+export const listConversations = () => camfleaApi.messages();
+export const listThread = (participantId: string) => camfleaApi.messages(participantId);
+export const sendMessage = (recipientId: string, body: string, listingId?: string) =>
+  camfleaApi.sendMessage(recipientId, body, listingId);
+export const markThreadRead = (senderId: string) => camfleaApi.markThreadRead(senderId);

@@ -37,69 +37,63 @@ export function MessagePage() {
     };
   }, [reload]);
   const conversations = useMemo(() => {
+    if (!userId) return [];
     const map = new Map<string, Message[]>();
     for (const row of rows) {
       const other = row.sender_id === userId ? row.recipient_id : row.sender_id;
-      map.set(other, [...(map.get(other) ?? []), row]);
+      if (!map.has(other)) map.set(other, []);
+      map.get(other)!.push(row);
     }
-    return [...map].map(([participantId, messages]) => {
-      const listingId = [...messages].reverse().find((row) => row.listing_id)?.listing_id;
-      const conversation: Conversation = {
-        participantId,
-        name: profiles[participantId] ?? "Campus student",
-        messages,
-      };
-      if (listingId) {
-        return {
-          ...conversation,
-          listingTitle: listingTitles[listingId] ?? "Listing unavailable",
+    return [...map]
+      .map(([participantId, messages]) => {
+        const listingId = [...messages].reverse().find((row) => row.listing_id)?.listing_id;
+        const conversation: Conversation = {
+          participantId,
+          name: profiles[participantId] ?? "Campus student",
+          messages,
         };
-      }
-      return conversation;
-    });
+        if (listingId) {
+          return {
+            ...conversation,
+            listingTitle: listingTitles[listingId] ?? "Listing unavailable",
+          };
+        }
+        return conversation;
+      })
+      .sort((a, b) => b.messages.at(-1)!.created_at.localeCompare(a.messages.at(-1)!.created_at));
   }, [rows, userId, profiles, listingTitles]);
   useEffect(() => {
     if (!selected && conversations.length) setSelected(conversations[0]!.participantId);
   }, [selected, conversations]);
   const conversation = conversations.find((item) => item.participantId === selected);
-  const listingId =
-    rows.find((row) => row.sender_id === selected || row.recipient_id === selected)?.listing_id ??
-    undefined;
   const refreshThread = useCallback(async () => {
     if (!selected || !userId) return;
-    const thread = await listThread({
-      data: listingId ? { participantId: selected, listingId } : { participantId: selected },
-    });
-    setRows((current) => [
-      ...current.filter((row) => !thread.some((item) => item.id === row.id)),
-      ...thread,
-    ]);
+    const thread = await listThread(selected);
+    const ids = new Set(thread.map((row) => row.id));
+    setRows((current) => [...current.filter((row) => !ids.has(row.id)), ...thread]);
     const unread = thread.some((row) => row.recipient_id === userId && !row.is_read);
     if (unread) {
-      await markThreadRead({ data: { senderId: selected } });
+      await markThreadRead(selected);
     }
-  }, [selected, userId, listingId]);
+  }, [selected, userId]);
   useEffect(() => {
     if (!selected) return;
-    void refreshThread();
+    void refreshThread().catch(() => setError("Unable to refresh this conversation."));
     return subscribeToTables(
       `messages-${selected}`,
       ["marketplace_messages"],
       refreshOnMessageEvent(() => {
-        void refreshThread();
+        void refreshThread().catch(() => setError("Unable to refresh this conversation."));
       }),
     );
   }, [selected, refreshThread]);
   async function submit(body: string) {
     if (messagesDisabled || !selected) return;
-    await sendMessage({
-      data: {
-        recipientId: selected,
-        listingId: conversation?.messages.find((row) => row.listing_id)?.listing_id ?? undefined,
-        body,
-        attachments: [],
-      },
-    });
+    await sendMessage(
+      selected,
+      body,
+      conversation?.messages.find((row) => row.listing_id)?.listing_id ?? undefined,
+    );
     await reload();
   }
   useEffect(() => {

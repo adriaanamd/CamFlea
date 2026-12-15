@@ -70,6 +70,28 @@ export function MessageThread({
             className={`max-w-[85%] rounded-xl p-3 ${message.sender_id === currentUserId ? "ml-auto bg-primary text-primary-foreground" : "bg-muted"}`}
           >
             <p className="whitespace-pre-wrap break-words">{message.body}</p>
+            {message.attachments?.map((url, index) =>
+              !url ? (
+                <span key={index}>Attachment unavailable</span>
+              ) : /\.mp4(?:\?|$)/i.test(url) ? (
+                <video
+                  key={index}
+                  src={url}
+                  controls
+                  preload="metadata"
+                  className="max-h-72 max-w-full"
+                />
+              ) : (
+                <a key={index} href={url} target="_blank" rel="noreferrer">
+                  <img
+                    src={url}
+                    alt="Message attachment"
+                    loading="lazy"
+                    className="max-h-72 max-w-full rounded"
+                  />
+                </a>
+              ),
+            )}
             <time
               className={`text-xs ${message.sender_id === currentUserId ? "text-primary-foreground/80" : "text-muted-foreground"}`}
             >
@@ -77,6 +99,7 @@ export function MessageThread({
             </time>
           </article>
         ))}
+        <div ref={endRef} />
       </div>
       <form className="message-compose" onSubmit={submit}>
         <Input
