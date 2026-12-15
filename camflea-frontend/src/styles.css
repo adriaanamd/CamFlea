@@ -1450,9 +1450,9 @@ body {
 .notification-list,
 .admin-reports,
 .profile-email {
-  border: 1px solid rgba(198, 226, 199, 0.95);
+  border: 1px solid var(--cf-border);
   border-radius: 18px;
-  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.84);
+  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.88);
   box-shadow: var(--cf-shadow-soft);
 }
 
@@ -1487,14 +1487,15 @@ body {
   font-weight: 750;
 }
 
-.field-wrap input,
+.field-wrap input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
 .field-wrap textarea,
 .field-wrap select,
-.listing-form input,
+.listing-form input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
 .listing-form textarea,
 .listing-form select,
 .message-composer input,
 .message-seller-form input {
+  width: 100%;
   min-height: 44px;
   border: 1px solid var(--cf-border);
   border-radius: 10px;
@@ -1503,19 +1504,23 @@ body {
   padding: 0.7rem 0.8rem;
 }
 
+.listing-form input.listing-price-input {
+  padding-left: 2rem;
+}
+
 .field-wrap textarea,
 .listing-form textarea {
   min-height: 120px;
 }
 
-.field-wrap input:focus,
+.field-wrap input:not([type="radio"]):not([type="checkbox"]):not([type="file"]):focus,
 .field-wrap textarea:focus,
 .field-wrap select:focus,
-.listing-form input:focus,
+.listing-form input:not([type="radio"]):not([type="checkbox"]):not([type="file"]):focus,
 .listing-form textarea:focus,
 .listing-form select:focus {
   border-color: var(--cf-green);
-  box-shadow: 0 0 0 3px rgba(6, 146, 16, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cf-green) 16%, transparent);
   outline: 0;
 }
 
