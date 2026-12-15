@@ -47,6 +47,7 @@ export function ListingCard({
               alt={listing.title}
               loading="lazy"
               decoding="async"
+              onError={() => setImage(null)}
               className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${
                 unavailable ? "opacity-70 grayscale-[40%]" : ""
               }`}

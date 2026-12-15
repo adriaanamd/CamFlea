@@ -2612,7 +2612,12 @@ body {
 /* Feature-route composition uses the same legacy-inspired hierarchy. */
 .browse-page,
 .listing-detail-page,
-.camflea-form-page,
+.camflea-form-page {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
 .camflea-main:has(.messages-page) {
   display: flex;
   flex-direction: column;
