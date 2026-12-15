@@ -25,11 +25,11 @@ export type AdminChartLabelKind =
 
 const chartPalette = [
   "var(--cf-green)",
-  "#1f8a70",
-  "#d97706",
+  "#0f766e",
   "#2563eb",
-  "#b45309",
-  "#7c3aed",
+  "#d97706",
+  "#64748b",
+  "#dc2626",
 ];
 
 const chartDomains: Partial<Record<AdminChartKind, string[]>> = {
@@ -148,6 +148,7 @@ function renderHorizontalBars(values: AdminDistribution[]): ReactNode {
           <div className="admin-horizontal-bar-row" key={value.label} role="listitem">
             <div className="admin-horizontal-bar-meta">
               <span className="admin-horizontal-bar-label">{value.label}</span>
+              <span className="admin-horizontal-bar-count">{value.count}</span>
             </div>
             <div className="admin-horizontal-bar-track">
               <span
@@ -229,10 +230,10 @@ function renderDonutChart(values: AdminDistribution[]) {
         nameKey="label"
         innerRadius={54}
         outerRadius={80}
-        paddingAngle={3}
-        cornerRadius={4}
-        stroke="var(--cf-surface)"
-        strokeWidth={3}
+        paddingAngle={2}
+        cornerRadius={3}
+        stroke="var(--cf-panel, #fff)"
+        strokeWidth={2}
         isAnimationActive={false}
       >
         {values.map((value, index) => (
@@ -276,10 +277,10 @@ function renderAreaChart(
         type="monotone"
         dataKey="count"
         stroke="var(--cf-green)"
-        strokeWidth={2.5}
+        strokeWidth={2.25}
         fill="url(#admin-listing-trend-fill)"
-        dot={{ r: 3.5, fill: "var(--cf-green)", stroke: "#fff", strokeWidth: 2 }}
-        activeDot={{ r: 5.5, fill: "var(--cf-green-deep)", stroke: "#fff", strokeWidth: 2 }}
+        dot={{ r: 3.5, fill: "var(--cf-green)", stroke: "var(--cf-panel, #fff)", strokeWidth: 2 }}
+        activeDot={{ r: 5.5, fill: "var(--cf-green)", stroke: "var(--cf-panel, #fff)", strokeWidth: 2 }}
         isAnimationActive={false}
       />
     </AreaChart>
