@@ -156,10 +156,30 @@ export const camfleaApi = {
     invokeFunction<{ reviews: {rating: number; message: string; created_at: string}[] }>("feedback", { searchParams: { sellerId } }),
   submitFeedback: (transactionId: string, rating: number, message: string) =>
     invokeFunction<{ok: true}>("feedback", {method: "POST", body: {transactionId, rating, message}}),
-  submitReport: (listingId: string, reportedUserId: string, reason: string) =>
-    invokeFunction<{ ok: true }>("reports-submit", {
-      method: "POST",
-      body: { listingId, reportedUserId, reason },
+  submitReport: (
+    listingId: string,
+    reportedUserId: string,
+    reason: string,
+    details?: string,
+    files: File[] = [],
+  ) => {
+    if (!files.length) {
+      return invokeFunction<{ ok: true }>("reports-submit", {
+        method: "POST",
+        body: { listingId, reportedUserId, reason, ...(details ? { details } : {}) },
+      });
+    }
+    const body = new FormData();
+    body.set("listingId", listingId);
+    body.set("reportedUserId", reportedUserId);
+    body.set("reason", reason);
+    if (details) body.set("details", details);
+    files.forEach((file) => body.append("files", file, file.name));
+    return invokeFunction<{ ok: true }>("reports-submit", { method: "POST", body });
+  },
+  reportEvidence: (reportId: string) =>
+    invokeFunction<{ urls: { path: string; url: string }[] }>("report-evidence", {
+      searchParams: { reportId },
     }),
   markNotificationRead: (id: string) =>
     invokeFunction<{ ok: true }>("notifications-read", { method: "POST", body: { id } }),

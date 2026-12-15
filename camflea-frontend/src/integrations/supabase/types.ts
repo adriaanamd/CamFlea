@@ -301,6 +301,7 @@ export type Database = {
       }
       marketplace_reports: {
         Row: {
+          attachments: string[]
           created_at: string
           details: string | null
           id: string
@@ -312,6 +313,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          attachments?: string[]
           created_at?: string
           details?: string | null
           id?: string
@@ -323,6 +325,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          attachments?: string[]
           created_at?: string
           details?: string | null
           id?: string

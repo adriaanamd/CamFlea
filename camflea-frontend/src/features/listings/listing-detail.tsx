@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, MapPin, UserRound } from "lucide-react";
+import { ArrowLeft, ImagePlus, MapPin, UserRound } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { formatListingPrice } from "@/features/browse/domain";
 import { toast } from "sonner";
@@ -72,8 +72,15 @@ export function ListingDetail({
             className="form-stack"
             onSubmit={async (event) => {
               event.preventDefault();
-              const content = String(new FormData(event.currentTarget).get("content") ?? "").trim();
-              if (action !== "purchase" && !content) return setError("Please enter some details.");
+              const formData = new FormData(event.currentTarget);
+              const content = String(formData.get("content") ?? "").trim();
+              const reportReason = String(formData.get("reason") ?? "").trim();
+              const reportDetails = String(formData.get("details") ?? "").trim();
+              const reportFiles = Array.from(formData.getAll("files")).filter(
+                (value): value is File => value instanceof File && value.size > 0,
+              );
+              if (action === "message" && !content) return setError("Please enter a message.");
+              if (action === "report" && !reportReason) return setError("Choose a report reason.");
               setBusy(true);
               setError("");
               try {
@@ -88,7 +95,11 @@ export function ListingDetail({
                   await camfleaApi.sendMessage(listing.seller_id, content, listing.id);
                   toast.success("Message sent");
                 } else if (action === "report") {
-                  await camfleaApi.submitReport(listing.id, listing.seller_id, content);
+                  if (reportDetails || reportFiles.length) {
+                    await camfleaApi.submitReport(listing.id, listing.seller_id, reportReason, reportDetails, reportFiles);
+                  } else {
+                    await camfleaApi.submitReport(listing.id, listing.seller_id, reportReason);
+                  }
                   toast.success("Report sent for review");
                 } else {
                   await camfleaApi.addToCart(listing.id);
@@ -107,17 +118,64 @@ export function ListingDetail({
               }
             }}
           >
-            {action !== "purchase" && (
+            {action === "message" && (
               <label className="grid gap-2">
-                {action === "message" ? "Message" : "Reason for report"}
+                Message
                 <textarea
                   className="p-3 rounded-lg border"
                   name="content"
                   rows={4}
-                  maxLength={action === "message" ? 2000 : 1000}
+                  maxLength={2000}
                   required
                 />
               </label>
+            )}
+            {action === "report" && (
+              <>
+                <label className="grid gap-2">
+                  Reason for report
+                  <select className="rounded-lg border p-3" name="reason" required defaultValue="">
+                    <option value="" disabled>
+                      Choose a reason
+                    </option>
+                    <option value="Duplicate">Duplicate listing</option>
+                    <option value="Prohibited item">Prohibited item</option>
+                    <option value="Misleading listing">Misleading listing</option>
+                    <option value="Scam or fraud concern">Scam or fraud concern</option>
+                    <option value="Harassment or unsafe behavior">Harassment or unsafe behavior</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
+                <label className="grid gap-2">
+                  Details (optional)
+                  <textarea
+                    className="rounded-lg border p-3"
+                    name="details"
+                    rows={4}
+                    maxLength={1000}
+                    placeholder="Add details that will help staff review this report."
+                  />
+                </label>
+                <label className="grid gap-2">
+                  Evidence images (optional)
+                  <span className="flex items-center gap-2 rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
+                    <ImagePlus size={17} aria-hidden="true" />
+                    <input
+                      type="file"
+                      name="files"
+                      accept="image/jpeg,image/png,image/webp"
+                      multiple
+                      onChange={(event) => {
+                        if (event.target.files && event.target.files.length > 5) {
+                          event.target.value = "";
+                          setError("You can attach up to five images.");
+                        }
+                      }}
+                    />
+                  </span>
+                  <span className="text-xs text-muted-foreground">JPEG, PNG, or WebP up to 5 MB each.</span>
+                </label>
+              </>
             )}
             {error && <p role="alert">{error}</p>}
             <Button disabled={busy}>

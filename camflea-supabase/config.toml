@@ -33,6 +33,9 @@ verify_jwt = false
 [functions.reports-submit]
 verify_jwt = false
 
+[functions.report-evidence]
+verify_jwt = false
+
 [functions.staff-reports]
 verify_jwt = false
 

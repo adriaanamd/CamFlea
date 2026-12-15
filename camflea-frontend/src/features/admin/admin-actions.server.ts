@@ -22,7 +22,7 @@ const listingProjection =
   "id,title,description,category,condition,price_type,price,price_min,price_max,photos,meeting_place,status,is_pinned,is_verified,seller_id,created_at,updated_at";
 const transactionProjection =
   "id,buyer_id,seller_id,listing_id,status,cancellation_reason,listing_title_snapshot,price_type_snapshot,price_snapshot,price_min_snapshot,price_max_snapshot,created_at,updated_at";
-const reportProjection = "id,reporter_id,listing_id,reported_user_id,reason,details,status,created_at,updated_at";
+const reportProjection = "id,reporter_id,listing_id,reported_user_id,reason,details,attachments,status,created_at,updated_at";
 
 type UserActionInput = z.infer<typeof adminUserActionInputSchema>;
 type AccountStatusInput = z.infer<typeof adminAccountStatusInputSchema>;

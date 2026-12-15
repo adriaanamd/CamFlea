@@ -52,6 +52,7 @@ import type {
 import { formatListingPrice } from "@/features/browse/domain";
 import { showSuccessToast } from "@/lib/notifications";
 import { reviewAdminReport } from "@/features/admin/report-actions";
+import { camfleaApi } from "@/lib/camflea-api";
 
 export type AdminTab = "dashboard" | "users" | "items" | "transactions" | "reports";
 
@@ -935,6 +936,7 @@ function ReportsCenter({
                   <p className="admin-report-details">
                     {report.details || "No additional details provided."}
                   </p>
+                  {report.attachments?.length ? <ReportEvidence reportId={report.id} /> : null}
 
                   <div className="admin-report-context">
                     {targetListing ? (
@@ -1033,6 +1035,41 @@ function ReportsCenter({
         onClose={() => setPreviewListing(null)}
       />
     </section>
+  );
+}
+
+function ReportEvidence({ reportId }: { reportId: string }) {
+  const [urls, setUrls] = useState<{ path: string; url: string }[]>([]);
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+
+  useEffect(() => {
+    let active = true;
+    void camfleaApi
+      .reportEvidence(reportId)
+      .then((result) => {
+        if (!active) return;
+        setUrls(result.urls);
+        setState("ready");
+      })
+      .catch(() => {
+        if (active) setState("error");
+      });
+    return () => {
+      active = false;
+    };
+  }, [reportId]);
+
+  if (state === "loading") return <p className="text-sm text-muted-foreground">Loading evidence…</p>;
+  if (state === "error") return <p className="text-sm text-destructive">Evidence is unavailable.</p>;
+  if (!urls.length) return null;
+  return (
+    <div className="mt-3 flex flex-wrap gap-2" aria-label="Report evidence">
+      {urls.map(({ path, url }) => (
+        <a key={path} href={url} target="_blank" rel="noreferrer" className="block">
+          <img src={url} alt="Report evidence" className="h-16 w-16 rounded-lg border object-cover" />
+        </a>
+      ))}
+    </div>
   );
 }
 

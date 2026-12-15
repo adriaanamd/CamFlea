@@ -12,6 +12,17 @@ alter table camflea_history.records enable row level security;
 
 alter table public.marketplace_messages add column if not exists legacy_conversation_id bigint;
 alter table public.marketplace_reports add column if not exists attachments text[] not null default '{}';
+
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values ('report-photo','report-photo',false,5242880,array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = false, file_size_limit = 5242880,
+  allowed_mime_types = array['image/jpeg','image/png','image/webp'];
+
+drop policy if exists "Upload own report evidence" on storage.objects;
+create policy "Upload own report evidence" on storage.objects for insert to authenticated
+with check (bucket_id = 'report-photo'
+  and (storage.foldername(name))[1] = auth.uid()::text
+  and public.marketplace_effective_account_status(auth.uid()) = 'active');
 alter table public.marketplace_feedback
   add column if not exists listing_id uuid references public.marketplace_listings on delete set null,
   add column if not exists seller_id uuid references auth.users on delete set null;
