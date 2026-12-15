@@ -1865,29 +1865,46 @@ body {
 .notification-list {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.55rem;
   padding: 0.75rem;
 }
 
 .notification-row {
   width: 100%;
-  border: 0;
+  border: 1px solid color-mix(in srgb, var(--cf-border) 58%, transparent);
   cursor: pointer;
   text-align: left;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.notification-row:hover {
+  border-color: color-mix(in srgb, var(--cf-green) 45%, var(--cf-border));
+  background: color-mix(in srgb, var(--cf-green) 5%, var(--cf-panel, #fff));
 }
 
 .notification-row.unread {
-  border: 1px solid rgba(6, 146, 16, 0.25);
-  background: var(--cf-green-wash);
+  border-color: color-mix(in srgb, var(--cf-green) 38%, transparent);
+  background: color-mix(in srgb, var(--cf-green) 11%, var(--cf-panel, #fff));
+}
+
+.notification-media {
+  position: relative;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
 }
 
 .notification-symbol {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   flex: none;
   place-items: center;
-  border-radius: 11px;
+  border-radius: 12px;
   background: var(--cf-green-soft);
   color: var(--cf-green-deep);
 }
@@ -1910,20 +1927,42 @@ body {
   object-fit: cover;
 }
 
+.notification-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 2px solid var(--cf-panel, #fff);
+  border-radius: 999px;
+  background: var(--cf-green);
+  color: #fff;
+}
+
 .notification-copy {
   flex: 1;
+  min-width: 0;
   align-items: flex-start;
   flex-direction: column;
+  gap: 0.2rem;
+}
+
+.notification-copy strong {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .notification-copy span {
   color: var(--cf-ink-muted);
-  font-size: 0.7rem;
+  font-size: 0.72rem;
 }
 
 .notification-unread {
   width: 8px;
   height: 8px;
+  flex: none;
   border-radius: 50%;
   background: var(--cf-green);
 }
@@ -2370,11 +2409,12 @@ body {
 
 .notification-toolbar {
   display: flex;
+  min-height: 36px;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin: -0.5rem 0 1rem;
-  color: var(--camflea-muted, #5f6f61);
+  margin: 0 0 0.85rem;
+  color: var(--cf-ink-muted);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.04em;
