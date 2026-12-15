@@ -523,7 +523,7 @@ body {
   min-height: calc(100vh - 84px);
   flex-direction: column;
   padding: 1.5rem 1rem;
-  border-right: 1px solid rgba(5, 122, 26, 0.12);
+  border-right: 1px solid color-mix(in srgb, var(--cf-border) 65%, transparent);
   background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.73);
   backdrop-filter: blur(12px);
 }
@@ -563,7 +563,7 @@ body {
 .camflea-nav-link:hover,
 .camflea-nav-link.is-active {
   transform: none;
-  border-color: rgba(6, 146, 16, 0.12);
+  border-color: color-mix(in srgb, var(--cf-green) 18%, transparent);
   background: var(--cf-green-wash);
   color: var(--cf-green-deep);
 }
@@ -1277,7 +1277,7 @@ body {
 
 .listing-card {
   overflow: hidden;
-  border: 1px solid rgba(198, 226, 199, 0.9);
+  border: 1px solid var(--cf-border);
   border-radius: 18px;
   background: var(--cf-panel, #fff);
   box-shadow: var(--cf-shadow-soft);
@@ -2137,26 +2137,35 @@ body {
   min-height: 100vh;
   place-items: center;
   padding: 2rem 1rem;
-  background: linear-gradient(135deg, var(--cf-green-deep), var(--cf-green));
+  background: var(--cf-program-gradient, linear-gradient(135deg, #057a1a 0%, #069210 52%, #25b83b 100%));
 }
 
 .auth-frame {
   width: min(100%, 470px);
 }
 
-.back-link {
+.back-link,
+.dark .auth-page .back-link {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   margin-bottom: 1rem;
-  color: rgba(255, 255, 255, 0.88);
-  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.82rem;
+  font-weight: 600;
   text-decoration: none;
+}
+
+.back-link:hover,
+.dark .auth-page .back-link:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .auth-card {
   padding: clamp(1.5rem, 5vw, 2.75rem);
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  border: 1px solid color-mix(in srgb, var(--cf-border) 60%, rgba(255, 255, 255, 0.28));
   border-radius: 22px;
   background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.96);
   box-shadow: 0 24px 70px rgba(2, 52, 9, 0.28);
@@ -7652,8 +7661,8 @@ body {
   --cf-ink: #edf8ef;
   --cf-ink-muted: #b0cbb6;
   --cf-border: #385340;
-  --secondary-foreground: #bbefc0;
-  --accent-foreground: #aff4b5;
+  --secondary-foreground: var(--cf-green-deep);
+  --accent-foreground: var(--cf-green-deep);
 }
 .dark .bg-white {
   background-color: var(--cf-panel);
