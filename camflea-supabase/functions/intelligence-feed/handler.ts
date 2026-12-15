@@ -152,6 +152,20 @@ export function rankFeed<T extends FeedListing>(
     .map(({ listing }) => listing);
 }
 
+// Ranking signals change slowly; reuse them briefly per viewer within one instance.
+const SIGNALS_TTL_MS = 30_000;
+const signalsCache = new Map<string, { at: number; value: unknown }>();
+
+async function cachedSignals(ctx: AuthContext) {
+  const key = ctx.user?.id ?? "anon";
+  const hit = signalsCache.get(key);
+  if (hit && Date.now() - hit.at < SIGNALS_TTL_MS) return hit.value;
+  const value = unwrap(await ctx.db.rpc("marketplace_intelligence_signals"));
+  if (signalsCache.size > 500) signalsCache.clear();
+  signalsCache.set(key, { at: Date.now(), value });
+  return value;
+}
+
 export function createIntelligenceFeedHandler(deps: IntelligenceFeedDeps = defaultDeps) {
   return createEndpoint(["GET"], "intelligence-feed", async (req) => {
     const ctx = await deps.getAuthContext(req);
@@ -169,10 +183,10 @@ export function createIntelligenceFeedHandler(deps: IntelligenceFeedDeps = defau
       scope === "landing"
         ? listingQuery.eq("status", "available").limit(300)
         : listingQuery.in("status", ["available", "reserved", "sold"]).limit(500),
-      ctx.db.rpc("marketplace_intelligence_signals"),
+      cachedSignals(ctx),
     ]);
     const listings = (unwrap(result) ?? []) as FeedListing[];
-    const signals = unwrap(signalsResult) as FeedSignals;
+    const signals = signalsResult as FeedSignals;
     const ranked = rankFeed(listings, signals ?? {}, ctx.user?.id ?? null);
 
     if (scope === "landing") return ranked.slice(0, 60);

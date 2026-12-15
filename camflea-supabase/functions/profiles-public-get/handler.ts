@@ -27,24 +27,22 @@ export function createProfilesPublicGetHandler(
     const id = new URL(req.url).searchParams.get("id")?.trim() ?? "";
     if (!UUID_PATTERN.test(id)) throw new ApiError("Invalid student id.");
 
-    const profile = unwrap(
-      await ctx.db
+    const [profileResult, listingsResult] = await Promise.all([
+      ctx.db
         .from("student_profiles")
         .select(PUBLIC_PROFILE_PROJECTION)
         .eq("user_id", id)
         .maybeSingle(),
-    );
-    if (!profile) return { profile: null, listings: [] };
-
-    const listings = unwrap(
-      await ctx.db
+      ctx.db
         .from("marketplace_listings")
         .select(LISTING_PROJECTION)
         .eq("seller_id", id)
         .in("status", ["available", "reserved", "sold"])
         .order("created_at", { ascending: false }),
-    ) ?? [];
-
+    ]);
+    const profile = unwrap(profileResult);
+    if (!profile) return { profile: null, listings: [] };
+    const listings = unwrap(listingsResult) ?? [];
     // RLS exposes available listings to other students, while reserved and sold
     // rows are returned only to the owner or an authorized transaction participant.
     // Keep the status buckets in the response so the owner profile can mirror the

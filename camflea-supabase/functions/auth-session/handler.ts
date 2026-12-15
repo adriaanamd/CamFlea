@@ -28,7 +28,7 @@ export function createAuthSessionHandler(deps: AuthSessionDeps = defaultDeps) {
         .maybeSingle(),
       ctx.db
         .from("marketplace_notifications")
-        .select("id")
+        .select("id", { count: "exact", head: true })
         .eq("is_read", false),
       hasRole(ctx.db, user.id, "admin"),
       hasRole(ctx.db, user.id, "moderator"),
@@ -43,7 +43,7 @@ export function createAuthSessionHandler(deps: AuthSessionDeps = defaultDeps) {
         profileImage: profile.data?.profile_image ?? null,
         program: profile.data?.program ?? null,
       },
-      unreadCount: unread.data?.length ?? 0,
+      unreadCount: unread.count ?? 0,
       isAdmin: admin.value,
       isStaff: admin.value || moderator.value,
       roleCheckFailed: admin.failed || moderator.failed,

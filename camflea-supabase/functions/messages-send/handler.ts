@@ -59,16 +59,20 @@ export function createMessagesSendHandler(
           !photo.size || photo.size > 5242880 || !IMAGE_TYPES.has(photo.type) ||
           !(await hasImageSignature(photo))
         ) throw new ApiError("Choose JPEG, PNG, or WebP photos up to 5 MB each.");
-        const extension = photo.type.slice(6);
-        const path = user.id + "/" + crypto.randomUUID() + "." + extension;
-        unwrap(
-          await ctx.db.storage.from("message-photos").upload(path, photo, {
-            contentType: photo.type,
-          }),
-        );
-        uploadedPaths.push(path);
-        attachments.push("message-photos/" + path);
       }
+      const paths = files.map((photo) =>
+        user.id + "/" + crypto.randomUUID() + "." + photo.type.slice(6)
+      );
+      uploadedPaths.push(...paths);
+      const uploads = await Promise.all(
+        files.map((photo, i) =>
+          ctx.db.storage.from("message-photos").upload(paths[i], photo, {
+            contentType: photo.type,
+          })
+        ),
+      );
+      uploads.forEach((result) => unwrap(result));
+      paths.forEach((path) => attachments.push("message-photos/" + path));
       unwrap(
         await ctx.db.rpc("marketplace_send_message", {
           _recipient_id: recipient,

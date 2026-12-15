@@ -27,9 +27,12 @@ Deno.serve(createEndpoint(["GET"], "messages-list", async (req) => {
       .map((p: string) => p.slice(prefix.length))
   ))];
   const urls = new Map<string, string>();
-  for (let i = 0; i < paths.length; i += 100) {
-    const { data } = await ctx.db.storage.from("message-photos")
-      .createSignedUrls(paths.slice(i, i + 100), 3600);
+  const chunks = [];
+  for (let i = 0; i < paths.length; i += 100) chunks.push(paths.slice(i, i + 100));
+  const signed = await Promise.all(
+    chunks.map((chunk) => ctx.db.storage.from("message-photos").createSignedUrls(chunk, 3600)),
+  );
+  for (const { data } of signed) {
     for (const file of data ?? []) {
       if (file.path && file.signedUrl) urls.set(prefix + file.path, file.signedUrl);
     }

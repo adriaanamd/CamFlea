@@ -82,7 +82,7 @@ Deno.serve(createEndpoint(["POST"], "help-answer", async (req) => {
             Authorization: "Bearer " + key,
             "Content-Type": "application/json",
           },
-          signal: AbortSignal.timeout(8000),
+          signal: AbortSignal.timeout(2500),
           body: JSON.stringify({
             model: "openai/gpt-oss-120b",
             max_completion_tokens: 512,
