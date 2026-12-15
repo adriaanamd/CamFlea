@@ -292,6 +292,7 @@ function DashboardOverview({ data }: { data: AdminWorkspaceData }) {
   const activeUsers = data.users.filter((u) => u.status === "active").length;
   const flaggedUsers = data.users.filter((u) => u.status !== "active").length;
   const availableItems = data.listings.filter((l) => l.status === "available").length;
+  const pinnedItems = data.listings.filter((l) => l.is_pinned).length;
   const soldItems = data.listings.filter((l) => l.status === "sold").length;
   const completedTx = data.transactions.filter((t) => t.status === "completed").length;
   const activeTx = data.transactions.filter(
@@ -339,6 +340,37 @@ function DashboardOverview({ data }: { data: AdminWorkspaceData }) {
           icon={<ShieldCheck aria-hidden="true" />}
         />
       </div>
+
+      <nav className="admin-triage-strip" aria-label="Operational queues">
+        <a href="/admin/reports" className={`admin-triage-link${openReports > 0 ? " is-urgent" : ""}`}>
+          <span className="admin-triage-meta">
+            <strong>Reports queue</strong>
+            <small>{openReports > 0 ? `${openReports} open case(s)` : "Queue clear"}</small>
+          </span>
+          <ArrowRight aria-hidden="true" size={15} />
+        </a>
+        <a href="/admin/users" className={`admin-triage-link${flaggedUsers > 0 ? " is-urgent" : ""}`}>
+          <span className="admin-triage-meta">
+            <strong>Account moderation</strong>
+            <small>{flaggedUsers > 0 ? `${flaggedUsers} restricted / banned` : "No active flags"}</small>
+          </span>
+          <ArrowRight aria-hidden="true" size={15} />
+        </a>
+        <a href="/admin/items" className="admin-triage-link">
+          <span className="admin-triage-meta">
+            <strong>Listing inventory</strong>
+            <small>{pinnedItems} pinned · {availableItems} live</small>
+          </span>
+          <ArrowRight aria-hidden="true" size={15} />
+        </a>
+        <a href="/admin/transactions" className="admin-triage-link">
+          <span className="admin-triage-meta">
+            <strong>Active hand-offs</strong>
+            <small>{activeTx} pending / accepted</small>
+          </span>
+          <ArrowRight aria-hidden="true" size={15} />
+        </a>
+      </nav>
 
       <AnalyticsSection
         eyebrow="Campus demographics"
