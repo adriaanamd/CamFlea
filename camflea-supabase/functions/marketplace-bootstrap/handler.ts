@@ -14,14 +14,43 @@ export function createMarketplaceBootstrapHandler(
   return createEndpoint(["GET"], "marketplace-bootstrap", async (req) => {
     const ctx = await deps.getAuthContext(req);
     const user = ctx.user;
-    const listings =
-      unwrap(
-        await ctx.db
-          .from("marketplace_listings")
-          .select("*")
-          .order("created_at", { ascending: false }),
-      ) ?? [];
-
+    const listingsQuery = ctx.db
+      .from("marketplace_listings")
+      .select("*")
+      .order("created_at", { ascending: false });
+    const authed = Boolean(user) && !(ctx.mfaRequired && !ctx.mfaVerified);
+    // Fire every independent query at once instead of in sequence.
+    const [listingsResult, transactions, notifications, messages, feedback] =
+      await Promise.all([
+        listingsQuery,
+        authed
+          ? ctx.db
+              .from("marketplace_transactions")
+              .select("*")
+              .order("created_at", { ascending: false })
+          : null,
+        authed
+          ? ctx.db
+              .from("marketplace_notifications")
+              .select("*")
+              .order("created_at", { ascending: false })
+              .limit(40)
+          : null,
+        authed
+          ? ctx.db
+              .from("marketplace_messages")
+              .select("*")
+              .order("created_at", { ascending: true })
+              .limit(200)
+          : null,
+        authed
+          ? ctx.db
+              .from("marketplace_feedback")
+              .select("transaction_id,listing_id")
+              .eq("user_id", user!.id)
+          : null,
+      ]);
+    const listings = unwrap(listingsResult) ?? [];
     if (!user) {
       return {
         userId: null,
@@ -46,38 +75,15 @@ export function createMarketplaceBootstrapHandler(
       };
     }
 
-    const [transactions, notifications, messages, feedback] = await Promise.all(
-      [
-        ctx.db
-          .from("marketplace_transactions")
-          .select("*")
-          .order("created_at", { ascending: false }),
-        ctx.db
-          .from("marketplace_notifications")
-          .select("*")
-          .order("created_at", { ascending: false })
-          .limit(40),
-        ctx.db
-          .from("marketplace_messages")
-          .select("*")
-          .order("created_at", { ascending: true })
-          .limit(200),
-        ctx.db
-          .from("marketplace_feedback")
-          .select("transaction_id,listing_id")
-          .eq("user_id", user.id),
-      ],
-    );
-
     const linked = new Set<string>([user.id]);
     listings.forEach((row: { seller_id: string }) => linked.add(row.seller_id));
-    (transactions.data ?? []).forEach(
+    (transactions?.data ?? []).forEach(
       (row: { buyer_id: string; seller_id: string }) => {
         linked.add(row.buyer_id);
         linked.add(row.seller_id);
       },
     );
-    (messages.data ?? []).forEach(
+    (messages?.data ?? []).forEach(
       (row: { sender_id: string; recipient_id: string }) => {
         linked.add(row.sender_id);
         linked.add(row.recipient_id);
@@ -92,10 +98,10 @@ export function createMarketplaceBootstrapHandler(
       profile: profiles[user.id] ?? null,
       profiles,
       listings,
-      transactions: (transactions.data ?? []).map(
+      transactions: (transactions?.data ?? []).map(
         (t: { id: string; listing_id: string }) => ({
           ...t,
-          reviewed: feedback.data?.some(
+          reviewed: feedback?.data?.some(
             (r: { transaction_id: string | null; listing_id: string }) =>
               r.transaction_id
                 ? r.transaction_id === t.id
@@ -103,8 +109,8 @@ export function createMarketplaceBootstrapHandler(
           ),
         }),
       ),
-      notifications: notifications.data ?? [],
-      messages: messages.data ?? [],
+      notifications: notifications?.data ?? [],
+      messages: messages?.data ?? [],
     };
   });
 }

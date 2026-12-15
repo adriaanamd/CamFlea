@@ -41,15 +41,14 @@ export async function getAuthContext(req: Request): Promise<AuthContext> {
   const token = authorization.replace(/^Bearer\s+/i, "");
   if (!token) return { db, user: null, mfaRequired: false, mfaVerified: false };
 
-  const { data } = await db.auth.getUser(token);
+  const mfaToken = req.headers.get("x-camflea-mfa-token");
+  // Token validation and MFA status are independent round trips: run them together.
+  const [{ data }, { data: mfaState, error: mfaError }] = await Promise.all([
+    db.auth.getUser(token),
+    db.rpc("marketplace_email_mfa_status", { _token: mfaToken }),
+  ]);
   const user = data.user ?? null;
   if (!user) return { db, user: null, mfaRequired: false, mfaVerified: false };
-
-  const mfaToken = req.headers.get("x-camflea-mfa-token");
-  const { data: mfaState, error: mfaError } = await db.rpc(
-    "marketplace_email_mfa_status",
-    { _token: mfaToken },
-  );
   if (mfaError) {
     throw new ApiError("Unable to verify account security.", 500);
   }

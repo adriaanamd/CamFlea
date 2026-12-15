@@ -165,11 +165,13 @@ export function createIntelligenceFeedHandler(deps: IntelligenceFeedDeps = defau
       .from("marketplace_listings")
       .select(LISTING_PROJECTION)
       .order("created_at", { ascending: false });
-    const result = scope === "landing"
-      ? await listingQuery.eq("status", "available").limit(300)
-      : await listingQuery.in("status", ["available", "reserved", "sold"]).limit(500);
+    const [result, signalsResult] = await Promise.all([
+      scope === "landing"
+        ? listingQuery.eq("status", "available").limit(300)
+        : listingQuery.in("status", ["available", "reserved", "sold"]).limit(500),
+      ctx.db.rpc("marketplace_intelligence_signals"),
+    ]);
     const listings = (unwrap(result) ?? []) as FeedListing[];
-    const signalsResult = await ctx.db.rpc("marketplace_intelligence_signals");
     const signals = unwrap(signalsResult) as FeedSignals;
     const ranked = rankFeed(listings, signals ?? {}, ctx.user?.id ?? null);
 
