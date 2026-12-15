@@ -1,10 +1,12 @@
 import { MarketplaceHelp } from "./marketplace-help";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Search, X } from "lucide-react";
+import { toast } from "sonner";
 import type { Tables } from "@/integrations/supabase/types";
 import { filterAndSortListings, type BrowseListing, type BrowseOptions } from "./domain";
 import { FilterRail } from "./filter-rail";
 import { ListingCard } from "@/features/listings/listing-card";
+import { camfleaApi } from "@/lib/camflea-api";
 
 type Listing = Tables<"marketplace_listings">;
 export type BrowsePageData = {
@@ -157,6 +159,14 @@ export function BrowsePage({
     event.preventDefault();
     rememberSearch(options.query);
     setSearchFocused(false);
+  }
+  async function addToCart(listing: Listing) {
+    try {
+      await camfleaApi.addToCart(listing.id);
+      toast.success("Added to your cart");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not add this item to your cart.");
+    }
   }
   const listingsWithSchools = useMemo(
     () =>
@@ -349,6 +359,7 @@ export function BrowsePage({
                 key={listing.id}
                 listing={listing as Listing}
                 seller={listing.seller_id ? sellers[listing.seller_id]?.name : undefined}
+                onAddToCart={() => void addToCart(listing as Listing)}
               />
             ))}
           </div>

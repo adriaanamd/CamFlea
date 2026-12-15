@@ -4,6 +4,15 @@ This document records the gaps and open checks identified while comparing the re
 
 ## Completed parity work
 
+### UI/UX parity pass
+
+The feature routes now restore the most visible interaction patterns from `camflea-new` while keeping the rebuild's secure boundaries and responsive navigation:
+
+- The message composer supports multiline drafting, Enter-to-send, Shift+Enter, an accessible emoji popover, validated photo previews with removal controls, attachment counts, an empty-thread prompt, participant context, and unread conversation previews with activity dates.
+- Listing media supports previous/next controls, thumbnail selection, image zoom, keyboard arrow navigation, and an accessible position indicator. Browse cards expose the server-authorized add-to-cart action, and owned listings show photos, prices, conditions, meet-up places, status, and detail links.
+- Notifications show sender context when authorized, read/unread state, avatar fallback, and deep-link behavior. Responsive cards and controls preserve keyboard focus states and remain usable on the mobile layout.
+- The visual system remains anchored in CamFlea's green palette, Fraunces/Epilogue type pairing, warm rounded surfaces, real Lucide icons, and content-driven empty/loading/error states. Legacy autoplay notification audio, unsafe public video uploads, and nonfunctional saved-item controls remain intentionally excluded.
+
 ### Report attachments
 
 The report form now accepts up to five JPEG, PNG, or WebP files at 5 MB each. `reports-submit` accepts JSON or multipart requests, verifies the listing seller and reporter relationship server-side, sniffs image signatures, uploads to the private `report-photo` bucket, and removes partial uploads if report creation fails. Staff can request short-lived signed evidence URLs through the staff-authorized `report-evidence` function. Reporters and staff retain storage access through RLS; arbitrary users do not.

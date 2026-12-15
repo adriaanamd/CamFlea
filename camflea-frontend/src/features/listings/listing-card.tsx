@@ -1,18 +1,22 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { ShoppingCart } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { resolvePhotoUrls } from "@/lib/camflea-api";
 import { formatListingPrice } from "@/features/browse/domain";
 import { StatusPill } from "@/components/status-pill";
+import { Button } from "@/components/ui/button";
 
 export function ListingCard({
   listing,
   seller,
   showSellerLink = true,
+  onAddToCart,
 }: {
   listing: Tables<"marketplace_listings">;
   seller?: string | undefined;
   showSellerLink?: boolean;
+  onAddToCart?: (() => void) | undefined;
 }) {
   const path = listing.photos[0];
   const [image, setImage] = useState<string | null>(
@@ -71,18 +75,33 @@ export function ListingCard({
           </p>
         </div>
       </Link>
-      <div className="border-t px-4 py-3 text-sm">
-        {showSellerLink ? (
-          <Link
-            to="/students/$studentId"
-            params={{ studentId: listing.seller_id }}
-            className="block truncate rounded font-medium text-foreground hover:text-primary hover:underline focus-visible:outline focus-visible:outline-2"
+      <div className="flex items-center justify-between gap-3 border-t px-4 py-3 text-sm">
+        <div className="min-w-0">
+          {showSellerLink ? (
+            <Link
+              to="/students/$studentId"
+              params={{ studentId: listing.seller_id }}
+              className="block truncate rounded font-medium text-foreground hover:text-primary hover:underline focus-visible:outline focus-visible:outline-2"
+            >
+              {seller ?? "Campus student"}
+            </Link>
+          ) : (
+            <span className="block truncate font-medium">{seller ?? "Campus student"}</span>
+          )}
+        </div>
+        {onAddToCart && listing.status === "available" ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="shrink-0"
+            onClick={onAddToCart}
+            aria-label={`Add ${listing.title} to cart`}
           >
-            {seller ?? "Campus student"}
-          </Link>
-        ) : (
-          <span className="block truncate font-medium">{seller ?? "Campus student"}</span>
-        )}
+            <ShoppingCart aria-hidden="true" />
+            <span className="hidden sm:inline">Add to cart</span>
+          </Button>
+        ) : null}
       </div>
     </article>
   );

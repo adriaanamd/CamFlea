@@ -1,9 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ConfirmAction } from "@/components/confirm-action";
 import { Button } from "@/components/ui/button";
 import { camfleaApi, resolvePhotoUrls, type Listing } from "@/lib/camflea-api";
 import type { ListingInput } from "@/lib/validation/listing";
+import { formatListingPrice } from "@/features/browse/domain";
+import { StatusPill } from "@/components/status-pill";
 import { ListingForm } from "./listing-form";
 
 export function OwnedListings({
@@ -69,11 +72,24 @@ export function OwnedListings({
       <h2 className="text-xl font-semibold">My listings</h2>
       <ul className="divide-y">
         {visible.map((item) => (
-          <li key={item.id} className="flex flex-wrap items-center gap-3 py-3">
-            <div className="flex-1 min-w-40 break-words">
-              <strong>{item.title}</strong>
-              <p className="capitalize">{item.status}</p>
+          <li key={item.id} className="owned-listing-row flex flex-wrap items-center gap-3 py-3">
+            <OwnedListingImage path={item.photos[0]} title={item.title} />
+            <div className="min-w-40 flex-1 break-words">
+              <Link
+                to="/listing/$listingId"
+                params={{ listingId: item.id }}
+                className="font-semibold hover:text-primary hover:underline"
+              >
+                {item.title}
+              </Link>
+              <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                <span>{formatListingPrice(item)}</span>
+                <span aria-hidden="true">·</span>
+                <span className="capitalize">{item.condition}</span>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">Meet-up: {item.meeting_place}</p>
             </div>
+            <StatusPill status={item.status} />
             {item.status === "available" && (
               <>
                 <Button
@@ -108,5 +124,24 @@ export function OwnedListings({
         ))}
       </ul>
     </section>
+  );
+}
+
+function OwnedListingImage({ path, title }: { path: string | undefined; title: string }) {
+  const [url, setUrl] = useState<string | null>(path && /^https?:\/\//.test(path) ? path : null);
+  useEffect(() => {
+    if (!path || /^https?:\/\//.test(path)) return;
+    let active = true;
+    void resolvePhotoUrls([path]).then(([signed]) => {
+      if (active) setUrl(signed ?? null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [path]);
+  return (
+    <div className="owned-listing-thumb" aria-hidden={url ? undefined : true}>
+      {url ? <img src={url} alt={title} loading="lazy" /> : <span>No photo</span>}
+    </div>
   );
 }

@@ -78,6 +78,7 @@ export function MessagePage() {
           participantId,
           name: profiles[participantId] ?? "Campus student",
           messages,
+          unreadCount: messages.filter((row) => row.recipient_id === userId && !row.is_read).length,
         };
         if (listingId) {
           return {

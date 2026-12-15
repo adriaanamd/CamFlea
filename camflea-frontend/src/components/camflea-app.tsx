@@ -1044,13 +1044,28 @@ export function CamFleaApp({ view }: { view: RouteView }) {
                       className={`notification-row ${item.is_read ? "read" : "unread"}`}
                       key={item.id}
                       onClick={() => void openNotification(item)}
+                      aria-label={`${item.is_read ? "Read" : "Unread"} notification: ${item.content}`}
                     >
+                      <span className="notification-avatar" aria-hidden="true">
+                        <img
+                          src={
+                            item.sender_id
+                              ? (profiles[item.sender_id]?.profile_image ??
+                                "/camflea-assets/avatar-placeholder.png")
+                              : "/camflea-assets/avatar-placeholder.png"
+                          }
+                          alt=""
+                        />
+                      </span>
                       <span className="notification-symbol">
                         <Bell size={17} />
                       </span>
                       <span className="notification-copy">
                         <strong>{item.content}</strong>
                         <span>
+                          {item.sender_id && profiles[item.sender_id]
+                            ? `${nameOf(profiles[item.sender_id])} · `
+                            : ""}
                           {item.kind.replaceAll("_", " ")} · {shortDate(item.created_at)}
                         </span>
                       </span>
@@ -1476,15 +1491,21 @@ function TransactionList({
         return (
           <article className="transaction-row" key={transaction.id}>
             <div className="transaction-thumb">
-              {item?.photos?.[0] ? (
-                <TransactionImage path={item.photos[0]} label={item.title} />
-              ) : (
-                <ShoppingBag size={22} />
-              )}
+              {item?.photos?.[0] ? <TransactionImage path={item.photos[0]} label={item.title} /> : <ShoppingBag size={22} />}
             </div>
             <div className="transaction-info">
               <div className="transaction-title-line">
-                <strong>{item?.title ?? "CamFlea listing"}</strong>
+                {item ? (
+                  <Link
+                    to="/listing/$listingId"
+                    params={{ listingId: item.id }}
+                    className="transaction-listing-link"
+                  >
+                    <strong>{item.title}</strong>
+                  </Link>
+                ) : (
+                  <strong>CamFlea listing</strong>
+                )}
                 <span className={`status-pill status-${transaction.status}`}>
                   {transaction.status}
                 </span>

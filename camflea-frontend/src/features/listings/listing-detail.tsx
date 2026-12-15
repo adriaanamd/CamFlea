@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ImagePlus, MapPin, UserRound } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ImagePlus, MapPin, UserRound } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { formatListingPrice } from "@/features/browse/domain";
 import { toast } from "sonner";
@@ -74,6 +74,22 @@ export function ListingDetail({
   const available = listing.status === "available";
   const marketplaceDisabled = accountStatus ? !accountStatus.canUseMarketplace : false;
   const actionsDisabled = !available || marketplaceDisabled;
+  const moveMedia = useCallback(
+    (direction: -1 | 1) => {
+      if (listing.photos.length < 2) return;
+      setSelected((current) => (current + direction + listing.photos.length) % listing.photos.length);
+    },
+    [listing.photos.length],
+  );
+  useEffect(() => {
+    if (!zoomOpen || listing.photos.length < 2) return;
+    function handleMediaKey(event: KeyboardEvent) {
+      if (event.key === "ArrowLeft") moveMedia(-1);
+      if (event.key === "ArrowRight") moveMedia(1);
+    }
+    window.addEventListener("keydown", handleMediaKey);
+    return () => window.removeEventListener("keydown", handleMediaKey);
+  }, [listing.photos.length, moveMedia, zoomOpen]);
   async function toggleWatch() {
     if (!viewerId) {
       await navigate({ to: "/auth" });
@@ -116,9 +132,9 @@ export function ListingDetail({
                 : "Add to cart"}
           </DialogTitle>
           <DialogDescription>
-            {listing.title} ? {seller}
+            {listing.title} · {seller}
             {action === "purchase" &&
-              " ? Review your cart in My transactions before requesting to buy."}
+              " Review your cart in My transactions before requesting to buy."}
           </DialogDescription>
           <form
             className="form-stack"
@@ -254,13 +270,38 @@ export function ListingDetail({
         <DialogContent className="max-w-5xl bg-black/95 p-2">
           <DialogTitle className="sr-only">Expanded listing photo</DialogTitle>
           <DialogDescription className="sr-only">{listing.title}</DialogDescription>
-          {selectedUrl ? (
-            <img
-              src={selectedUrl}
-              alt={`${listing.title} expanded photo ${selected + 1}`}
-              className="max-h-[82vh] w-full rounded object-contain"
-            />
-          ) : null}
+          <div className="listing-lightbox-frame">
+            {selectedUrl ? (
+              <img
+                src={selectedUrl}
+                alt={`${listing.title} expanded photo ${selected + 1}`}
+                className="max-h-[82vh] w-full rounded object-contain"
+              />
+            ) : null}
+            {listing.photos.length > 1 ? (
+              <>
+                <button
+                  type="button"
+                  className="listing-media-control listing-media-control-prev"
+                  onClick={() => moveMedia(-1)}
+                  aria-label="Previous listing photo"
+                >
+                  <ChevronLeft aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="listing-media-control listing-media-control-next"
+                  onClick={() => moveMedia(1)}
+                  aria-label="Next listing photo"
+                >
+                  <ChevronRight aria-hidden="true" />
+                </button>
+                <span className="listing-lightbox-count" aria-live="polite">
+                  {selected + 1} / {listing.photos.length}
+                </span>
+              </>
+            ) : null}
+          </div>
         </DialogContent>
       </Dialog>
       <section aria-label="Listing photos" className="space-y-3">
@@ -298,6 +339,29 @@ export function ListingDetail({
               No photos available
             </div>
           )}
+          {listing.photos.length > 1 ? (
+            <>
+              <button
+                type="button"
+                className="listing-media-control listing-media-control-prev"
+                onClick={() => moveMedia(-1)}
+                aria-label="Previous listing photo"
+              >
+                <ChevronLeft aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="listing-media-control listing-media-control-next"
+                onClick={() => moveMedia(1)}
+                aria-label="Next listing photo"
+              >
+                <ChevronRight aria-hidden="true" />
+              </button>
+              <span className="listing-media-count" aria-live="polite">
+                {selected + 1} / {listing.photos.length}
+              </span>
+            </>
+          ) : null}
         </div>
         {listing.photos.length > 1 && (
           <div className="flex flex-wrap gap-2">

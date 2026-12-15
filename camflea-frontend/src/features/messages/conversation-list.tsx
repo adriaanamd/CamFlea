@@ -1,4 +1,4 @@
-import { EyeOff, RotateCcw } from "lucide-react";
+import { EyeOff, MessageCircle, RotateCcw } from "lucide-react";
 import { ConfirmAction } from "@/components/confirm-action";
 import { Button } from "@/components/ui/button";
 import type { Tables } from "@/integrations/supabase/types";
@@ -8,7 +8,25 @@ export type Conversation = {
   name: string;
   listingTitle?: string | undefined;
   messages: Message[];
+  unreadCount?: number;
 };
+
+function initials(value: string) {
+  return value
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+}
+
+function shortActivity(value: string | undefined) {
+  if (!value) return "";
+  return new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(
+    new Date(value),
+  );
+}
 export function ConversationList({
   conversations,
   selectedId,
@@ -35,14 +53,30 @@ export function ConversationList({
               className="h-auto min-w-0 flex-1 justify-start whitespace-normal p-3 text-left"
               onClick={() => onSelect(conversation.participantId)}
             >
-              <span className="min-w-0">
-                <strong className="block">{conversation.name}</strong>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {conversation.listingTitle ??
-                    conversation.messages.at(-1)?.body ??
-                    "Conversation"}
-                </span>
+              <span className="conversation-list-avatar" aria-hidden="true">
+                {initials(conversation.name) || <MessageCircle size={16} />}
               </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between gap-2">
+                  <strong className="truncate">{conversation.name}</strong>
+                  <time className="shrink-0 text-[0.65rem] text-muted-foreground">
+                    {shortActivity(conversation.messages.at(-1)?.created_at)}
+                  </time>
+                </span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {conversation.messages.at(-1)?.body ?? conversation.listingTitle ?? "Conversation"}
+                </span>
+                {conversation.listingTitle ? (
+                  <span className="block truncate text-[0.68rem] text-muted-foreground/80">
+                    About {conversation.listingTitle}
+                  </span>
+                ) : null}
+              </span>
+              {conversation.unreadCount ? (
+                <span className="conversation-unread-count" aria-label={`${conversation.unreadCount} unread messages`}>
+                  {conversation.unreadCount > 9 ? "9+" : conversation.unreadCount}
+                </span>
+              ) : null}
             </Button>
             {onHide ? (
               <ConfirmAction
