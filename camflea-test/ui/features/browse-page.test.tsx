@@ -65,4 +65,17 @@ describe("BrowsePage", () => {
     );
     expect(screen.getByText(/No listings match/)).toBeInTheDocument();
   });
+
+  it("keeps filters in a collapsible navbar above the catalog", async () => {
+    renderBrowsePage(<BrowsePage listings={data.listings} />);
+
+    const showFilters = screen.getByRole("button", { name: /Show filters/i });
+    expect(document.getElementById("browse-filter-panel")).toHaveAttribute("hidden");
+
+    fireEvent.click(showFilters);
+
+    expect(screen.getByRole("button", { name: /Hide filters/i })).toBeInTheDocument();
+    expect(document.getElementById("browse-filter-panel")).not.toHaveAttribute("hidden");
+    expect(screen.getByLabelText("Condition")).toBeInTheDocument();
+  });
 });

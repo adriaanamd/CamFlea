@@ -1,8 +1,215 @@
+import { useState } from "react";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { browseCategories, browseConditions } from "@/features/browse/domain";
 
 const categoryLabel = (value: string) => (value === "all" ? "All items" : value);
+
+type FilterRailProps = {
+  category: string;
+  condition: string;
+  sort: "recommended" | "newest" | "price-low" | "price-high";
+  availableOnly?: boolean;
+  minPrice?: number | null;
+  maxPrice?: number | null;
+  school?: string;
+  itemTypes?: string[];
+  schools?: string[];
+  onCategoryChange: (value: string) => void;
+  onConditionChange: (value: string) => void;
+  onSortChange: (value: "recommended" | "newest" | "price-low" | "price-high") => void;
+  onAvailableOnlyChange?: (value: boolean) => void;
+  onMinPriceChange?: (value: number | null) => void;
+  onMaxPriceChange?: (value: number | null) => void;
+  onSchoolChange?: (value: string) => void;
+  onItemTypesChange?: (value: string[]) => void;
+  onReset: () => void;
+};
+
+function FilterControls({
+  category,
+  condition,
+  sort,
+  availableOnly = false,
+  minPrice = null,
+  maxPrice = null,
+  school = "all",
+  itemTypes = [],
+  schools = [],
+  onCategoryChange,
+  onConditionChange,
+  onSortChange,
+  onAvailableOnlyChange,
+  onMinPriceChange,
+  onMaxPriceChange,
+  onSchoolChange,
+  onItemTypesChange,
+  onReset,
+}: FilterRailProps) {
+  const hasActiveFilters =
+    category !== "all" ||
+    condition !== "all" ||
+    availableOnly ||
+    minPrice !== null ||
+    maxPrice !== null ||
+    school !== "all" ||
+    itemTypes.length > 0;
+
+  return (
+    <div className="filter-rail-controls">
+      <div className="filter-rail-section filter-category-section">
+        <span className="filter-rail-section-label">Category</span>
+        <div className="filter-category-list" aria-label="Categories">
+          {["all", ...browseCategories].map((value) => (
+            <Button
+              key={value}
+              type="button"
+              size="sm"
+              variant={category === value ? "default" : "outline"}
+              aria-pressed={category === value}
+              onClick={() => onCategoryChange(value)}
+              className="filter-category-button"
+            >
+              {categoryLabel(value)}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      <div className="filter-rail-section filter-field-stack">
+        <div className="filter-field">
+          <Label htmlFor="browse-filter-condition">Condition</Label>
+          <select
+            id="browse-filter-condition"
+            value={condition}
+            onChange={(event) => onConditionChange(event.target.value)}
+          >
+            <option value="all">All conditions</option>
+            {browseConditions.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="filter-field">
+          <Label htmlFor="browse-filter-sort">Sort by</Label>
+          <select
+            id="browse-filter-sort"
+            value={sort}
+            onChange={(event) => onSortChange(event.target.value as typeof sort)}
+          >
+            <option value="recommended">Recommended for you</option>
+            <option value="newest">Newest first</option>
+            <option value="price-low">Price: low to high</option>
+            <option value="price-high">Price: high to low</option>
+          </select>
+        </div>
+
+        {onSchoolChange && schools.length > 0 ? (
+          <div className="filter-field">
+            <Label htmlFor="browse-filter-school">School</Label>
+            <select
+              id="browse-filter-school"
+              value={school}
+              onChange={(event) => onSchoolChange(event.target.value)}
+            >
+              <option value="all">All schools</option>
+              {schools.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="filter-rail-options">
+        {onAvailableOnlyChange ? (
+          <label className="filter-check-row">
+            <input
+              type="checkbox"
+              checked={availableOnly}
+              onChange={(event) => onAvailableOnlyChange(event.target.checked)}
+            />
+            <span>Available only</span>
+          </label>
+        ) : null}
+
+        {onMinPriceChange && onMaxPriceChange ? (
+          <div className="filter-rail-section filter-field">
+            <span className="filter-rail-section-label">Price range</span>
+            <div className="filter-price-range">
+              <input
+                aria-label="Minimum price"
+                type="number"
+                min="0"
+                step="1"
+                inputMode="numeric"
+                value={minPrice ?? ""}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  onMinPriceChange(value === "" ? null : Math.max(0, Number(value)));
+                }}
+                placeholder="Min"
+              />
+              <span aria-hidden="true">to</span>
+              <input
+                aria-label="Maximum price"
+                type="number"
+                min="0"
+                step="1"
+                inputMode="numeric"
+                value={maxPrice ?? ""}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  onMaxPriceChange(value === "" ? null : Math.max(0, Number(value)));
+                }}
+                placeholder="Max"
+              />
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      {onItemTypesChange ? (
+        <details className="filter-item-types">
+          <summary>
+            <span>Item types</span>
+            {itemTypes.length > 0 ? <span>{itemTypes.length} selected</span> : null}
+          </summary>
+          <div className="filter-item-types-list">
+            {browseCategories.map((value) => (
+              <label key={value} className="filter-check-row">
+                <input
+                  type="checkbox"
+                  checked={itemTypes.includes(value)}
+                  onChange={(event) => {
+                    const next = event.target.checked
+                      ? [...itemTypes, value]
+                      : itemTypes.filter((item) => item !== value);
+                    onItemTypesChange(next);
+                  }}
+                />
+                <span>{value}</span>
+              </label>
+            ))}
+          </div>
+        </details>
+      ) : null}
+
+      <div className="filter-rail-footer">
+        <Button type="button" variant="ghost" onClick={onReset} disabled={!hasActiveFilters}>
+          Reset filters
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export function FilterRail({
   category,
@@ -23,176 +230,72 @@ export function FilterRail({
   onSchoolChange,
   onItemTypesChange,
   onReset,
-}: {
-  category: string;
-  condition: string;
-  sort: "recommended" | "newest" | "price-low" | "price-high";
-  availableOnly?: boolean;
-  minPrice?: number | null;
-  maxPrice?: number | null;
-  school?: string;
-  itemTypes?: string[];
-  schools?: string[];
-  onCategoryChange: (value: string) => void;
-  onConditionChange: (value: string) => void;
-  onSortChange: (value: "recommended" | "newest" | "price-low" | "price-high") => void;
-  onAvailableOnlyChange?: (value: boolean) => void;
-  onMinPriceChange?: (value: number | null) => void;
-  onMaxPriceChange?: (value: number | null) => void;
-  onSchoolChange?: (value: string) => void;
-  onItemTypesChange?: (value: string[]) => void;
-  onReset: () => void;
-}) {
-  const hasActiveFilters =
-    category !== "all" ||
-    condition !== "all" ||
-    availableOnly ||
-    minPrice !== null ||
-    maxPrice !== null ||
-    school !== "all" ||
-    itemTypes.length > 0;
+}: FilterRailProps) {
+  const [expanded, setExpanded] = useState(false);
+  const activeFilterCount = [
+    category !== "all",
+    condition !== "all",
+    availableOnly,
+    minPrice !== null,
+    maxPrice !== null,
+    school !== "all",
+    itemTypes.length > 0,
+  ].filter(Boolean).length;
+
   return (
-    <section aria-label="Listing filters" className="filter-rail">
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2" aria-label="Categories">
-        {["all", ...browseCategories].map((value) => (
-          <Button
-            key={value}
-            type="button"
-            size="sm"
-            variant={category === value ? "default" : "outline"}
-            aria-pressed={category === value}
-            onClick={() => onCategoryChange(value)}
-            className="shrink-0 rounded-full"
-          >
-            {categoryLabel(value)}
-          </Button>
-        ))}
-      </div>
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="grid gap-1.5">
-          <Label htmlFor="browse-condition">Condition</Label>
-          <select
-            id="browse-condition"
-            value={condition}
-            onChange={(event) => onConditionChange(event.target.value)}
-            className="h-9 rounded-md border bg-background px-3 text-sm"
-          >
-            <option value="all">All conditions</option>
-            {browseConditions.map((value) => (
-              <option key={value} value={value}>
-                {value}
-              </option>
-            ))}
-          </select>
+    <section
+      className={`filter-rail${expanded ? " is-expanded" : ""}`}
+      aria-label="Listing filters"
+    >
+      <div className="filter-rail-navbar">
+        <div className="filter-rail-navbar-title">
+          <SlidersHorizontal aria-hidden="true" size={18} />
+          <strong>Filters</strong>
+          <span className="filter-rail-navbar-summary">
+            {activeFilterCount > 0
+              ? `${activeFilterCount} ${activeFilterCount === 1 ? "filter" : "filters"} applied`
+              : "All listings"}
+          </span>
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="browse-sort">Sort by</Label>
-          <select
-            id="browse-sort"
-            value={sort}
-            onChange={(event) => onSortChange(event.target.value as typeof sort)}
-            className="h-9 rounded-md border bg-background px-3 text-sm"
-          >
-            <option value="recommended">Recommended for you</option>
-            <option value="newest">Newest first</option>
-            <option value="price-low">Price: low to high</option>
-            <option value="price-high">Price: high to low</option>
-          </select>
-        </div>
-        {onAvailableOnlyChange && (
-          <label className="!flex !min-w-0 cursor-pointer !flex-row items-center gap-2 self-center pt-4 text-sm">
-            <input
-              type="checkbox"
-              className="!min-h-0 h-4 w-4 accent-[var(--cf-green)]"
-              checked={availableOnly}
-              onChange={(event) => onAvailableOnlyChange(event.target.checked)}
-            />
-            Available only
-          </label>
-        )}
-        {onMinPriceChange && onMaxPriceChange ? (
-          <div className="grid gap-1.5">
-            <span className="text-sm font-medium">Price range</span>
-            <div className="flex items-center gap-2">
-              <input
-                aria-label="Minimum price"
-                type="number"
-                min="0"
-                step="1"
-                inputMode="numeric"
-                value={minPrice ?? ""}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  onMinPriceChange(value === "" ? null : Math.max(0, Number(value)));
-                }}
-                placeholder="Min"
-                className="h-9 w-24 rounded-md border bg-background px-2 text-sm"
-              />
-              <span aria-hidden="true" className="text-muted-foreground">
-                –
-              </span>
-              <input
-                aria-label="Maximum price"
-                type="number"
-                min="0"
-                step="1"
-                inputMode="numeric"
-                value={maxPrice ?? ""}
-                onChange={(event) => {
-                  const value = event.target.value;
-                  onMaxPriceChange(value === "" ? null : Math.max(0, Number(value)));
-                }}
-                placeholder="Max"
-                className="h-9 w-24 rounded-md border bg-background px-2 text-sm"
-              />
-            </div>
-          </div>
-        ) : null}
-        {onSchoolChange && schools.length > 0 ? (
-          <div className="grid gap-1.5">
-            <Label htmlFor="browse-school">School</Label>
-            <select
-              id="browse-school"
-              value={school}
-              onChange={(event) => onSchoolChange(event.target.value)}
-              className="h-9 rounded-md border bg-background px-3 text-sm"
-            >
-              <option value="all">All schools</option>
-              {schools.map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : null}
-        {onItemTypesChange ? (
-          <details className="grid min-w-56 gap-1.5 self-end rounded-md border bg-background px-3 py-1.5 text-sm">
-            <summary className="cursor-pointer font-medium">
-              Item types{itemTypes.length ? ` (${itemTypes.length})` : ""}
-            </summary>
-            <div className="grid gap-2 pb-1 pt-2">
-              {browseCategories.map((value) => (
-                <label key={value} className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={itemTypes.includes(value)}
-                    onChange={(event) => {
-                      const next = event.target.checked
-                        ? [...itemTypes, value]
-                        : itemTypes.filter((item) => item !== value);
-                      onItemTypesChange(next);
-                    }}
-                  />
-                  <span>{value}</span>
-                </label>
-              ))}
-            </div>
-          </details>
-        ) : null}
-        <Button type="button" variant="ghost" onClick={onReset} disabled={!hasActiveFilters}>
-          Reset filters
+        <Button
+          type="button"
+          variant="outline"
+          className="filter-rail-toggle"
+          aria-expanded={expanded}
+          aria-controls="browse-filter-panel"
+          onClick={() => setExpanded((value) => !value)}
+        >
+          {expanded ? "Hide filters" : "Show filters"}
+          {activeFilterCount > 0 ? (
+            <span className="filter-count" aria-label={`${activeFilterCount} filters applied`}>
+              {activeFilterCount}
+            </span>
+          ) : null}
+          <ChevronDown aria-hidden="true" className="filter-rail-chevron" size={16} />
         </Button>
+      </div>
+
+      <div id="browse-filter-panel" className="filter-rail-panel" hidden={!expanded}>
+        <FilterControls
+          category={category}
+          condition={condition}
+          sort={sort}
+          availableOnly={availableOnly}
+          minPrice={minPrice}
+          maxPrice={maxPrice}
+          school={school}
+          itemTypes={itemTypes}
+          schools={schools}
+          onCategoryChange={onCategoryChange}
+          onConditionChange={onConditionChange}
+          onSortChange={onSortChange}
+          onAvailableOnlyChange={onAvailableOnlyChange}
+          onMinPriceChange={onMinPriceChange}
+          onMaxPriceChange={onMaxPriceChange}
+          onSchoolChange={onSchoolChange}
+          onItemTypesChange={onItemTypesChange}
+          onReset={onReset}
+        />
       </div>
     </section>
   );
