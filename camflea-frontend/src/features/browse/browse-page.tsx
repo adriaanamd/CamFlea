@@ -1,5 +1,5 @@
 import { MarketplaceHelp } from "./marketplace-help";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Search, X } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { filterAndSortListings, type BrowseListing, type BrowseOptions } from "./domain";
@@ -18,6 +18,59 @@ type BrowseProps = {
   error?: string | null;
   stale?: boolean;
 };
+
+const RECENT_SEARCHES_KEY = "camflea.recent-searches";
+const BROWSE_FILTERS_KEY = "camflea.browse-filters";
+const PAGE_SIZE = 15;
+
+function readRecentSearches() {
+  if (typeof window === "undefined") return [];
+  try {
+    const value: unknown = JSON.parse(window.localStorage.getItem(RECENT_SEARCHES_KEY) ?? "[]");
+    return Array.isArray(value)
+      ? value.filter((item): item is string => typeof item === "string").slice(0, 5)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function readStoredFilters(): Partial<BrowseOptions> {
+  if (typeof window === "undefined") return {};
+  try {
+    const value: unknown = JSON.parse(window.localStorage.getItem(BROWSE_FILTERS_KEY) ?? "{}");
+    if (!value || typeof value !== "object") return {};
+    const stored = value as Record<string, unknown>;
+    return {
+      query: typeof stored["query"] === "string" ? stored["query"].slice(0, 120) : "",
+      category: typeof stored["category"] === "string" ? stored["category"] : "all",
+      condition: typeof stored["condition"] === "string" ? stored["condition"] : "all",
+      sort:
+        stored["sort"] === "newest" ||
+        stored["sort"] === "price-low" ||
+        stored["sort"] === "price-high"
+          ? stored["sort"]
+          : stored["sort"] === "recommended"
+            ? stored["sort"]
+            : "recommended",
+      availableOnly: stored["availableOnly"] === true,
+      minPrice:
+        typeof stored["minPrice"] === "number" && Number.isFinite(stored["minPrice"])
+          ? stored["minPrice"]
+          : null,
+      maxPrice:
+        typeof stored["maxPrice"] === "number" && Number.isFinite(stored["maxPrice"])
+          ? stored["maxPrice"]
+          : null,
+      school: typeof stored["school"] === "string" ? stored["school"] : "all",
+      itemTypes: Array.isArray(stored["itemTypes"])
+        ? stored["itemTypes"].filter((item): item is string => typeof item === "string").slice(0, 7)
+        : [],
+    };
+  } catch {
+    return {};
+  }
+}
 
 export function BrowsePage({
   listings: initialListings = [],
@@ -59,11 +112,77 @@ export function BrowsePage({
     category: "all",
     condition: "all",
     sort: "recommended",
+    availableOnly: false,
+    minPrice: null,
+    maxPrice: null,
+    school: "all",
+    itemTypes: [],
+    ...readStoredFilters(),
   });
-  const results = useMemo(
-    () => filterAndSortListings(listings as BrowseListing[], options),
-    [listings, options],
+  const [recentSearches, setRecentSearches] = useState<string[]>(readRecentSearches);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    window.localStorage.setItem(
+      BROWSE_FILTERS_KEY,
+      JSON.stringify({
+        query: options.query,
+        category: options.category,
+        condition: options.condition,
+        sort: options.sort,
+        availableOnly: Boolean(options.availableOnly),
+        minPrice: options.minPrice ?? null,
+        maxPrice: options.maxPrice ?? null,
+        school: options.school ?? "all",
+        itemTypes: options.itemTypes ?? [],
+      }),
+    );
+  }, [options]);
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [options]);
+  function rememberSearch(value: string) {
+    const query = value.trim().replace(/\s+/g, " ").slice(0, 120);
+    if (query.length < 2) return;
+    const next = [
+      query,
+      ...recentSearches.filter((item) => item.toLowerCase() !== query.toLowerCase()),
+    ].slice(0, 5);
+    setRecentSearches(next);
+    if (typeof window !== "undefined" && window.localStorage)
+      window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
+  }
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    rememberSearch(options.query);
+    setSearchFocused(false);
+  }
+  const listingsWithSchools = useMemo(
+    () =>
+      listings.map((listing) => ({
+        ...listing,
+        sellerSchool: listing.seller_id ? sellers[listing.seller_id]?.school : null,
+      })),
+    [listings, sellers],
   );
+  const results = useMemo(
+    () => filterAndSortListings(listingsWithSchools as BrowseListing[], options),
+    [listingsWithSchools, options],
+  );
+  const schools = useMemo(
+    () =>
+      [
+        ...new Set(
+          Object.values(sellers)
+            .map((seller) => seller.school?.trim())
+            .filter((school): school is string => Boolean(school)),
+        ),
+      ].sort(),
+    [sellers],
+  );
+  const visibleResults = results.slice(0, visibleCount);
+  const hasMore = visibleResults.length < results.length;
   return (
     <div className="browse-page">
       <header className="page-heading">
@@ -76,7 +195,7 @@ export function BrowsePage({
         </div>
         <MarketplaceHelp />
       </header>
-      <div className="browse-search">
+      <form className="browse-search" onSubmit={submitSearch}>
         <label htmlFor="browse-search-input">Search the campus marketplace</label>
         <div className="relative">
           <Search
@@ -90,7 +209,13 @@ export function BrowsePage({
             type="search"
             role="searchbox"
             value={options.query}
-            onChange={(event) => setOptions({ ...options, query: event.target.value })}
+            onFocus={() => setSearchFocused(true)}
+            onChange={(event) =>
+              setOptions({ ...options, query: event.target.value.slice(0, 120) })
+            }
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setSearchFocused(false);
+            }}
             placeholder="Search items, descriptions, or meet-up places"
             className="browse-search-input !pl-10 !pr-10"
           />
@@ -104,19 +229,69 @@ export function BrowsePage({
               <X aria-hidden="true" size={16} />
             </button>
           )}
+          {searchFocused && recentSearches.length > 0 ? (
+            <div className="absolute left-0 right-0 top-full z-20 mt-2 rounded-xl border bg-card p-2 shadow-lg">
+              <div className="flex items-center justify-between px-2 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <span>Recent searches</span>
+                <button
+                  type="button"
+                  className="normal-case tracking-normal hover:text-foreground"
+                  onClick={() => {
+                    setRecentSearches([]);
+                    if (window.localStorage) window.localStorage.removeItem(RECENT_SEARCHES_KEY);
+                  }}
+                >
+                  Clear
+                </button>
+              </div>
+              {recentSearches.map((search) => (
+                <button
+                  type="button"
+                  key={search}
+                  className="block w-full rounded-lg px-2 py-2 text-left text-sm hover:bg-accent"
+                  onClick={() => {
+                    setOptions({ ...options, query: search });
+                    setSearchFocused(false);
+                  }}
+                >
+                  {search}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
-      </div>
+      </form>
       <FilterRail
         category={options.category}
         condition={options.condition}
         sort={options.sort}
         availableOnly={Boolean(options.availableOnly)}
+        minPrice={options.minPrice ?? null}
+        maxPrice={options.maxPrice ?? null}
+        school={options.school ?? "all"}
+        itemTypes={options.itemTypes ?? []}
+        schools={schools}
         onCategoryChange={(category) => setOptions({ ...options, category })}
         onConditionChange={(condition) => setOptions({ ...options, condition })}
         onSortChange={(sort) => setOptions({ ...options, sort })}
         onAvailableOnlyChange={(availableOnly) => setOptions({ ...options, availableOnly })}
+        onMinPriceChange={(minPrice) => setOptions({ ...options, minPrice })}
+        onMaxPriceChange={(maxPrice) => setOptions({ ...options, maxPrice })}
+        onSchoolChange={(school) => setOptions({ ...options, school })}
+        onItemTypesChange={(itemTypes) => setOptions({ ...options, itemTypes })}
         onReset={() =>
-          setOptions({ ...options, category: "all", condition: "all", availableOnly: false })
+          setOptions({
+            ...options,
+            query: "",
+            category: "all",
+            condition: "all",
+            sort: "recommended",
+            availableOnly: false,
+            minPrice: null,
+            maxPrice: null,
+            school: "all",
+            itemTypes: [],
+          })
         }
       />
       <div className="catalog-bar browse-catalog-bar">
@@ -167,15 +342,28 @@ export function BrowsePage({
           </button>
         </div>
       ) : results.length ? (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((listing) => (
-            <ListingCard
-              key={listing.id}
-              listing={listing as Listing}
-              seller={listing.seller_id ? sellers[listing.seller_id]?.name : undefined}
-            />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {visibleResults.map((listing) => (
+              <ListingCard
+                key={listing.id}
+                listing={listing as Listing}
+                seller={listing.seller_id ? sellers[listing.seller_id]?.name : undefined}
+              />
+            ))}
+          </div>
+          {hasMore ? (
+            <div className="flex justify-center pt-6">
+              <button
+                type="button"
+                className="rounded-full border px-5 py-2 text-sm font-semibold text-primary hover:bg-accent"
+                onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+              >
+                Show more listings
+              </button>
+            </div>
+          ) : null}
+        </>
       ) : (
         <section className="rounded-2xl border border-dashed p-10 text-center">
           <h3 className="text-lg font-semibold">No listings match your search</h3>
@@ -184,7 +372,17 @@ export function BrowsePage({
             type="button"
             className="mt-4 rounded-full border px-4 py-2 text-sm font-semibold text-primary hover:bg-accent"
             onClick={() =>
-              setOptions({ query: "", category: "all", condition: "all", sort: "recommended" })
+              setOptions({
+                query: "",
+                category: "all",
+                condition: "all",
+                sort: "recommended",
+                availableOnly: false,
+                minPrice: null,
+                maxPrice: null,
+                school: "all",
+                itemTypes: [],
+              })
             }
           >
             Clear filters

@@ -117,15 +117,6 @@ const TRENDING_SEARCHES = [
   "Lab coat",
 ] as const;
 
-const CAMPUS_MEETUP_SPOTS = [
-  "Main Library lobby",
-  "Student Union entrance",
-  "Engineering building atrium",
-  "Canteen patio",
-  "Arts building foyer",
-  "Gym gate",
-] as const;
-
 const features = [
   {
     icon: ShoppingBag,
@@ -454,7 +445,9 @@ export function LandingPage({
   const [category, setCategory] = useState<string>("all");
   const [condition, setCondition] = useState<string>("all");
   const [meetupSpot, setMeetupSpot] = useState<string>("all");
-  const [sort, setSort] = useState<"recommended" | "newest" | "price-low" | "price-high">("recommended");
+  const [sort, setSort] = useState<"recommended" | "newest" | "price-low" | "price-high">(
+    "recommended",
+  );
   const [visibleCount, setVisibleCount] = useState(12);
   const [quickViewListing, setQuickViewListing] = useState<LandingListing | null>(null);
 
@@ -511,7 +504,7 @@ export function LandingPage({
   }, [listings]);
 
   const availableMeetupSpots = useMemo(() => {
-    const spots = new Set<string>(CAMPUS_MEETUP_SPOTS);
+    const spots = new Set<string>();
     for (const item of listings) {
       if (item.meeting_place?.trim()) spots.add(item.meeting_place.trim());
     }
@@ -562,13 +555,11 @@ export function LandingPage({
   }
 
   const displayedListings = filteredListings.slice(0, visibleCount);
-  const spotlightMeta = spotlightListing
-    ? getCategoryMeta(spotlightListing.category)
-    : CATEGORY_META["Books & School Supplies"];
-  const SpotlightIcon = spotlightMeta.icon;
+  const spotlightMeta = spotlightListing ? getCategoryMeta(spotlightListing.category) : null;
+  const SpotlightIcon = spotlightMeta?.icon;
   const spotlightTitle = spotlightListing
     ? splitDemoTitle(spotlightListing.title).cleanTitle
-    : "Scientific Calculator & Study Essentials";
+    : null;
 
   return (
     <div className="landing">
@@ -741,8 +732,8 @@ export function LandingPage({
                 </span>
               </div>
 
-              <div className="landing-trending-row" aria-label="Popular campus searches">
-                <span className="landing-trending-label">Popular searches:</span>
+              <div className="landing-trending-row" aria-label="Suggested campus searches">
+                <span className="landing-trending-label">Try searching:</span>
                 <div className="landing-trending-chips">
                   {TRENDING_SEARCHES.map((term) => (
                     <button
@@ -767,62 +758,74 @@ export function LandingPage({
 
             {/* Right Merchandising Column: Spotlight Deal + Promo Tiles */}
             <div className="landing-merch-column">
-              <article className="landing-spotlight-card" aria-label="Featured campus listing">
-                <div className="landing-spotlight-top">
-                  <span className="landing-spotlight-tag">
-                    <Sparkles size={13} aria-hidden="true" />
-                    {spotlightListing ? "Featured Campus Find" : "Sample Spotlight Preview"}
-                  </span>
-                  <span className="landing-badge landing-badge-condition">
-                    {spotlightListing ? spotlightListing.condition : "Like new"}
-                  </span>
-                </div>
-
-                <div className="landing-spotlight-body">
-                  <div
-                    className={`landing-spotlight-visual landing-tone-${spotlightMeta.tone}`}
-                    aria-hidden="true"
-                  >
-                    <SpotlightIcon size={40} strokeWidth={1.6} />
-                  </div>
-                  <div className="landing-spotlight-info">
-                    <span className="landing-spotlight-category">
-                      {spotlightListing ? spotlightListing.category : "Books & School Supplies"}
-                    </span>
-                    <h2>{spotlightTitle}</h2>
-                    <div className="landing-spotlight-price">
-                      {spotlightListing ? formatListingPrice(spotlightListing) : "₱1,150.00"}
-                    </div>
-                    <p className="landing-spotlight-meetup">
-                      <MapPin size={14} aria-hidden="true" />
-                      <span>
-                        Meet-up:{" "}
-                        <strong>
-                          {spotlightListing
-                            ? spotlightListing.meeting_place
-                            : "Engineering building atrium"}
-                        </strong>
+              <article
+                className="landing-spotlight-card"
+                aria-label={spotlightListing ? "Featured campus listing" : "Live catalog status"}
+              >
+                {spotlightListing && spotlightMeta && SpotlightIcon && spotlightTitle ? (
+                  <>
+                    <div className="landing-spotlight-top">
+                      <span className="landing-spotlight-tag">
+                        <Sparkles size={13} aria-hidden="true" />
+                        Featured Campus Find
                       </span>
-                    </p>
-                  </div>
-                </div>
+                      <span className="landing-badge landing-badge-condition">
+                        {spotlightListing.condition}
+                      </span>
+                    </div>
 
-                <div className="landing-spotlight-footer">
-                  {spotlightListing ? (
-                    <button
-                      type="button"
-                      className="landing-spotlight-btn"
-                      onClick={() => setQuickViewListing(spotlightListing)}
-                    >
-                      <Eye size={15} aria-hidden="true" />
-                      <span>Inspect listing</span>
-                    </button>
-                  ) : null}
-                  <Link to="/auth" className="landing-spotlight-buy">
-                    <ShoppingCart size={15} aria-hidden="true" />
-                    <span>Sign in to reserve</span>
-                  </Link>
-                </div>
+                    <div className="landing-spotlight-body">
+                      <div
+                        className={`landing-spotlight-visual landing-tone-${spotlightMeta.tone}`}
+                        aria-hidden="true"
+                      >
+                        <SpotlightIcon size={40} strokeWidth={1.6} />
+                      </div>
+                      <div className="landing-spotlight-info">
+                        <span className="landing-spotlight-category">
+                          {spotlightListing.category}
+                        </span>
+                        <h2>{spotlightTitle}</h2>
+                        <div className="landing-spotlight-price">
+                          {formatListingPrice(spotlightListing)}
+                        </div>
+                        <p className="landing-spotlight-meetup">
+                          <MapPin size={14} aria-hidden="true" />
+                          <span>
+                            Meet-up: <strong>{spotlightListing.meeting_place}</strong>
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="landing-spotlight-footer">
+                      <button
+                        type="button"
+                        className="landing-spotlight-btn"
+                        onClick={() => setQuickViewListing(spotlightListing)}
+                      >
+                        <Eye size={15} aria-hidden="true" />
+                        <span>Inspect listing</span>
+                      </button>
+                      <Link to="/auth" className="landing-spotlight-buy">
+                        <ShoppingCart size={15} aria-hidden="true" />
+                        <span>Sign in to reserve</span>
+                      </Link>
+                    </div>
+                  </>
+                ) : (
+                  <div className="landing-spotlight-empty">
+                    <Sparkles size={28} aria-hidden="true" />
+                    <h2>Live campus finds will appear here.</h2>
+                    <p>
+                      There is no featured listing available right now. Browse the catalog when you
+                      are ready.
+                    </p>
+                    <a href="#landing-catalog" className="landing-spotlight-buy">
+                      Browse live catalog
+                    </a>
+                  </div>
+                )}
               </article>
 
               <div className="landing-promo-pair">
@@ -994,7 +997,9 @@ export function LandingPage({
                   aria-label="Sort listings"
                   value={sort}
                   onChange={(event) =>
-                    setSort(event.target.value as "recommended" | "newest" | "price-low" | "price-high")
+                    setSort(
+                      event.target.value as "recommended" | "newest" | "price-low" | "price-high",
+                    )
                   }
                 >
                   <option value="recommended">Recommended for you</option>
@@ -1005,11 +1010,7 @@ export function LandingPage({
               </div>
 
               {hasActiveFilters ? (
-                <button
-                  type="button"
-                  className="landing-reset-btn"
-                  onClick={resetFilters}
-                >
+                <button type="button" className="landing-reset-btn" onClick={resetFilters}>
                   <RotateCcw size={14} aria-hidden="true" />
                   <span>Reset filters</span>
                 </button>
@@ -1031,7 +1032,7 @@ export function LandingPage({
               >
                 All spots
               </button>
-              {CAMPUS_MEETUP_SPOTS.map((spot) => {
+              {availableMeetupSpots.map((spot) => {
                 const active = meetupSpot.toLowerCase() === spot.toLowerCase();
                 return (
                   <button

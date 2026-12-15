@@ -9,23 +9,48 @@ export function FilterRail({
   condition,
   sort,
   availableOnly = false,
+  minPrice = null,
+  maxPrice = null,
+  school = "all",
+  itemTypes = [],
+  schools = [],
   onCategoryChange,
   onConditionChange,
   onSortChange,
   onAvailableOnlyChange,
+  onMinPriceChange,
+  onMaxPriceChange,
+  onSchoolChange,
+  onItemTypesChange,
   onReset,
 }: {
   category: string;
   condition: string;
   sort: "recommended" | "newest" | "price-low" | "price-high";
   availableOnly?: boolean;
+  minPrice?: number | null;
+  maxPrice?: number | null;
+  school?: string;
+  itemTypes?: string[];
+  schools?: string[];
   onCategoryChange: (value: string) => void;
   onConditionChange: (value: string) => void;
   onSortChange: (value: "recommended" | "newest" | "price-low" | "price-high") => void;
   onAvailableOnlyChange?: (value: boolean) => void;
+  onMinPriceChange?: (value: number | null) => void;
+  onMaxPriceChange?: (value: number | null) => void;
+  onSchoolChange?: (value: string) => void;
+  onItemTypesChange?: (value: string[]) => void;
   onReset: () => void;
 }) {
-  const hasActiveFilters = category !== "all" || condition !== "all" || availableOnly;
+  const hasActiveFilters =
+    category !== "all" ||
+    condition !== "all" ||
+    availableOnly ||
+    minPrice !== null ||
+    maxPrice !== null ||
+    school !== "all" ||
+    itemTypes.length > 0;
   return (
     <section aria-label="Listing filters" className="filter-rail">
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2" aria-label="Categories">
@@ -85,6 +110,86 @@ export function FilterRail({
             Available only
           </label>
         )}
+        {onMinPriceChange && onMaxPriceChange ? (
+          <div className="grid gap-1.5">
+            <span className="text-sm font-medium">Price range</span>
+            <div className="flex items-center gap-2">
+              <input
+                aria-label="Minimum price"
+                type="number"
+                min="0"
+                step="1"
+                inputMode="numeric"
+                value={minPrice ?? ""}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  onMinPriceChange(value === "" ? null : Math.max(0, Number(value)));
+                }}
+                placeholder="Min"
+                className="h-9 w-24 rounded-md border bg-background px-2 text-sm"
+              />
+              <span aria-hidden="true" className="text-muted-foreground">
+                –
+              </span>
+              <input
+                aria-label="Maximum price"
+                type="number"
+                min="0"
+                step="1"
+                inputMode="numeric"
+                value={maxPrice ?? ""}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  onMaxPriceChange(value === "" ? null : Math.max(0, Number(value)));
+                }}
+                placeholder="Max"
+                className="h-9 w-24 rounded-md border bg-background px-2 text-sm"
+              />
+            </div>
+          </div>
+        ) : null}
+        {onSchoolChange && schools.length > 0 ? (
+          <div className="grid gap-1.5">
+            <Label htmlFor="browse-school">School</Label>
+            <select
+              id="browse-school"
+              value={school}
+              onChange={(event) => onSchoolChange(event.target.value)}
+              className="h-9 rounded-md border bg-background px-3 text-sm"
+            >
+              <option value="all">All schools</option>
+              {schools.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+        {onItemTypesChange ? (
+          <details className="grid min-w-56 gap-1.5 self-end rounded-md border bg-background px-3 py-1.5 text-sm">
+            <summary className="cursor-pointer font-medium">
+              Item types{itemTypes.length ? ` (${itemTypes.length})` : ""}
+            </summary>
+            <div className="grid gap-2 pb-1 pt-2">
+              {browseCategories.map((value) => (
+                <label key={value} className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={itemTypes.includes(value)}
+                    onChange={(event) => {
+                      const next = event.target.checked
+                        ? [...itemTypes, value]
+                        : itemTypes.filter((item) => item !== value);
+                      onItemTypesChange(next);
+                    }}
+                  />
+                  <span>{value}</span>
+                </label>
+              ))}
+            </div>
+          </details>
+        ) : null}
         <Button type="button" variant="ghost" onClick={onReset} disabled={!hasActiveFilters}>
           Reset filters
         </Button>
