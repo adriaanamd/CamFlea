@@ -20,5 +20,6 @@ describe("CamFlea accessibility foundation", () => {
     expect(css).toMatch(/--secondary-foreground:\s*var\(--cf-green-deep\)/);
     expect(css).toMatch(/--accent-foreground:\s*var\(--cf-green-deep\)/);
     expect(css).toMatch(/\.dark \.auth-page \.back-link/);
+    expect(css).not.toMatch(/\.browse-page,\s*\.listing-detail-page,\s*\.camflea-form-page,\s*\.camflea-main:has\(\.messages-page\)/);
   });
 });
