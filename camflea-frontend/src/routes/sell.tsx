@@ -1,14 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ListingForm } from "@/features/listings/listing-form";
-import {
-  attachListingPhotos,
-  createListing,
-  deleteListing,
-} from "@/features/listings/listing-actions";
-import type { ListingPhoto } from "@/features/listings/listing-actions";
 import { CamFleaPageShell } from "@/components/camflea-page-shell";
-import { currentUserId, discardUploads, uploadListingPhotos } from "@/lib/camflea-api";
+import { camfleaApi, currentUserId } from "@/lib/camflea-api";
 import type { ListingInput } from "@/lib/validation/listing";
 
 function SellPage() {
@@ -24,10 +18,7 @@ function SellPage() {
       return;
     }
     let listingId = "";
-    const uploadedPhotos: ListingPhoto[] = [];
     try {
-      const created = await createListing({ data: { ...input, photos: [] } });
-      listingId = created.id;
       for (const file of files) {
         if (
           !(["image/jpeg", "image/png", "image/webp"] as const).includes(
@@ -38,24 +29,18 @@ function SellPage() {
           throw new Error("Choose JPEG, PNG, or WebP images under 5 MB each.");
         }
       }
-      for (const uploaded of await uploadListingPhotos(listingId, files)) {
-        uploadedPhotos.push({
-          path: uploaded.path,
-          mimeType: uploaded.file.type as ListingPhoto["mimeType"],
-          byteSize: uploaded.file.size,
-        });
-      }
-      if (uploadedPhotos.length) {
-        await attachListingPhotos({ data: { id: listingId, photos: uploadedPhotos } });
-      }
+      const created = await camfleaApi.createListing({
+        ...input,
+        price: input.price ?? null,
+        priceMin: input.priceMin ?? null,
+        priceMax: input.priceMax ?? null,
+        photos: [],
+      });
+      listingId = created.id;
+      if (files.length) await camfleaApi.editListing(created.id, input, files);
       window.location.assign("/browse");
     } catch {
-      if (uploadedPhotos.length) {
-        await discardUploads(uploadedPhotos.map((photo) => photo.path));
-      }
-      if (listingId) {
-        await deleteListing({ data: { id: listingId } }).catch(() => undefined);
-      }
+      if (listingId) await camfleaApi.removeListing(listingId).catch(() => undefined);
       setError("Could not post your listing. Your details are still here; please try again.");
     } finally {
       setSaving(false);

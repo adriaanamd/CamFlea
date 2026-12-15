@@ -21,8 +21,8 @@ export type ReportQueueRecord = Pick<
 type LoadReports = (filters: ReportQueueFilters) => Promise<ReportQueueRecord[]>;
 type ReviewReport = (id: string) => Promise<{ id: string }>;
 
-const defaultLoadReports: LoadReports = (filters) => loadAdminReports({ data: filters });
-const defaultReviewReport: ReviewReport = (id) => reviewAdminReport({ data: { id } });
+const defaultLoadReports: LoadReports = (filters) => loadAdminReports(filters);
+const defaultReviewReport: ReviewReport = (id) => reviewAdminReport({ id, status: "reviewed" });
 
 function reportTarget(report: ReportQueueRecord) {
   if (report.listing_id) return "Listing report";

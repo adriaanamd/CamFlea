@@ -3,6 +3,9 @@ project_id = "wpialtewgumrssopqyfb"
 [functions.auth-session]
 verify_jwt = false
 
+[functions.admin-workspace]
+verify_jwt = false
+
 [functions.listings-create]
 verify_jwt = false
 

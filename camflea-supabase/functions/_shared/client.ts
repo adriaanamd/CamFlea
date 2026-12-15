@@ -69,3 +69,11 @@ export async function requireStaff(ctx: AuthContext): Promise<User> {
   }
   return user;
 }
+
+export async function requireAdmin(ctx: AuthContext): Promise<User> {
+  const user = requireUser(ctx);
+  const admin = await hasRole(ctx.db, user.id, "admin");
+  if (admin.failed) throw new ApiError("Unable to verify staff access.", 500);
+  if (!admin.value) throw new ApiError("Administrator access required.", 403);
+  return user;
+}

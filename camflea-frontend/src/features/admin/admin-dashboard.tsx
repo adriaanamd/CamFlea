@@ -79,11 +79,11 @@ type ReviewReport = (input: {
 }) => Promise<{ id: string }>;
 
 const defaultLoadWorkspace: LoadWorkspace = () => loadAdminWorkspace();
-const defaultWarnUser: WarnUser = (input) => adminWarnUser({ data: input });
-const defaultSetAccountStatus: SetAccountStatus = (input) => adminSetAccountStatus({ data: input });
-const defaultSetListingFlags: SetListingFlags = (input) => adminSetListingFlags({ data: input });
-const defaultDeleteListing: DeleteListing = (input) => adminDeleteListing({ data: input });
-const defaultReviewReport: ReviewReport = (input) => reviewAdminReport({ data: input });
+const defaultWarnUser: WarnUser = (input) => adminWarnUser(input);
+const defaultSetAccountStatus: SetAccountStatus = (input) => adminSetAccountStatus(input);
+const defaultSetListingFlags: SetListingFlags = (input) => adminSetListingFlags(input);
+const defaultDeleteListing: DeleteListing = (input) => adminDeleteListing(input);
+const defaultReviewReport: ReviewReport = (input) => reviewAdminReport(input);
 
 export function AdminDashboard({
   tab: activeTab = "dashboard",

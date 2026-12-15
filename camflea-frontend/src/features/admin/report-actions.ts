@@ -1,7 +1,5 @@
-import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
-
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { camfleaApi } from "@/lib/camflea-api";
+import type { Tables } from "@/integrations/supabase/types";
 
 export const reportQueuePageSize = 25;
 
@@ -10,23 +8,21 @@ export type ReportQueueFilters = {
   page: number;
 };
 
-export const loadAdminReports = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .validator(
-    z.object({
-      status: z.enum(["all", "open", "reviewed", "dismissed"]),
-      page: z.number().int().min(0).max(100),
-    }),
-  )
-  .handler(async ({ data, context }) => {
-    const { listReportsForStaff } = await import("@/features/admin/report-actions.server");
-    return listReportsForStaff(context.supabase, context.userId, data);
-  });
+export type ReportQueueRecord = Pick<
+  Tables<"marketplace_reports">,
+  "id" | "reason" | "details" | "status" | "created_at" | "listing_id" | "reported_user_id"
+>;
 
-export const reviewAdminReport = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator(z.object({ id: z.string().uuid(), status: z.enum(["open", "reviewed", "dismissed"]).default("reviewed") }))
-  .handler(async ({ data, context }) => {
-    const { reviewReportForStaff } = await import("@/features/admin/report-actions.server");
-    return reviewReportForStaff(context.supabase, context.userId, data.id, data.status);
-  });
+export async function loadAdminReports(filters: ReportQueueFilters): Promise<ReportQueueRecord[]> {
+  const result = await camfleaApi.staffReports(filters.status, filters.page);
+  if (!result.allowed) throw new Error("Staff access required.");
+  return result.reports;
+}
+
+export async function reviewAdminReport(input: {
+  id: string;
+  status: "open" | "reviewed" | "dismissed";
+}) {
+  await camfleaApi.reviewReport(input.id, input.status);
+  return { id: input.id };
+}

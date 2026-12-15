@@ -1,13 +1,13 @@
-import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type {
-  AdminAnalytics,
-  AdminListing,
-  AdminReport,
-  AdminTransaction,
-  AdminUser,
+import { camfleaApi } from "@/lib/camflea-api";
+import {
+  buildAdminAnalytics,
+  type AdminAnalytics,
+  type AdminListing,
+  type AdminReport,
+  type AdminTransaction,
+  type AdminUser,
 } from "@/features/admin/admin-dashboard-data";
 
 const userId = z.string().uuid();
@@ -57,41 +57,62 @@ export type AdminWorkspaceData = {
   analytics: AdminAnalytics;
 };
 
-export const loadAdminWorkspace = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { listAdminWorkspace } = await import("@/features/admin/admin-actions.server");
-    return listAdminWorkspace(context.supabase, context.userId);
-  });
+export async function loadAdminWorkspace(): Promise<AdminWorkspaceData> {
+  const data = await camfleaApi.adminWorkspace();
+  const users = data.users as AdminUser[];
+  const listings = data.listings as AdminListing[];
+  const transactions = data.transactions as AdminTransaction[];
+  const reports = data.reports as AdminReport[];
+  return {
+    users,
+    listings,
+    transactions,
+    reports,
+    analytics: buildAdminAnalytics(users, listings, transactions, reports),
+  };
+}
 
-export const adminWarnUser = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator(adminUserActionInputSchema)
-  .handler(async ({ data, context }) => {
-    const { warnUserForAdmin } = await import("@/features/admin/admin-actions.server");
-    return warnUserForAdmin(context.supabase, context.userId, data);
+export async function adminWarnUser(input: z.infer<typeof adminUserActionInputSchema>) {
+  const result = await camfleaApi.adminAction({
+    action: "warn",
+    userId: input.userId,
+    ...(input.reason == null ? {} : { reason: input.reason }),
   });
+  return { warningCount: result.warningCount ?? 0 };
+}
 
-export const adminSetAccountStatus = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator(adminAccountStatusInputSchema)
-  .handler(async ({ data, context }) => {
-    const { setAccountStatusForAdmin } = await import("@/features/admin/admin-actions.server");
-    return setAccountStatusForAdmin(context.supabase, context.userId, data);
+export async function adminSetAccountStatus(
+  input: z.infer<typeof adminAccountStatusInputSchema>,
+) {
+  await camfleaApi.adminAction({
+    action: "account-status",
+    userId: input.userId,
+    status: input.status,
+    ...(input.reason == null ? {} : { reason: input.reason }),
+    restrictionExpiresAt: input.restrictionExpiresAt ?? null,
   });
+  return { success: true };
+}
 
-export const adminSetListingFlags = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator(adminListingFlagsInputSchema)
-  .handler(async ({ data, context }) => {
-    const { setListingFlagsForAdmin } = await import("@/features/admin/admin-actions.server");
-    return setListingFlagsForAdmin(context.supabase, context.userId, data);
+export async function adminSetListingFlags(
+  input: z.infer<typeof adminListingFlagsInputSchema>,
+) {
+  await camfleaApi.adminAction({
+    action: "listing-flags",
+    listingId: input.listingId,
+    isPinned: input.isPinned,
+    isVerified: input.isVerified,
   });
+  return { success: true };
+}
 
-export const adminDeleteListing = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator(adminListingDeleteInputSchema)
-  .handler(async ({ data, context }) => {
-    const { deleteListingForAdmin } = await import("@/features/admin/admin-actions.server");
-    return deleteListingForAdmin(context.supabase, context.userId, data);
+export async function adminDeleteListing(
+  input: z.infer<typeof adminListingDeleteInputSchema>,
+) {
+  await camfleaApi.adminAction({
+    action: "delete-listing",
+    listingId: input.listingId,
+    ...(input.reason == null ? {} : { reason: input.reason }),
   });
+  return { success: true };
+}

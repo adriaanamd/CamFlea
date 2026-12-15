@@ -1,8 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-
 import type { Database } from "@/integrations/supabase/types";
 import { canAccessReportQueue } from "@/features/admin/report-access";
 import { reportQueuePageSize, type ReportQueueFilters } from "@/features/admin/report-actions";
+
 const reportQueueProjection =
   "id, reason, details, status, created_at, listing_id, reported_user_id";
 
@@ -18,17 +18,14 @@ async function assertStaffAccess(client: SupabaseClient<Database>, userId: strin
     throw new Error("Staff access required.");
   }
 }
+
 export async function listReportsForStaff(
   client: SupabaseClient<Database>,
   userId: string,
   filters: ReportQueueFilters,
 ) {
   await assertStaffAccess(client, userId);
-
-  let query = client
-    .from("marketplace_reports")
-    .select(reportQueueProjection)
-    .order("created_at", { ascending: false });
+  let query = client.from("marketplace_reports").select(reportQueueProjection).order("created_at", { ascending: false });
   if (filters.status !== "all") query = query.eq("status", filters.status);
   const start = filters.page * reportQueuePageSize;
   const { data, error } = await query.range(start, start + reportQueuePageSize - 1);

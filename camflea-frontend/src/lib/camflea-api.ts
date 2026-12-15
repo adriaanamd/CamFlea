@@ -164,10 +164,15 @@ export const camfleaApi = {
     const media = Object.fromEntries(
       uploads.map(({ path, file }) => [path, { mime: file.type, size: file.size }]),
     );
-    return invokeFunction<{ ok: true }>("listings-manage", {
-      method: "POST",
-      body: { ...input, photos, media, id, action: "edit" },
-    });
+    try {
+      return await invokeFunction<{ ok: true }>("listings-manage", {
+        method: "POST",
+        body: { ...input, photos, media, id, action: "edit" },
+      });
+    } catch (error) {
+      await discardUploads(uploads.map((upload) => upload.path));
+      throw error;
+    }
   },
   updateOwnProfile: (body: FormData) =>
     invokeFunction<{ ok: true }>("profiles-update", { method: "POST", body }),
@@ -224,9 +229,24 @@ export const camfleaApi = {
     invokeFunction<{ ok: true }>("notifications-read", { method: "POST", body: { id } }),
   markAllNotificationsRead: () =>
     invokeFunction<{ ok: true }>("notifications-read", { method: "POST", body: { all: true } }),
-  staffReports: () => invokeFunction<{ allowed: boolean; reports: Report[] }>("staff-reports"),
-  reviewReport: (id: string) =>
-    invokeFunction<{ ok: true }>("staff-reports", { method: "POST", body: { id } }),
+  adminWorkspace: () =>
+    invokeFunction<{
+      users: Record<string, unknown>[];
+      listings: Listing[];
+      transactions: Transaction[];
+      reports: Report[];
+    }>("admin-workspace"),
+  adminAction: (body: Record<string, unknown>) =>
+    invokeFunction<{ success: true; warningCount?: number }>("admin-workspace", {
+      method: "POST",
+      body,
+    }),
+  staffReports: (status: "all" | "open" | "reviewed" | "dismissed" = "all", page = 0) =>
+    invokeFunction<{ allowed: boolean; reports: Report[] }>("staff-reports", {
+      searchParams: { status, page: String(page) },
+    }),
+  reviewReport: (id: string, status: "open" | "reviewed" | "dismissed" = "reviewed") =>
+    invokeFunction<{ ok: true }>("staff-reports", { method: "POST", body: { id, status } }),
 };
 
 /** Resolves listing photo references (storage paths or absolute URLs) to displayable URLs. */
