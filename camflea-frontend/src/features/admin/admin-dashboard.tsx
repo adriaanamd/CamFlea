@@ -689,81 +689,83 @@ function TransactionMonitoring({
         </div>
       </div>
 
-      <div className="admin-chip-strip" role="group" aria-label="Quick transaction status filters">
-        {(
-          [
-            { id: "all", label: "All", count: statusCounts.all },
-            { id: "pending", label: "Pending", count: statusCounts.pending },
-            { id: "accepted", label: "Accepted", count: statusCounts.accepted },
-            { id: "completed", label: "Completed", count: statusCounts.completed },
-            { id: "cancelled", label: "Cancelled", count: statusCounts.cancelled },
-          ] as const
-        ).map((chip) => {
-          const active = status === chip.id;
-          return (
-            <button
-              key={chip.id}
-              type="button"
-              className={`admin-filter-chip${active ? " is-active" : ""}`}
-              aria-pressed={active}
-              onClick={() => setStatus(chip.id)}
-            >
-              <span>{chip.label}</span>
-              <span className="admin-filter-chip-count">{chip.count}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="admin-filter-row">
-        <Label>
-          Search transactions
-          <div className="admin-search-input-wrap">
-            <Search aria-hidden="true" className="admin-search-icon" />
-            <Input
-              aria-label="Search transactions"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="ID, buyer, seller, or item"
-              className="admin-search-input"
-            />
-            {search ? (
+      <div className="admin-toolbar">
+        <div className="admin-chip-strip" role="group" aria-label="Quick transaction status filters">
+          {(
+            [
+              { id: "all", label: "All", count: statusCounts.all },
+              { id: "pending", label: "Pending", count: statusCounts.pending },
+              { id: "accepted", label: "Accepted", count: statusCounts.accepted },
+              { id: "completed", label: "Completed", count: statusCounts.completed },
+              { id: "cancelled", label: "Cancelled", count: statusCounts.cancelled },
+            ] as const
+          ).map((chip) => {
+            const active = status === chip.id;
+            return (
               <button
+                key={chip.id}
                 type="button"
-                aria-label="Clear transaction search"
-                className="admin-search-clear"
-                onClick={() => setSearch("")}
+                className={`admin-filter-chip${active ? " is-active" : ""}`}
+                aria-pressed={active}
+                onClick={() => setStatus(chip.id)}
               >
-                <X aria-hidden="true" size={14} />
+                <span>{chip.label}</span>
+                <span className="admin-filter-chip-count">{chip.count}</span>
               </button>
-            ) : null}
-          </div>
-        </Label>
-        <Label>
-          Status
-          <select
-            aria-label="Filter transactions by status"
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
-          >
-            <option value="all">All statuses</option>
-            {statusList.map((value) => (
-              <option key={value}>{value}</option>
-            ))}
-          </select>
-        </Label>
-        <Label>
-          Sort by
-          <select
-            aria-label="Sort transactions"
-            value={sortBy}
-            onChange={(event) => setSortBy(event.target.value as "newest" | "oldest" | "updated")}
-          >
-            <option value="newest">Newest created</option>
-            <option value="updated">Recently updated</option>
-            <option value="oldest">Oldest created</option>
-          </select>
-        </Label>
+            );
+          })}
+        </div>
+
+        <div className="admin-filter-row">
+          <Label>
+            Search transactions
+            <div className="admin-search-input-wrap">
+              <Search aria-hidden="true" className="admin-search-icon" />
+              <Input
+                aria-label="Search transactions"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="ID, buyer, seller, or item"
+                className="admin-search-input"
+              />
+              {search ? (
+                <button
+                  type="button"
+                  aria-label="Clear transaction search"
+                  className="admin-search-clear"
+                  onClick={() => setSearch("")}
+                >
+                  <X aria-hidden="true" size={14} />
+                </button>
+              ) : null}
+            </div>
+          </Label>
+          <Label>
+            Status
+            <select
+              aria-label="Filter transactions by status"
+              value={status}
+              onChange={(event) => setStatus(event.target.value)}
+            >
+              <option value="all">All statuses</option>
+              {statusList.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </Label>
+          <Label>
+            Sort by
+            <select
+              aria-label="Sort transactions"
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as "newest" | "oldest" | "updated")}
+            >
+              <option value="newest">Newest created</option>
+              <option value="updated">Recently updated</option>
+              <option value="oldest">Oldest created</option>
+            </select>
+          </Label>
+        </div>
       </div>
 
       <div className="admin-transaction-table-wrap">
