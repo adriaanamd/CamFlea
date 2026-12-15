@@ -13,4 +13,12 @@ describe("CamFlea accessibility foundation", () => {
     expect(css).toMatch(/Fraunces/i);
     expect(css).toMatch(/Epilogue/i);
   });
+
+  it("derives dark-mode accent and secondary foregrounds from program theme tokens", () => {
+    const css = readFileSync(path.resolve(process.cwd(), "src/styles.css"), "utf8");
+
+    expect(css).toMatch(/--secondary-foreground:\s*var\(--cf-green-deep\)/);
+    expect(css).toMatch(/--accent-foreground:\s*var\(--cf-green-deep\)/);
+    expect(css).toMatch(/\.dark \.auth-page \.back-link/);
+  });
 });
