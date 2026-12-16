@@ -381,3 +381,9 @@ export function BrowsePage({
     </div>
   );
 }
+
+const loadBrowseListings = () => camfleaApi.browseListings();
+
+export function BrowseMarketplacePage() {
+  return <BrowsePage loadListings={loadBrowseListings} />;
+}
