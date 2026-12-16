@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+﻿import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { createContext, useCallback, useContext, useEffect, type ReactNode } from "react";
 
 import {
   authClient,
@@ -45,45 +46,40 @@ async function loadMarketplaceData(): Promise<Bootstrap> {
 }
 
 export function MarketplaceDataProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<Bootstrap | null>(null);
-  const dataRef = useRef<Bootstrap | null>(null);
-  const requestRef = useRef<Promise<Bootstrap | null> | null>(null);
+  const queryClient = useQueryClient();
+  const queryKey = ["marketplace", "bootstrap"] as const;
+  const { data = null } = useQuery({ queryKey, queryFn: loadMarketplaceData, enabled: false });
 
-  const load = useCallback(async (force: boolean) => {
-    if (!force && dataRef.current) return dataRef.current;
-    if (requestRef.current) return requestRef.current;
-
-    const request = loadMarketplaceData()
-      .then((nextData) => {
-        dataRef.current = nextData;
-        setData(nextData);
-        return nextData;
-      })
-      .catch((error: unknown) => {
+  const load = useCallback(
+    async (force: boolean) => {
+      try {
+        return await queryClient.fetchQuery({
+          queryKey: ["marketplace", "bootstrap"],
+          queryFn: loadMarketplaceData,
+          staleTime: force ? 0 : Infinity,
+          retry: false,
+        });
+      } catch (error) {
         console.error("Unable to load marketplace data", error);
         return null;
-      })
-      .finally(() => {
-        requestRef.current = null;
-      });
-
-    requestRef.current = request;
-    return request;
-  }, []);
+      }
+    },
+    [queryClient],
+  );
 
   const ensureLoaded = useCallback(() => load(false), [load]);
   const refresh = useCallback(() => load(true), [load]);
 
   useEffect(() => {
     return authClient.onChange((event) => {
-      if (event === "SIGNED_OUT") {
-        dataRef.current = null;
-        setData(null);
-        return;
+      if (event === "SIGNED_OUT" || event === "SIGNED_IN") {
+        // Cancel first so an earlier account's in-flight response cannot refill the cache.
+        void queryClient.cancelQueries({ queryKey: ["marketplace", "bootstrap"] });
+        void queryClient.resetQueries({ queryKey: ["marketplace", "bootstrap"], exact: true });
       }
       if (event === "SIGNED_IN" || event === "USER_UPDATED") void refresh();
     });
-  }, [refresh]);
+  }, [queryClient, refresh]);
 
   useEffect(() => {
     if (!data?.userId) return;
@@ -103,8 +99,6 @@ export function MarketplaceDataProvider({ children }: { children: ReactNode }) {
 
 export function useMarketplaceData() {
   const context = useContext(MarketplaceDataContext);
-  if (!context) {
-    throw new Error("useMarketplaceData must be used inside MarketplaceDataProvider");
-  }
+  if (!context) throw new Error("useMarketplaceData must be used inside MarketplaceDataProvider");
   return context;
 }
