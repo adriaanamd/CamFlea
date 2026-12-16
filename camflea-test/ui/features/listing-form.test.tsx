@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { AccountStatusProvider } from "@/components/account-status-context";
+import { AccountStatusProvider } from "@/components/account/account-status-context";
 import { ListingForm } from "@/features/listings/listing-form";
 
 describe("ListingForm", () => {

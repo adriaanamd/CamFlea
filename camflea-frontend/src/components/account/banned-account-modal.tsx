@@ -1,10 +1,6 @@
 import { Ban } from "lucide-react";
 
-export function BannedAccountModal({
-  onSignOut,
-}: {
-  onSignOut: () => void | Promise<void>;
-}) {
+export function BannedAccountModal({ onSignOut }: { onSignOut: () => void | Promise<void> }) {
   return (
     <div className="banned-account-backdrop">
       <section

@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { BookOpen, GraduationCap, School, Send, UserRound } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
-import { FeedbackState } from "@/components/feedback-state";
+import { FeedbackState } from "@/components/feedback/feedback-state";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ListingCard } from "@/features/listings/listing-card";

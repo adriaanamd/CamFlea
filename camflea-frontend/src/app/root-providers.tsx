@@ -1,7 +1,7 @@
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { AppSessionProvider, PersistentAppShell } from "@/components/camflea-page-shell";
-import { MarketplaceDataProvider } from "@/components/marketplace-data-context";
+import { AppSessionProvider, PersistentAppShell } from "@/app/session/camflea-page-shell";
+import { MarketplaceDataProvider } from "@/app/marketplace-data/marketplace-data-context";
 
 export function RootProviders({
   queryClient,

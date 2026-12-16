@@ -1,6 +1,13 @@
 import type { ReactNode } from "react";
 
-import { AlertCircle, CheckCircle2, Inbox, LoaderCircle, LockKeyhole, PackageOpen } from "lucide-react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Inbox,
+  LoaderCircle,
+  LockKeyhole,
+  PackageOpen,
+} from "lucide-react";
 
 type FeedbackKind = "loading" | "empty" | "error" | "restricted" | "unavailable" | "success";
 
@@ -24,7 +31,11 @@ export function FeedbackState({ kind, title, copy, action }: FeedbackStateProps)
   const Icon = icons[kind];
 
   return (
-    <section className={`feedback-state feedback-state-${kind}`} role="status" aria-live={kind === "error" ? "assertive" : "polite"}>
+    <section
+      className={`feedback-state feedback-state-${kind}`}
+      role="status"
+      aria-live={kind === "error" ? "assertive" : "polite"}
+    >
       <span className="feedback-state-icon" aria-hidden="true">
         <Icon size={24} className={kind === "loading" ? "feedback-state-spinner" : undefined} />
       </span>

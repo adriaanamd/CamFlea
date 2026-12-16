@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { useOptionalAccountStatus } from "@/components/account-status-context";
+import { useOptionalAccountStatus } from "@/components/account/account-status-context";
 import { LISTING_CATEGORIES, LISTING_CONDITIONS } from "@/lib/domain/listings";
 import { listingInputSchema, type ListingInput } from "@/lib/validation/listing";
 import { MediaUploader } from "./media-uploader";

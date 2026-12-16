@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { createMemoryHistory, createRouter, RouterContextProvider } from "@tanstack/react-router";
 import { describe, expect, it, vi } from "vitest";
 
-import { NavBar } from "@/components/nav-bar";
+import { NavBar } from "@/components/shell/nav-bar";
 import { supabase } from "@/integrations/supabase/client";
 import { routeTree } from "@/routeTree.gen";
 

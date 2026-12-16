@@ -1,5 +1,8 @@
-import { EmptyState, Field, PageTitle, SignInPrompt } from "@/components/marketplace-page-parts";
-import { MfaSecurityPanel } from "@/components/mfa-auth";
+import { EmptyState } from "@/components/layout/empty-state";
+import { Field } from "@/components/layout/form-field";
+import { PageTitle } from "@/components/layout/page-title";
+import { SignInPrompt } from "@/components/layout/sign-in-prompt";
+import { MfaSecurityPanel } from "@/features/auth/mfa-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";

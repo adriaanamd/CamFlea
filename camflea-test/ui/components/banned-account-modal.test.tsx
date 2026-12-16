@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { BannedAccountModal } from "@/components/banned-account-modal";
+import { BannedAccountModal } from "@/components/account/banned-account-modal";
 
 describe("BannedAccountModal", () => {
   it("renders the blocking banned modal and signs out", async () => {

@@ -3,8 +3,9 @@
 The TanStack Start application is organized around marketplace capabilities in
 `src/features/`. Each feature owns its pages, components, and client-side rules.
 Route files define routing and metadata and delegate screens to a feature. Shared
-UI primitives live in `src/components/ui/`; application-wide providers and
-utilities live in `src/components/` and `src/lib/`.
+UI primitives live in `src/components/ui/`; other shared components are grouped
+by responsibility in `src/components/`. App-wide providers live in `src/app/`,
+and shared utilities live in `src/lib/`.
 
 Components use `src/lib/camflea-api.ts` and its transport for marketplace data.
 Database, storage, and RPC queries remain in domain-scoped Supabase Edge

@@ -24,7 +24,8 @@ export function AccountStatusBanner({
     >
       <strong>Account restricted</strong>
       <span>
-        You can browse listings, but you cannot post, message, or purchase. Restriction ends {expiry}.
+        You can browse listings, but you cannot post, message, or purchase. Restriction ends{" "}
+        {expiry}.
       </span>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, Image, Send, Smile, UserRound, X } from "lucide-react";
-import { useOptionalAccountStatus } from "@/components/account-status-context";
+import { useOptionalAccountStatus } from "@/components/account/account-status-context";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";

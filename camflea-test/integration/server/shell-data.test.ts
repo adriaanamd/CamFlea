@@ -6,7 +6,7 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: { functions: { invoke: invokeMock } },
 }));
 
-import { loadShellData } from "@/components/camflea-page-shell";
+import { loadShellData } from "@/app/session/camflea-page-shell";
 
 describe("loadShellData", () => {
   it("uses authoritative role checks from auth-session to show the admin shell", async () => {

@@ -1,7 +1,7 @@
 import { Check, Copy, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { StatusPill } from "@/components/status-pill";
+import { StatusPill } from "@/components/feedback/status-pill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type {

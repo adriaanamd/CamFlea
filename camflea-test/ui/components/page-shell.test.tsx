@@ -3,7 +3,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory, createRouter, RouterContextProvider } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { CamFleaPageShell, type ShellData } from "@/components/camflea-page-shell";
+import { CamFleaPageShell, type ShellData } from "@/app/session/camflea-page-shell";
 import { routeTree } from "@/routeTree.gen";
 
 const shellData: ShellData = {

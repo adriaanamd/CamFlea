@@ -12,8 +12,8 @@ import {
   X,
 } from "lucide-react";
 
-import { ConfirmAction } from "@/components/confirm-action";
-import { StatusPill } from "@/components/status-pill";
+import { ConfirmAction } from "@/components/feedback/confirm-action";
+import { StatusPill } from "@/components/feedback/status-pill";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";

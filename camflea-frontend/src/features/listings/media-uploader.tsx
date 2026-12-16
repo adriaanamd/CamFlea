@@ -1,7 +1,7 @@
 import { useRef, useState, type DragEvent } from "react";
 import { ImagePlus, X } from "lucide-react";
 
-import { ConfirmAction } from "@/components/confirm-action";
+import { ConfirmAction } from "@/components/feedback/confirm-action";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_PHOTOS = 5;

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { AccountStatusBanner } from "@/components/account-status-banner";
-import { NavBar } from "@/components/nav-bar";
-import { ProgramThemeProvider } from "@/components/program-theme-provider";
+import { AccountStatusBanner } from "@/components/account/account-status-banner";
+import { NavBar } from "@/components/shell/nav-bar";
+import { ProgramThemeProvider } from "@/components/theme/program-theme-provider";
 import type { AccountStatusSnapshot } from "@/lib/domain/account-status";
 
 type AppShellProps = {

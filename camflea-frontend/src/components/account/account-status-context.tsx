@@ -20,7 +20,9 @@ export function AccountStatusProvider({
   children: ReactNode;
 }) {
   return (
-    <AccountStatusContext.Provider value={{ ...value, canUseMarketplace: canUseMarketplace(value.status) }}>
+    <AccountStatusContext.Provider
+      value={{ ...value, canUseMarketplace: canUseMarketplace(value.status) }}
+    >
       {children}
     </AccountStatusContext.Provider>
   );

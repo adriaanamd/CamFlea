@@ -1,4 +1,4 @@
-import { useMarketplaceData } from "@/components/marketplace-data-context";
+import { useMarketplaceData } from "@/app/marketplace-data/marketplace-data-context";
 import { authClient, camfleaApi } from "@/lib/camflea-api";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";

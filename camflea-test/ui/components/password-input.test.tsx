@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { PasswordInput } from "@/components/password-input";
+import { PasswordInput } from "@/features/auth/password-input";
 
 describe("PasswordInput", () => {
   it("reveals and hides the password from an accessible toggle", () => {

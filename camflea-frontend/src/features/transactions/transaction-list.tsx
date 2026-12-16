@@ -1,6 +1,6 @@
-import { ConfirmAction } from "@/components/confirm-action";
-import { Field } from "@/components/marketplace-page-parts";
-import { StatusPill } from "@/components/status-pill";
+import { ConfirmAction } from "@/components/feedback/confirm-action";
+import { Field } from "@/components/layout/form-field";
+import { StatusPill } from "@/components/feedback/status-pill";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {

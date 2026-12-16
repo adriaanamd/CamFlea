@@ -66,7 +66,12 @@ export function ConfirmAction({
         ) : null}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Go back</AlertDialogCancel>
-          <Button type="button" variant="destructive" disabled={pending} onClick={() => void confirm()}>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={pending}
+            onClick={() => void confirm()}
+          >
             {pending ? "Working..." : confirmLabel}
           </Button>
         </AlertDialogFooter>

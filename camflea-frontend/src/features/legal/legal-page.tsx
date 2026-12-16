@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
-import { agreements } from "@/components/signup-agreements";
+import { agreements } from "@/features/legal/agreements";
 
 export type LegalDocument = (typeof agreements)[number]["key"];
 
@@ -27,7 +27,9 @@ export function LegalPage({ document }: { document: LegalDocument }) {
           <p
             key={index}
             className={
-              index === 0 ? "font-semibold text-foreground" : "leading-relaxed text-muted-foreground"
+              index === 0
+                ? "font-semibold text-foreground"
+                : "leading-relaxed text-muted-foreground"
             }
           >
             {line}

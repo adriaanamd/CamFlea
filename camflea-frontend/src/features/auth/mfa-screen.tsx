@@ -1,4 +1,4 @@
-import { MfaChallenge } from "@/components/mfa-auth";
+import { MfaChallenge } from "@/features/auth/mfa-auth";
 import { authClient } from "@/lib/camflea-api";
 import { toast } from "sonner";
 import type { useMarketplaceScreen } from "./use-marketplace-screen";

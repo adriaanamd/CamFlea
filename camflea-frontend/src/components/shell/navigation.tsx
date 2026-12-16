@@ -69,13 +69,21 @@ const adminGroups = [
 
 export function Navigation({ unreadCount, isStaff, isAdmin = false }: NavigationProps) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const isActiveRoute = (to: string) => (to === "/" || to === "/admin" ? pathname === to || pathname === `${to}/` : pathname.startsWith(to));
+  const isActiveRoute = (to: string) =>
+    to === "/" || to === "/admin"
+      ? pathname === to || pathname === `${to}/`
+      : pathname.startsWith(to);
 
   if (isAdmin) {
     return (
       <nav aria-label="Primary navigation" className="camflea-nav">
         {adminGroups.map((group) => (
-          <div key={group.label} className="camflea-nav-group" role="group" aria-label={group.label}>
+          <div
+            key={group.label}
+            className="camflea-nav-group"
+            role="group"
+            aria-label={group.label}
+          >
             <span className="camflea-nav-group-label" aria-hidden="true">
               {group.label}
             </span>

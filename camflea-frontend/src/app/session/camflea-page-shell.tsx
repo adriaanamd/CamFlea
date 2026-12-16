@@ -1,9 +1,17 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 
-import { AppShell } from "@/components/app-shell";
-import { AccountStatusProvider } from "@/components/account-status-context";
-import { BannedAccountModal } from "@/components/banned-account-modal";
+import { AppShell } from "@/components/shell/app-shell";
+import { AccountStatusProvider } from "@/components/account/account-status-context";
+import { BannedAccountModal } from "@/components/account/banned-account-modal";
 import { authClient, camfleaApi, resolvePhotoUrls } from "@/lib/camflea-api";
 import {
   effectiveAccountStatus,
@@ -67,7 +75,9 @@ export async function loadShellData(): Promise<ShellData> {
   return {
     user: {
       firstName: session.user.firstName,
-      ...(session.user.profileImage !== undefined ? { profileImage: session.user.profileImage } : {}),
+      ...(session.user.profileImage !== undefined
+        ? { profileImage: session.user.profileImage }
+        : {}),
       ...(session.user.program !== undefined ? { program: session.user.program } : {}),
     },
     unreadCount: session.unreadCount,
@@ -120,7 +130,11 @@ export function AppSessionProvider({
     };
   }, [refresh]);
 
-  return <AppSessionContext.Provider value={{ state, loadFailed }}>{children}</AppSessionContext.Provider>;
+  return (
+    <AppSessionContext.Provider value={{ state, loadFailed }}>
+      {children}
+    </AppSessionContext.Provider>
+  );
 }
 
 function useAppSession() {

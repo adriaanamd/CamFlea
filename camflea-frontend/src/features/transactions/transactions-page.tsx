@@ -1,4 +1,5 @@
-import { PageTitle, SignInPrompt } from "@/components/marketplace-page-parts";
+import { PageTitle } from "@/components/layout/page-title";
+import { SignInPrompt } from "@/components/layout/sign-in-prompt";
 import { MfaScreen } from "@/features/auth/mfa-screen";
 import { useMarketplaceScreen } from "@/features/auth/use-marketplace-screen";
 import { camfleaApi, type Transaction } from "@/lib/camflea-api";

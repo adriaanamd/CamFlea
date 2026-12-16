@@ -1,11 +1,11 @@
-import { ThemeSwitch } from "@/components/theme-switch";
+import { ThemeSwitch } from "@/components/theme/theme-switch";
 import { useState, type ReactNode } from "react";
 
 import { LogOut } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 
-import { ConfirmAction } from "@/components/confirm-action";
-import { Navigation } from "@/components/navigation";
+import { ConfirmAction } from "@/components/feedback/confirm-action";
+import { Navigation } from "@/components/shell/navigation";
 import { authClient } from "@/lib/camflea-api";
 
 export type NavBarProps = {
@@ -79,11 +79,17 @@ export function NavBar({ children, user, unreadCount, isStaff, isAdmin = false }
               confirmLabel="Log out"
               onConfirm={() => handleLogout()}
             >
-              <button type="button" className="camflea-nav-link camflea-logout" disabled={signingOut}>
+              <button
+                type="button"
+                className="camflea-nav-link camflea-logout"
+                disabled={signingOut}
+              >
                 <span className="camflea-nav-icon">
                   <LogOut aria-hidden="true" size={18} strokeWidth={1.8} />
                 </span>
-                <span className="camflea-nav-text">{signingOut ? "Logging out..." : "Log out"}</span>
+                <span className="camflea-nav-text">
+                  {signingOut ? "Logging out..." : "Log out"}
+                </span>
               </button>
             </ConfirmAction>
           ) : null}

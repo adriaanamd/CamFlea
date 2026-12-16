@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { StatusPill } from "@/components/status-pill";
+import { StatusPill } from "@/components/feedback/status-pill";
 import { formatListingPrice } from "@/features/listings/format-listing-price";
 import type { AdminListing } from "@/features/admin/workspace/admin-dashboard-data";
 import { resolvePhotoUrls } from "@/lib/camflea-api";

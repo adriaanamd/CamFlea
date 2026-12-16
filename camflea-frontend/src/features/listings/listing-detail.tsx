@@ -7,8 +7,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { camfleaApi, currentUserId, resolvePhotoUrls } from "@/lib/camflea-api";
-import { useOptionalAccountStatus } from "@/components/account-status-context";
-import { StatusPill } from "@/components/status-pill";
+import { useOptionalAccountStatus } from "@/components/account/account-status-context";
+import { StatusPill } from "@/components/feedback/status-pill";
 export function ListingDetail({
   listing,
   seller = "Campus student",

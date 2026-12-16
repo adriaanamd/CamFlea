@@ -1,4 +1,6 @@
-import { EmptyState, PageTitle, SignInPrompt } from "@/components/marketplace-page-parts";
+import { EmptyState } from "@/components/layout/empty-state";
+import { PageTitle } from "@/components/layout/page-title";
+import { SignInPrompt } from "@/components/layout/sign-in-prompt";
 import { MfaScreen } from "@/features/auth/mfa-screen";
 import { useMarketplaceScreen } from "@/features/auth/use-marketplace-screen";
 import { camfleaApi, type Notification } from "@/lib/camflea-api";
