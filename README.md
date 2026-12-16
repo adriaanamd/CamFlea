@@ -2,6 +2,8 @@
 
 React, TanStack Start, and Supabase.
 
+Frontend structure and contributor boundaries are documented in [Frontend architecture](camflea-frontend/docs/frontend-architecture.md).
+
 ## Running locally
 
 ```sh
