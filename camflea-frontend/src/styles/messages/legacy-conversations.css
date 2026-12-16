@@ -1,0 +1,125 @@
+.message-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 520px;
+  overflow: hidden;
+}
+
+.thread-list {
+  border-right: 1px solid var(--cf-border);
+  background: rgba(232, 245, 232, 0.55);
+}
+
+.thread-list-title,
+.thread-header {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 1rem;
+  border-bottom: 1px solid var(--cf-border);
+  color: var(--cf-green-deep);
+}
+
+.thread-list-title span {
+  margin-left: auto;
+  color: var(--cf-ink-muted);
+  font-size: 0.75rem;
+}
+
+.thread-entry {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-bottom: 1px solid rgba(198, 226, 199, 0.6);
+  background: transparent;
+  color: var(--cf-ink);
+  cursor: pointer;
+  text-align: left;
+}
+
+.thread-entry:hover,
+.thread-entry.selected {
+  background: var(--cf-panel, #fff);
+}
+
+.thread-entry span,
+.thread-header span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.thread-entry small,
+.thread-header small {
+  overflow: hidden;
+  color: var(--cf-ink-muted);
+  font-size: 0.68rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thread-panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.thread-header {
+  color: var(--cf-ink);
+}
+
+.message-stream {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.65rem;
+  overflow-y: auto;
+  padding: 1rem;
+  background: rgba(247, 251, 244, 0.62);
+}
+
+.message-bubble {
+  max-width: min(75%, 520px);
+  padding: 0.7rem 0.85rem;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--cf-panel, #fff);
+  color: var(--cf-ink);
+  box-shadow: 0 2px 8px rgba(25, 83, 37, 0.06);
+}
+
+.message-bubble.mine {
+  align-self: flex-end;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--cf-green);
+  color: #fff;
+}
+
+.message-bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.message-bubble small {
+  display: block;
+  margin-top: 0.35rem;
+  opacity: 0.7;
+  font-size: 0.65rem;
+}
+
+.message-composer,
+.message-seller-form {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.85rem;
+  border-top: 1px solid var(--cf-border);
+  background: var(--cf-panel, #fff);
+}
+
+.message-composer input,
+.message-seller-form input {
+  flex: 1;
+}

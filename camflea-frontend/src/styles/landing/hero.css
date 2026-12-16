@@ -1,0 +1,198 @@
+/* Hero Merchandising Bento Section */
+
+.landing-hero-section {
+  width: min(1360px, 100%);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 2.75rem) clamp(1rem, 4vw, 3rem) 1rem;
+}
+
+.landing-hero-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+  align-items: stretch;
+  gap: 1.25rem;
+}
+
+.landing-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.15rem;
+  padding: clamp(1.75rem, 4vw, 3rem);
+  border: 1px solid var(--cf-border);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at top right, rgba(6, 146, 16, 0.12), transparent 55%),
+    rgba(255, 255, 255, 0.88);
+  box-shadow: var(--cf-shadow);
+  text-align: left;
+}
+
+.landing-hero-eyebrow-row {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.landing-hero-eyebrow-row .eyebrow {
+  margin: 0;
+}
+
+.landing-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 999px;
+  background: var(--cf-green-wash);
+  color: var(--cf-green-deep);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.landing-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cf-green);
+  box-shadow: 0 0 0 3px rgba(6, 146, 16, 0.2);
+}
+
+.landing-hero h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.45rem, 5.2vw, 4.35rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+.landing-hero h1 em {
+  color: var(--cf-green);
+}
+
+.landing-lede {
+  max-width: 58ch;
+  margin: 0;
+  color: var(--cf-ink-muted);
+  font-size: clamp(0.98rem, 1.6vw, 1.1rem);
+  line-height: 1.65;
+}
+
+.landing-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.landing-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.landing-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cf-green);
+  box-shadow: 0 10px 24px rgba(6, 146, 16, 0.28);
+  color: #fff;
+  font-size: 0.98rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease;
+}
+
+.landing-cta:hover {
+  background: var(--cf-green-hover);
+  transform: translateY(-2px);
+}
+
+.landing-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.88rem 1.55rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 999px;
+  background: var(--cf-panel, #fff);
+  color: var(--cf-green-deep);
+  font-size: 0.95rem;
+  font-weight: 750;
+  text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.landing-cta-secondary:hover {
+  border-color: var(--cf-green);
+  background: var(--cf-green-wash);
+}
+
+.landing-note {
+  color: var(--cf-ink-muted);
+  font-size: 0.78rem;
+}
+
+.landing-trending-row {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--cf-border);
+}
+
+.landing-trending-label {
+  color: var(--cf-ink-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.landing-trending-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.landing-trending-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.68rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 999px;
+  background: var(--cf-surface);
+  color: var(--cf-ink);
+  font-size: 0.74rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.landing-trending-chip:hover {
+  border-color: var(--cf-green);
+  background: var(--cf-green-soft);
+  color: var(--cf-green-deep);
+}

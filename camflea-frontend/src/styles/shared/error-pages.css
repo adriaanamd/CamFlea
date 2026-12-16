@@ -1,0 +1,77 @@
+.camflea-standalone-state {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 1.25rem;
+  background: linear-gradient(135deg, var(--cf-green-wash), var(--cf-green-soft));
+}
+
+.camflea-state-card {
+  width: min(100%, 30rem);
+  padding: clamp(1.7rem, 5vw, 3rem);
+  border: 1px solid rgba(6, 146, 16, 0.16);
+  border-radius: 1.5rem;
+  background: var(--cf-panel, #fff);
+  box-shadow: 0 24px 60px rgba(31, 79, 39, 0.13);
+  text-align: center;
+}
+
+.camflea-state-card > img {
+  width: min(11rem, 70%);
+  height: auto;
+  margin: 0 auto 1.8rem;
+}
+
+.camflea-state-card h1 {
+  margin: 0.3rem 0 0.7rem;
+  color: var(--cf-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.4rem);
+}
+
+.camflea-state-card p {
+  margin: 0 auto 1.4rem;
+  max-width: 25rem;
+  color: var(--cf-ink-muted);
+}
+
+.camflea-state-code {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--cf-green);
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 12vw, 6rem);
+  line-height: 0.95;
+}
+
+.camflea-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.camflea-state-action {
+  display: inline-flex;
+  min-height: 2.7rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--cf-green);
+  border-radius: 0.75rem;
+  background: var(--cf-green);
+  color: #fff;
+  font-weight: 750;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.camflea-state-action:hover {
+  background: var(--cf-green-deep);
+}
+
+.camflea-state-action-secondary {
+  border-color: rgba(6, 146, 16, 0.26);
+  background: var(--cf-panel, #fff);
+  color: var(--cf-green-deep);
+}

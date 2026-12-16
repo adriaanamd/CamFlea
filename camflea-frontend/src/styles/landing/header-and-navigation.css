@@ -1,0 +1,302 @@
+/* Public landing page (the only page reachable without signing in, besides /auth). */
+
+.landing {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #e8f5e8 0%, #d4f3d4 100%);
+  color: var(--cf-ink);
+}
+
+.landing-topbar {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--cf-green-deep);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.76rem;
+}
+
+.landing-topbar-inner {
+  display: flex;
+  width: min(1360px, 100%);
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 auto;
+  padding: 0.35rem clamp(1rem, 4vw, 3rem);
+}
+
+.landing-topbar-perks,
+.landing-topbar-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.85rem;
+}
+
+.landing-topbar-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.landing-topbar-sep {
+  opacity: 0.45;
+}
+
+.landing-topbar-links a {
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.landing-topbar-links a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.landing-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--cf-green);
+  box-shadow: 0 6px 20px rgba(3, 83, 12, 0.22);
+}
+
+.landing-header-inner {
+  display: flex;
+  width: min(1360px, 100%);
+  min-height: 78px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin: 0 auto;
+  padding: 0.75rem clamp(1rem, 4vw, 3rem);
+}
+
+.landing-brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.65rem;
+  text-decoration: none;
+}
+
+.landing-brand img,
+.landing-header img {
+  display: block;
+  width: 132px;
+  height: auto;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
+}
+
+.landing-brand-tag {
+  padding: 0.22rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+}
+
+.landing-header-search {
+  position: relative;
+  display: flex;
+  flex: 1;
+  max-width: 660px;
+  min-width: 0;
+  align-items: center;
+  padding: 0.25rem 0.3rem 0.25rem 0.9rem;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  border-radius: 999px;
+  background: var(--cf-panel, #fff);
+  box-shadow: 0 8px 24px rgba(3, 60, 10, 0.18);
+  transition: box-shadow 180ms ease;
+}
+
+.landing-header-search:focus-within {
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.28),
+    0 8px 24px rgba(3, 60, 10, 0.24);
+}
+
+.landing-header-search-icon {
+  flex: none;
+  color: var(--cf-ink-muted);
+}
+
+.landing-header-search input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 0.65rem;
+  border: 0;
+  background: transparent;
+  color: var(--cf-ink);
+  font-size: 0.9rem;
+}
+
+.landing-header-search input:focus {
+  outline: none;
+}
+
+.landing-header-search-clear {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  margin-right: 0.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cf-green-wash);
+  color: var(--cf-ink-muted);
+  cursor: pointer;
+}
+
+.landing-header-search-clear:hover {
+  background: var(--cf-green-soft);
+  color: var(--cf-ink);
+}
+
+.landing-header-search-btn {
+  flex: none;
+  height: 36px;
+  padding: 0 1.15rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cf-green);
+  color: #fff;
+  font-size: 0.83rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.landing-header-search-btn:hover {
+  background: var(--cf-green-deep);
+}
+
+.landing-header-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.landing-sell-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.58rem 1.05rem;
+  border-radius: 999px;
+  background: var(--cf-panel, #fff);
+  color: var(--cf-green-deep);
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(2, 52, 9, 0.16);
+  transition:
+    transform 180ms ease,
+    background-color 180ms ease;
+}
+
+.landing-sell-btn:hover {
+  background: var(--cf-green-wash);
+  transform: translateY(-1px);
+}
+
+.landing-login {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.58rem 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 180ms ease;
+}
+
+.landing-login:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Department Category Navigation Ribbon */
+
+.landing-dept-bar {
+  border-bottom: 1px solid var(--cf-border);
+  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.84);
+  backdrop-filter: blur(12px);
+}
+
+.landing-dept-bar-inner {
+  display: flex;
+  width: min(1360px, 100%);
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 auto;
+  padding: 0.55rem clamp(1rem, 4vw, 3rem);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.landing-dept-bar-inner::-webkit-scrollbar {
+  display: none;
+}
+
+.landing-dept-pill {
+  display: inline-flex;
+  flex: none;
+  min-height: 36px;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cf-ink-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+}
+
+.landing-dept-pill:hover {
+  border-color: var(--cf-border);
+  background: var(--cf-green-wash);
+  color: var(--cf-green-deep);
+}
+
+.landing-dept-pill.is-active {
+  border-color: var(--cf-green);
+  background: var(--cf-green);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(6, 146, 16, 0.22);
+}
+
+.landing-dept-count {
+  display: inline-grid;
+  min-width: 1.35rem;
+  height: 1.25rem;
+  place-items: center;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--cf-green-soft);
+  color: var(--cf-green-deep);
+  font-size: 0.68rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.landing-dept-pill.is-active .landing-dept-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}

@@ -1,0 +1,126 @@
+.camflea-shell {
+  min-height: 100vh;
+}
+
+.camflea-header {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 78px;
+  padding: 0.8rem clamp(1rem, 3vw, 3rem);
+  border-bottom: 1px solid color-mix(in srgb, var(--cf-green-deep) 14%, transparent);
+  background: color-mix(in srgb, var(--cf-green-wash) 88%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.camflea-brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-width: 122px;
+}
+
+.camflea-brand img {
+  display: block;
+  width: 118px;
+  height: auto;
+}
+
+.camflea-nav {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.camflea-nav-group {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.camflea-nav-link,
+.camflea-login-link,
+.camflea-account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 42px;
+  border-radius: 999px;
+  color: var(--cf-ink-muted);
+  font-size: 0.84rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    background-color 320ms ease,
+    color 320ms ease,
+    transform 320ms ease;
+}
+
+.camflea-nav-link {
+  padding: 0.55rem 0.8rem;
+  white-space: nowrap;
+}
+
+.camflea-nav-link:hover,
+.camflea-nav-link.is-active,
+.camflea-login-link:hover,
+.camflea-account-chip:hover {
+  color: var(--cf-green-deep);
+  background: var(--cf-green-soft);
+}
+
+.camflea-nav-link:hover {
+  transform: translateY(-1px);
+}
+
+.camflea-nav-link-staff {
+  flex: none;
+  border: 1px solid var(--cf-border);
+}
+
+.camflea-nav-count {
+  display: inline-grid;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  place-items: center;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--cf-green);
+  color: var(--primary-foreground);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.camflea-header-account {
+  flex: none;
+}
+
+.camflea-login-link {
+  padding: 0.55rem 0.85rem;
+}
+
+.camflea-account-chip {
+  padding: 0.35rem 0.65rem 0.35rem 0.35rem;
+  background: var(--cf-surface);
+}
+
+.camflea-account-chip img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.camflea-main {
+  width: min(1320px, 100%);
+  margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3.75rem) clamp(1rem, 3vw, 3rem) 5rem;
+}

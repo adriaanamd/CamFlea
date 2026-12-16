@@ -1,0 +1,142 @@
+.page-heading,
+.content-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.45rem;
+  color: var(--cf-green-deep);
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+}
+
+.page-heading h1,
+.content-heading h1,
+.auth-card h1 {
+  margin: 0;
+  color: var(--cf-ink);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.45rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.page-heading h1 em {
+  color: var(--cf-green);
+  font-style: normal;
+}
+
+.page-intro,
+.muted-copy {
+  max-width: 52ch;
+  margin: 0.7rem 0 0;
+  color: var(--cf-ink-muted);
+  line-height: 1.55;
+}
+
+.category-strip {
+  display: flex;
+  gap: 0.45rem;
+  margin-bottom: 1.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.3rem;
+  scrollbar-width: none;
+}
+
+.category-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.category-chip {
+  display: inline-flex;
+  flex: none;
+  min-height: 38px;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 999px;
+  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.62);
+  color: var(--cf-ink-muted);
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.category-chip:hover,
+.category-chip.selected {
+  border-color: var(--cf-green);
+  background: var(--cf-green);
+  color: #fff;
+}
+
+.catalog-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.catalog-bar h2,
+.section-head h2,
+.form-section h2,
+.admin-reports h2 {
+  margin: 0;
+  color: var(--cf-ink);
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+}
+
+.catalog-bar span,
+.section-head p,
+.form-hint {
+  margin: 0.25rem 0 0;
+  color: var(--cf-ink-muted);
+  font-size: 0.78rem;
+}
+
+.catalog-tools {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.select-wrap {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.65rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 10px;
+  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.72);
+  color: var(--cf-ink-muted);
+}
+
+.select-wrap select,
+.native-select {
+  min-height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--cf-ink);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.select-wrap select:focus,
+.native-select:focus {
+  outline: 0;
+}
+
+.listing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1rem;
+}

@@ -1,0 +1,45 @@
+.messages-page {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1160px;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+}
+
+.messages-page .messages-page-heading {
+  flex: none;
+  margin-bottom: 0.85rem;
+}
+
+.messages-page .messages-page-heading h1 {
+  font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+  line-height: 1.05;
+}
+
+.messages-page .messages-page-heading .page-intro {
+  margin: 0.25rem 0 0;
+  color: var(--cf-ink-muted);
+  font-size: 0.88rem;
+}
+
+.messages-error-banner {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--cf-danger) 35%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--cf-danger) 10%, var(--cf-panel, #fff));
+  color: var(--cf-ink);
+  font-size: 0.85rem;
+}
+
+.messages-error-banner p {
+  margin: 0;
+}

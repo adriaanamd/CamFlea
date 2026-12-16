@@ -1,0 +1,211 @@
+/* Right Merchandising Column */
+
+.landing-merch-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.landing-spotlight-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.1rem;
+  padding: 1.4rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 24px;
+  background: var(--cf-panel, #fff);
+  box-shadow: var(--cf-shadow);
+}
+
+.landing-spotlight-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.landing-spotlight-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--cf-green-soft);
+  color: var(--cf-green-deep);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.landing-spotlight-body {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.landing-spotlight-visual {
+  display: grid;
+  width: 112px;
+  height: 112px;
+  place-items: center;
+  border: 1px solid var(--cf-border);
+  border-radius: 20px;
+  background: var(--cf-green-mist);
+  color: var(--cf-green-deep);
+}
+
+.landing-spotlight-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.landing-spotlight-category {
+  color: var(--cf-ink-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.landing-spotlight-info h2 {
+  margin: 0;
+  color: var(--cf-ink);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.landing-spotlight-price {
+  color: var(--cf-green-deep);
+  font-size: 1.45rem;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+.landing-spotlight-meetup {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.15rem 0 0;
+  color: var(--cf-ink-muted);
+  font-size: 0.78rem;
+}
+
+.landing-spotlight-meetup strong {
+  color: var(--cf-ink);
+}
+
+.landing-spotlight-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--cf-border);
+}
+
+.landing-spotlight-btn,
+.landing-spotlight-buy {
+  display: inline-flex;
+  flex: 1;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 750;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.landing-spotlight-btn {
+  border: 1px solid var(--cf-border);
+  background: var(--cf-surface);
+  color: var(--cf-ink);
+}
+
+.landing-spotlight-btn:hover {
+  border-color: var(--cf-green);
+  background: var(--cf-green-wash);
+}
+
+.landing-spotlight-buy {
+  border: 1px solid var(--cf-green);
+  background: var(--cf-green);
+  color: #fff;
+}
+
+.landing-spotlight-buy:hover {
+  background: var(--cf-green-hover);
+}
+
+.landing-promo-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.landing-promo-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 20px;
+  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.88);
+  box-shadow: var(--cf-shadow-soft);
+  color: var(--cf-ink);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.landing-promo-tile:hover {
+  border-color: var(--cf-green);
+  transform: translateY(-2px);
+  box-shadow: var(--cf-shadow);
+}
+
+.landing-promo-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--cf-green-soft);
+  color: var(--cf-green-deep);
+}
+
+.landing-promo-tile > div:nth-child(2) {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.landing-promo-tile strong {
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+
+.landing-promo-tile span {
+  color: var(--cf-ink-muted);
+  font-size: 0.73rem;
+  line-height: 1.35;
+}
+
+.landing-promo-arrow {
+  flex: none;
+  color: var(--cf-green-deep);
+}

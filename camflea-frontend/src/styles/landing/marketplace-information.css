@@ -1,0 +1,164 @@
+/* How Campus E-Commerce Works */
+
+.landing-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+}
+
+.landing-step-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 1.35rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 20px;
+  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.86);
+  box-shadow: var(--cf-shadow-soft);
+}
+
+.landing-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.landing-step-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--cf-green-soft);
+  color: var(--cf-green-deep);
+}
+
+.landing-step-number {
+  color: var(--cf-green-deep);
+  font-size: 0.68rem;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+}
+
+.landing-step-card h3 {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.landing-step-card p {
+  margin: 0;
+  color: var(--cf-ink-muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+/* Core Trust Features */
+
+.landing-features {
+  display: grid;
+  width: min(1360px, 100%);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.1rem;
+  margin: 0 auto;
+  padding: 0.5rem clamp(1rem, 4vw, 3rem) 2rem;
+}
+
+.landing-features article {
+  padding: 1.5rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 20px;
+  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.82);
+  box-shadow: var(--cf-shadow-soft);
+}
+
+.landing-features article > span {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--cf-green-soft);
+  color: var(--cf-green-deep);
+}
+
+.landing-features h2 {
+  margin: 0.9rem 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+.landing-features p {
+  margin: 0;
+  color: var(--cf-ink-muted);
+  line-height: 1.55;
+}
+
+/* Seller Merchandising Banner */
+
+.landing-seller-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1px solid var(--cf-border);
+  border-radius: 26px;
+  background: radial-gradient(circle at bottom left, rgba(6, 146, 16, 0.14), transparent 60%), #fff;
+  box-shadow: var(--cf-shadow);
+}
+
+.landing-seller-copy {
+  display: flex;
+  max-width: 60ch;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.landing-seller-copy h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3vw, 2.3rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.landing-seller-copy p {
+  margin: 0;
+  color: var(--cf-ink-muted);
+  line-height: 1.6;
+}
+
+.landing-seller-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.landing-seller-tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.7rem;
+  border-radius: 999px;
+  background: var(--cf-green-wash);
+  color: var(--cf-green-deep);
+  font-size: 0.76rem;
+  font-weight: 750;
+}
+
+.landing-seller-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.landing-seller-cta small {
+  color: var(--cf-ink-muted);
+  font-size: 0.75rem;
+}

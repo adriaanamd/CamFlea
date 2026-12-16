@@ -1,0 +1,60 @@
+@media (max-width: 1024px) {
+  .landing-hero-bento {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .landing-topbar-links {
+    display: none;
+  }
+
+  .landing-header-inner {
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .landing-header-search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .landing-brand-tag {
+    display: none;
+  }
+
+  .landing-promo-pair,
+  .landing-modal-panel,
+  .landing-modal-cta-group,
+  .landing-footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-spotlight-body {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .landing-spotlight-visual {
+    width: 84px;
+    height: 84px;
+  }
+
+  .landing-modal-media,
+  .landing-modal-img {
+    min-height: 240px;
+    max-height: 280px;
+  }
+
+  .landing-storefront-controls {
+    width: 100%;
+  }
+
+  .landing-control-field {
+    flex: 1 1 140px;
+  }
+}

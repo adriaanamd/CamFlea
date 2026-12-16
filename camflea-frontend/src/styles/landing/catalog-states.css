@@ -1,0 +1,106 @@
+/* Loading Skeletons & State Boxes */
+
+.landing-product-skeleton {
+  overflow: hidden;
+  border: 1px solid var(--cf-border);
+  border-radius: 22px;
+  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.85);
+}
+
+.landing-skeleton-media {
+  aspect-ratio: 4 / 3;
+  background: var(--cf-green-mist);
+  animation: camflea-pulse 1.4s ease-in-out infinite;
+}
+
+.landing-skeleton-body {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.1rem;
+}
+
+.landing-skeleton-line {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--cf-green-mist);
+  animation: camflea-pulse 1.4s ease-in-out infinite;
+}
+
+.landing-skeleton-short {
+  width: 45%;
+}
+
+.landing-skeleton-medium {
+  width: 70%;
+}
+
+@keyframes camflea-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.landing-state-box {
+  display: grid;
+  min-height: 240px;
+  place-items: center;
+  align-content: center;
+  gap: 0.65rem;
+  padding: 2.5rem 1.5rem;
+  border: 1px dashed var(--cf-border);
+  border-radius: 22px;
+  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.78);
+  text-align: center;
+}
+
+.landing-state-box h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+}
+
+.landing-state-box p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--cf-ink-muted);
+  line-height: 1.55;
+}
+
+.landing-load-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.75rem;
+  text-align: center;
+}
+
+.landing-load-more p {
+  margin: 0;
+  color: var(--cf-ink-muted);
+  font-size: 0.82rem;
+}
+
+.landing-load-more-btn {
+  padding: 0.75rem 1.65rem;
+  border: 1px solid var(--cf-green);
+  border-radius: 999px;
+  background: var(--cf-panel, #fff);
+  color: var(--cf-green-deep);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--cf-shadow-soft);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.landing-load-more-btn:hover {
+  background: var(--cf-green);
+  color: #fff;
+}

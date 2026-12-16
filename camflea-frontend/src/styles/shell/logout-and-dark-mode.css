@@ -1,0 +1,38 @@
+.camflea-logout {
+  width: 100%;
+  margin-top: 0.75rem;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --cf-panel: #192d22;
+  --cf-white: #192d22;
+  --cf-panel-rgb: 25, 45, 34;
+  --cf-surface: #15271c;
+  --cf-green-wash: #0d1e14;
+  --cf-green-soft: #233e2d;
+  --cf-green-mist: #25392d;
+  --cf-green-paper: #203b29;
+  --cf-ink: #edf8ef;
+  --cf-ink-muted: #b0cbb6;
+  --cf-border: #385340;
+  --secondary-foreground: var(--cf-green-deep);
+  --accent-foreground: var(--cf-green-deep);
+}
+
+.dark .bg-white {
+  background-color: var(--cf-panel);
+}
+
+.dark :is(.text-primary, .text-command, .eyebrow, .back-link) {
+  color: var(--cf-green-deep);
+}
+
+.dark :is(input, textarea, select) {
+  color-scheme: dark;
+}

@@ -1,0 +1,135 @@
+/* Storefront Section & Toolbar */
+
+.landing-storefront-section {
+  padding-top: 1rem;
+}
+
+.landing-storefront-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1rem;
+  padding: 1.35rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 22px;
+  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.9);
+  box-shadow: var(--cf-shadow-soft);
+}
+
+.landing-storefront-subtitle {
+  margin: 0.3rem 0 0;
+  color: var(--cf-ink-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.landing-storefront-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.landing-control-field {
+  display: flex;
+  min-width: 150px;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.landing-control-field label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--cf-ink-muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+.landing-control-field select {
+  min-height: 40px;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 11px;
+  background: var(--cf-panel, #fff);
+  color: var(--cf-ink);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.landing-reset-btn {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 11px;
+  background: var(--cf-green-wash);
+  color: var(--cf-green-deep);
+  font-size: 0.8rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.landing-reset-btn:hover {
+  border-color: var(--cf-green);
+  background: var(--cf-green-soft);
+}
+
+/* Campus Meet-up Strip */
+
+.landing-meetup-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 16px;
+  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.74);
+}
+
+.landing-meetup-strip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--cf-green-deep);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.landing-meetup-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.landing-meetup-chip {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 999px;
+  background: var(--cf-panel, #fff);
+  color: var(--cf-ink-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.landing-meetup-chip:hover {
+  border-color: var(--cf-green);
+  color: var(--cf-green-deep);
+}
+
+.landing-meetup-chip.is-active {
+  border-color: var(--cf-green);
+  background: var(--cf-green);
+  color: #fff;
+}

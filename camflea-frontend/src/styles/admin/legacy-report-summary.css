@@ -1,0 +1,41 @@
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.stat-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  padding: 1rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 15px;
+  background: var(--cf-panel, #fff);
+}
+
+.stat-card .stat-icon {
+  grid-row: span 2;
+}
+
+.stat-card > span:not(.stat-icon) {
+  color: var(--cf-ink-muted);
+  font-size: 0.72rem;
+}
+
+.stat-card strong {
+  font-size: 1.45rem;
+}
+
+.report-row {
+  justify-content: space-between;
+}
+
+.report-row p,
+.report-row small {
+  margin: 0.25rem 0 0;
+  color: var(--cf-ink-muted);
+  font-size: 0.72rem;
+}

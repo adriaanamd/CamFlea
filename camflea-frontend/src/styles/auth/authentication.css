@@ -1,0 +1,110 @@
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 2rem 1rem;
+  background: var(--cf-program-gradient, linear-gradient(135deg, #057a1a 0%, #069210 52%, #25b83b 100%));
+}
+
+.auth-frame {
+  width: min(100%, 470px);
+}
+
+.back-link,
+.dark .auth-page .back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link:hover,
+.dark .auth-page .back-link:hover {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-card {
+  padding: clamp(1.5rem, 5vw, 2.75rem);
+  border: 1px solid color-mix(in srgb, var(--cf-border) 60%, rgba(255, 255, 255, 0.28));
+  border-radius: 22px;
+  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.96);
+  box-shadow: 0 24px 70px rgba(2, 52, 9, 0.28);
+}
+
+.auth-logo {
+  width: 145px;
+  margin-bottom: 1.75rem;
+}
+
+.auth-card h1 {
+  font-size: clamp(2.1rem, 7vw, 3.2rem);
+}
+
+.auth-card .form-stack {
+  margin-top: 1.6rem;
+}
+
+.auth-security-panel {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.auth-security-panel h1 {
+  margin: 0;
+}
+
+.auth-security-icon {
+  display: inline-grid;
+  width: 2.65rem;
+  height: 2.65rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cf-green-soft);
+  color: var(--cf-green-deep);
+}
+
+.auth-security-section {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.auth-forgot,
+.auth-switch {
+  margin-top: 1rem;
+}
+
+.auth-forgot {
+  display: block;
+  margin-left: auto;
+}
+
+.text-command {
+  border: 0;
+  background: transparent;
+  color: var(--cf-green-deep);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.auth-switch {
+  color: var(--cf-ink-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.auth-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 1rem 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.75rem;
+}

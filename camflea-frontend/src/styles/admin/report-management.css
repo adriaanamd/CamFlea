@@ -1,0 +1,84 @@
+/* Redesigned Report Card */
+
+.admin-report-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.05rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 14px;
+  background: var(--cf-panel, #fff);
+  box-shadow: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.admin-report-card:hover {
+  border-color: color-mix(in srgb, var(--cf-green) 55%, var(--cf-border));
+  box-shadow: var(--cf-shadow-soft);
+}
+
+.admin-report-card.is-open {
+  border-left: 3px solid #f59e0b;
+}
+
+.admin-report-card-body {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-report-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.admin-report-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.admin-report-reason {
+  color: var(--cf-ink);
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.admin-report-details {
+  margin: 0;
+  color: var(--cf-ink-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.admin-report-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.85rem;
+  margin-top: 0.15rem;
+}
+
+.admin-report-target-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--cf-border) 70%, transparent);
+  border-radius: 8px;
+  background: var(--cf-surface);
+  color: var(--cf-ink-muted);
+  font-size: 0.76rem;
+}
+
+.admin-report-target-chip strong {
+  color: var(--cf-ink);
+}

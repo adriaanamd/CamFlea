@@ -1,0 +1,123 @@
+@custom-variant dark (&:is(.dark *));
+
+/* CamFlea palette: values traced to camflea-legacy/camflea-new-main. */
+
+:root {
+  --cf-green: #069210;
+  --cf-green-deep: #057a1a;
+  --cf-green-hover: #037a12;
+  --cf-green-wash: #e8f5e8;
+  --cf-green-soft: #d4f3d4;
+  --cf-green-mist: #d8f3d8;
+  --cf-green-paper: #dff4df;
+  --cf-ink: #15321d;
+  --cf-ink-muted: #52705a;
+  --cf-surface: #f7fbf4;
+  --cf-border: #c6e2c7;
+  --cf-danger: #a83c35;
+  --background: var(--cf-green-wash);
+  --foreground: var(--cf-ink);
+  --card: var(--cf-surface);
+  --card-foreground: var(--cf-ink);
+  --popover: var(--cf-surface);
+  --popover-foreground: var(--cf-ink);
+  --primary: var(--cf-green);
+  --primary-foreground: #ffffff;
+  --secondary: var(--cf-green-soft);
+  --secondary-foreground: var(--cf-green-deep);
+  --muted: var(--cf-green-mist);
+  --muted-foreground: var(--cf-ink-muted);
+  --accent: var(--cf-green-paper);
+  --accent-foreground: var(--cf-green-deep);
+  --destructive: var(--cf-danger);
+  --destructive-foreground: #ffffff;
+  --border: var(--cf-border);
+  --input: var(--cf-border);
+  --ring: var(--cf-green);
+  --radius: 1.25rem;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Epilogue", ui-sans-serif, sans-serif;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 10px);
+  --radius-md: calc(var(--radius) - 6px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+}
+
+* {
+  border-color: var(--border);
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  background: var(--background);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  text-rendering: optimizeLegibility;
+}
+
+body::before {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+
+a,
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--cf-green-hover);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--cf-green-soft);
+  color: var(--cf-green-deep);
+}

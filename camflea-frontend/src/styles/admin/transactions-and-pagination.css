@@ -1,0 +1,160 @@
+.admin-transaction-table-wrap {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--cf-border);
+  border-radius: 14px;
+  background: var(--cf-panel, #fff);
+}
+
+.admin-transaction-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.81rem;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.admin-transaction-table th,
+.admin-transaction-table td {
+  padding: 0.68rem 0.72rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--cf-border) 65%, transparent);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.admin-transaction-table tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--cf-surface) 45%, transparent);
+}
+
+.admin-transaction-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-transaction-table tbody tr:hover {
+  background: var(--cf-surface);
+}
+
+.admin-transaction-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--cf-surface);
+  border-bottom: 1px solid var(--cf-border);
+  color: var(--cf-ink-muted);
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-tx-id-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.admin-tx-id-cell code {
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  background: var(--cf-surface);
+  color: var(--cf-ink);
+  font-size: 0.78rem;
+}
+
+.admin-copy-id-btn {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cf-ink-muted);
+  cursor: pointer;
+}
+
+.admin-copy-id-btn:hover {
+  border-color: var(--cf-border);
+  background: var(--cf-green-wash);
+  color: var(--cf-green-deep);
+}
+
+.admin-tx-item-cell {
+  min-width: 11rem;
+  max-width: 18rem;
+  white-space: normal !important;
+}
+
+.admin-tx-item-cell strong {
+  display: block;
+  color: var(--cf-ink);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.admin-tx-item-cell small {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--cf-danger);
+  font-size: 0.74rem;
+}
+
+.admin-empty-card {
+  padding: 1.5rem;
+  color: var(--cf-ink-muted);
+  text-align: center;
+}
+
+.admin-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 12px;
+  background: var(--cf-surface);
+}
+
+.admin-pagination-summary {
+  margin: 0;
+  color: var(--cf-ink-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-pagination-summary strong {
+  color: var(--cf-ink);
+  font-weight: 700;
+}
+
+.admin-pagination-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.admin-pagination-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.admin-pagination-pages button.is-active {
+  border-color: var(--cf-green) !important;
+  background: var(--cf-green) !important;
+  color: #fff !important;
+  font-weight: 700;
+}
+
+.admin-pagination-ellipsis {
+  padding: 0 0.3rem;
+  color: var(--cf-ink-muted);
+  font-size: 0.85rem;
+  user-select: none;
+}

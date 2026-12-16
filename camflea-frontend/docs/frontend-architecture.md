@@ -18,9 +18,10 @@ feature can move to narrower queries when its endpoints and invalidation needs
 are clear. Local form, dialog, and presentation state belongs near the UI that
 uses it.
 
-`src/styles.css` imports the stylesheet parts in cascade order. The numbered
-parts preserve the existing order, including later overrides. When editing them,
-keep the order stable unless a visual change is intended.
+`src/styles.css` imports feature and shared styles in cascade order. Styles live
+in `src/styles/` under the feature or shared concern they serve. Some features
+appear more than once in the import list because later rules override earlier
+ones. Keep that order stable unless a visual change is intended.
 
 Frontend TypeScript, TSX, and CSS files must stay at or below 700 lines. The
 frontend lint command checks this limit, including generated files; regenerate or

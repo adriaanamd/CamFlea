@@ -1,0 +1,181 @@
+/* Legacy-parity CamFlea surface: green header, white marketplace rail, pale canvas. */
+
+:root {
+  --cf-green-dark: #046f12;
+  --cf-canvas: #e8f5e8;
+  --cf-white: #ffffff;
+  --cf-shadow: 0 16px 42px rgba(25, 83, 37, 0.1);
+  --cf-shadow-soft: 0 5px 18px rgba(25, 83, 37, 0.08);
+}
+
+body {
+  background: linear-gradient(135deg, #e8f5e8 0%, #d4f3d4 100%);
+}
+
+.camflea-shell {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #e8f5e8 0%, #d4f3d4 100%);
+}
+
+.camflea-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 84px;
+  padding: 0.75rem clamp(1rem, 4vw, 3rem);
+  border-bottom: 0;
+  background: var(--cf-green);
+  box-shadow: 0 5px 18px rgba(3, 83, 12, 0.22);
+  color: #fff;
+}
+
+.camflea-brand img {
+  width: 132px;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
+}
+
+.camflea-header-title {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-inline: clamp(0.5rem, 3vw, 2.5rem);
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.camflea-header-title strong {
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.camflea-header-account {
+  margin-left: auto;
+}
+
+.camflea-account-chip,
+.camflea-login-link {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.camflea-account-chip:hover,
+.camflea-login-link:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+.camflea-layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  width: min(1480px, 100%);
+  min-height: calc(100vh - 84px);
+  margin: 0 auto;
+}
+
+.camflea-sidebar {
+  position: sticky;
+  top: 84px;
+  display: flex;
+  min-height: calc(100vh - 84px);
+  flex-direction: column;
+  padding: 1.5rem 1rem;
+  border-right: 1px solid color-mix(in srgb, var(--cf-border) 65%, transparent);
+  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.73);
+  backdrop-filter: blur(12px);
+}
+
+.camflea-sidebar-label {
+  margin: 0 0 0.7rem 0.85rem;
+  color: var(--cf-ink-muted);
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.camflea-nav {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.camflea-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.camflea-nav-link {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 46px;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--cf-ink-muted);
+  font-size: 0.84rem;
+}
+
+.camflea-nav-link:hover,
+.camflea-nav-link.is-active {
+  transform: none;
+  border-color: color-mix(in srgb, var(--cf-green) 18%, transparent);
+  background: var(--cf-green-wash);
+  color: var(--cf-green-deep);
+}
+
+.camflea-nav-link.is-active {
+  box-shadow: inset 3px 0 0 var(--cf-green);
+  font-weight: 800;
+}
+
+.camflea-nav-link-staff {
+  margin-top: 0.4rem;
+}
+
+.camflea-sidebar-note {
+  display: flex;
+  margin-top: auto;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem;
+  border-radius: 15px;
+  background: var(--cf-green-soft);
+  color: var(--cf-green-deep);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.camflea-sidebar-note strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.camflea-sidebar-note span {
+  color: var(--cf-ink-muted);
+}
+
+.camflea-main {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  padding: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 4vw, 3.25rem) 5rem;
+}
+
+.camflea-loading {
+  display: grid;
+  min-height: 60vh;
+  place-items: center;
+  color: var(--cf-ink-muted);
+  font-size: 0.9rem;
+}
