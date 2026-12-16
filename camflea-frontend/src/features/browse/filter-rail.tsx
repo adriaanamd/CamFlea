@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -20,11 +20,11 @@ type FilterRailProps = {
   onCategoryChange: (value: string) => void;
   onConditionChange: (value: string) => void;
   onSortChange: (value: "recommended" | "newest" | "price-low" | "price-high") => void;
-  onAvailableOnlyChange?: (value: boolean) => void;
-  onMinPriceChange?: (value: number | null) => void;
-  onMaxPriceChange?: (value: number | null) => void;
-  onSchoolChange?: (value: string) => void;
-  onItemTypesChange?: (value: string[]) => void;
+  onAvailableOnlyChange?: ((value: boolean) => void) | undefined;
+  onMinPriceChange?: ((value: number | null) => void) | undefined;
+  onMaxPriceChange?: ((value: number | null) => void) | undefined;
+  onSchoolChange?: ((value: string) => void) | undefined;
+  onItemTypesChange?: ((value: string[]) => void) | undefined;
   onReset: () => void;
 };
 
