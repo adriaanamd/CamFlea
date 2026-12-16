@@ -1,0 +1,201 @@
+import type { ApiEndpointSpec } from "./api-docs-spec";
+
+export const endpoints6: ApiEndpointSpec[] = [
+  // ---- Profiles -----------------------------------------------------------
+  {
+    id: "profiles-lookup-get",
+    functionName: "profiles-lookup",
+    path: "/functions/v1/profiles-lookup",
+    method: "GET",
+    tag: "Profiles",
+    summary: "Batch-resolve student full names via query string",
+    description:
+      "Accepts up to 100 comma-separated user UUIDs and returns a `{ [userId]: fullName }` map.",
+    auth: "optional",
+    sourceFile: "camflea-supabase/functions/profiles-lookup/handler.ts",
+    rpcsAndTables: ["student_profiles"],
+    kind: "edge-function",
+    queryParams: [
+      {
+        name: "ids",
+        in: "query",
+        type: "string",
+        required: true,
+        description: "Comma-separated user UUIDs (max 100).",
+        example: "11111111-1111-4111-8111-111111111111",
+      },
+    ],
+    responses: [
+      {
+        status: 200,
+        description: "Map of user ID to display name",
+        example: { "11111111-1111-4111-8111-111111111111": "Ari Student" },
+      },
+    ],
+  },
+  {
+    id: "profiles-lookup-post",
+    functionName: "profiles-lookup",
+    path: "/functions/v1/profiles-lookup",
+    method: "POST",
+    tag: "Profiles",
+    summary: "Batch-resolve student full names via JSON body",
+    description:
+      "Accepts a JSON array of up to 100 user UUIDs and returns a `{ [userId]: fullName }` map.",
+    auth: "optional",
+    clientMethod: "camfleaApi.profileNames(ids)",
+    sourceFile: "camflea-supabase/functions/profiles-lookup/handler.ts",
+    rpcsAndTables: ["student_profiles"],
+    kind: "edge-function",
+    contentType: "application/json",
+    requestBody: {
+      required: true,
+      description: "Array of student UUIDs.",
+      contentType: "application/json",
+      fields: [
+        { name: "ids", type: "string[]", required: true, description: "Up to 100 user UUIDs." },
+      ],
+      example: { ids: ["11111111-1111-4111-8111-111111111111"] },
+    },
+    responses: [
+      {
+        status: 200,
+        description: "Map of user ID to display name",
+        example: { "11111111-1111-4111-8111-111111111111": "Ari Student" },
+      },
+    ],
+  },
+  {
+    id: "profiles-public-get",
+    functionName: "profiles-public-get",
+    path: "/functions/v1/profiles-public-get",
+    method: "GET",
+    tag: "Profiles",
+    summary: "Get a student's public profile and status-bucketed listings",
+    description:
+      "Fetches public profile fields (`user_id`, `first_name`, `last_name`, `school`, `program`, `year_level`, `profile_image`, `bio`) and listings grouped into `available`, `reserved`, and `sold` sections as permitted by RLS.",
+    auth: "authenticated",
+    clientMethod: "camfleaApi.publicStudentProfile(studentId)",
+    sourceFile: "camflea-supabase/functions/profiles-public-get/handler.ts",
+    rpcsAndTables: ["student_profiles", "marketplace_listings"],
+    kind: "edge-function",
+    queryParams: [
+      {
+        name: "id",
+        in: "query",
+        type: "string (uuid)",
+        required: true,
+        description: "Student UUID.",
+        example: "11111111-1111-4111-8111-111111111111",
+      },
+    ],
+    responses: [
+      {
+        status: 200,
+        description: "Public student profile and listings",
+        example: {
+          profile: {
+            user_id: "11111111-1111-4111-8111-111111111111",
+            first_name: "Ari",
+            last_name: "Student",
+            school: "Columban College",
+            program: "BSIT",
+            year_level: "3rd Year",
+            profile_image: null,
+            bio: "Selling engineering & CS books.",
+          },
+          listings: [],
+          listingSections: { available: [], reserved: [], sold: [] },
+        },
+      },
+      { status: 400, description: "Invalid student id", example: { error: "Invalid student id." } },
+    ],
+  },
+  {
+    id: "profiles-update-post",
+    functionName: "profiles-update",
+    path: "/functions/v1/profiles-update",
+    method: "POST",
+    tag: "Profiles",
+    summary: "Update own student profile and optional avatar photo",
+    description:
+      "Accepts `multipart/form-data` with profile text fields and an optional `photo` file (JPEG/PNG/WebP <= 5 MB) uploaded to `camflea-listings/<userId>/avatar/`. Cleans up the uploaded avatar if the DB update fails.",
+    auth: "authenticated",
+    clientMethod: "camfleaApi.updateOwnProfile(formData)",
+    sourceFile: "camflea-supabase/functions/profiles-update/index.ts",
+    rpcsAndTables: ["student_profiles", "storage:camflea-listings"],
+    kind: "edge-function",
+    contentType: "multipart/form-data",
+    requestBody: {
+      required: true,
+      description: "Multipart form fields for the student profile.",
+      contentType: "multipart/form-data",
+      fields: [
+        {
+          name: "first_name",
+          type: "string",
+          required: true,
+          description: "First name.",
+          constraints: "1..80 chars",
+        },
+        {
+          name: "last_name",
+          type: "string",
+          required: true,
+          description: "Last name.",
+          constraints: "1..80 chars",
+        },
+        {
+          name: "program",
+          type: "string",
+          required: false,
+          description: "Academic program.",
+          constraints: "max 160 chars",
+        },
+        {
+          name: "school",
+          type: "string",
+          required: false,
+          description: "Campus/school.",
+          constraints: "max 160 chars",
+        },
+        {
+          name: "year_level",
+          type: "string",
+          required: false,
+          description: "Year level.",
+          constraints: "max 80 chars",
+        },
+        {
+          name: "bio",
+          type: "string",
+          required: false,
+          description: "Profile bio.",
+          constraints: "max 1000 chars",
+        },
+        {
+          name: "photo",
+          type: "File (multipart)",
+          required: false,
+          description: "Optional JPEG/PNG/WebP avatar up to 5 MB.",
+        },
+      ],
+      example: {
+        first_name: "Ari",
+        last_name: "Student",
+        school: "Columban College",
+        program: "BSIT",
+        year_level: "3rd Year",
+        bio: "Campus seller",
+      },
+    },
+    responses: [
+      { status: 200, description: "Profile updated", example: { ok: true } },
+      {
+        status: 400,
+        description: "Validation or file upload error",
+        example: { error: "Choose a JPEG, PNG or WebP photo up to 5 MB." },
+      },
+    ],
+  },
+];
