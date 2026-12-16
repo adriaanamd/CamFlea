@@ -1,5 +1,5 @@
+import { AuthPage } from "@/features/auth/auth-page";
 import { createFileRoute } from "@tanstack/react-router";
-import { CamFleaApp } from "@/components/camflea-app";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -15,5 +15,5 @@ export const Route = createFileRoute("/auth")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => <CamFleaApp view="auth" />,
+  component: AuthPage,
 });

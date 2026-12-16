@@ -1,6 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { NotificationList, NotificationToolbar } from "@/components/camflea-app";
+import {
+  NotificationList,
+  NotificationToolbar,
+} from "@/features/notifications/notification-list";
 import type { Notification, Profile } from "@/lib/camflea-api";
 
 describe("notification toolbar", () => {
@@ -15,7 +18,9 @@ describe("notification toolbar", () => {
     expect(markAll).toHaveBeenCalledOnce();
 
     rerender(<NotificationToolbar unreadCount={0} onMarkAllRead={markAll} />);
-    expect(screen.queryByRole("button", { name: /mark all as read/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /mark all as read/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders read and unread notifications with sender details and handles click", () => {
@@ -58,7 +63,13 @@ describe("notification toolbar", () => {
       },
     };
 
-    render(<NotificationList notifications={notifications} profiles={profiles} onOpen={onOpen} />);
+    render(
+      <NotificationList
+        notifications={notifications}
+        profiles={profiles}
+        onOpen={onOpen}
+      />,
+    );
 
     const unreadBtn = screen.getByRole("button", {
       name: "Unread notification: Asheya sent you a message",

@@ -1,5 +1,5 @@
+import { ProfilePage } from "@/features/profiles/profile-page";
 import { createFileRoute } from "@tanstack/react-router";
-import { CamFleaApp } from "@/components/camflea-app";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -15,5 +15,5 @@ export const Route = createFileRoute("/profile")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => <CamFleaApp view="profile" />,
+  component: ProfilePage,
 });

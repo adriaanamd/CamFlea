@@ -1,15 +1,25 @@
-import { readFileSync } from "node:fs";
+﻿import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-
 import { describe, expect, it } from "vitest";
 
-const appPath = path.resolve(process.cwd(), "../camflea-frontend/src/components/camflea-app.tsx");
+const sourceRoot = path.resolve(process.cwd(), "src");
 
-describe("student profile REST projections", () => {
-  it("never requests the email column from the client-side profile table", () => {
-    const source = readFileSync(appPath, "utf8");
+function componentFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const name = path.join(directory, entry.name);
+    return entry.isDirectory()
+      ? componentFiles(name)
+      : name.endsWith(".tsx")
+        ? [name]
+        : [];
+  });
+}
 
-    expect(source).not.toMatch(/from\("student_profiles"\)\.select\("\*"\)/);
-    expect(source).not.toMatch(/select\("user_id, email,/);
+describe("student profile access", () => {
+  it("does not query student profiles directly from any component", () => {
+    for (const file of componentFiles(sourceRoot)) {
+      const source = readFileSync(file, "utf8");
+      expect(source, file).not.toMatch(/\.from\(["']student_profiles["']\)/);
+    }
   });
 });

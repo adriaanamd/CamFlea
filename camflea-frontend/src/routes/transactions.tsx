@@ -1,5 +1,5 @@
+import { TransactionsPage } from "@/features/transactions/transactions-page";
 import { createFileRoute } from "@tanstack/react-router";
-import { CamFleaApp } from "@/components/camflea-app";
 
 export const Route = createFileRoute("/transactions")({
   head: () => ({
@@ -18,5 +18,5 @@ export const Route = createFileRoute("/transactions")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => <CamFleaApp view="transactions" />,
+  component: TransactionsPage,
 });

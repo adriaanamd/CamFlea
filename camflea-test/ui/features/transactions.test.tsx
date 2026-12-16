@@ -1,8 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
-import { createMemoryHistory, createRouter, RouterContextProvider } from "@tanstack/react-router";
+import {
+  createMemoryHistory,
+  createRouter,
+  RouterContextProvider,
+} from "@tanstack/react-router";
 import { describe, expect, it, vi } from "vitest";
-import { TransactionList } from "@/components/camflea-app";
+import { TransactionList } from "@/features/transactions/transaction-list";
 import type { Listing, Profile, Transaction } from "@/lib/camflea-api";
 import { routeTree } from "@/routeTree.gen";
 
@@ -12,7 +16,9 @@ function renderWithRouter(ui: React.ReactElement) {
     context: { queryClient: new QueryClient() },
     history: createMemoryHistory({ initialEntries: ["/transactions"] }),
   });
-  return render(<RouterContextProvider router={router}>{ui}</RouterContextProvider>);
+  return render(
+    <RouterContextProvider router={router}>{ui}</RouterContextProvider>,
+  );
 }
 
 const listing: Listing = {
@@ -88,13 +94,17 @@ describe("TransactionList", () => {
 
     expect(screen.getByText("cart")).toBeInTheDocument();
     expect(screen.getByText("completed")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Request to buy" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Request to buy" }),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Request to buy" }));
     expect(onAction).toHaveBeenCalledWith(entries[0], "request");
 
     fireEvent.click(screen.getByText("Leave feedback"));
-    expect(screen.getByRole("button", { name: "Submit feedback" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Submit feedback" }),
+    ).toBeInTheDocument();
   });
 
   it("renders an empty state when no transactions exist", () => {
@@ -108,6 +118,8 @@ describe("TransactionList", () => {
         busy={false}
       />,
     );
-    expect(screen.getByText("No transactions in this section.")).toBeInTheDocument();
+    expect(
+      screen.getByText("No transactions in this section."),
+    ).toBeInTheDocument();
   });
 });
