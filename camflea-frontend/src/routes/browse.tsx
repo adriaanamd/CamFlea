@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { BrowsePage } from "@/features/browse/browse-page";
+import { BrowsePage } from "@/features/browse/catalog/browse-page";
 import { camfleaApi } from "@/lib/camflea-api";
 
 async function loadBrowseListings() {

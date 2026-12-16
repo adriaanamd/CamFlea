@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { browseCategories, browseConditions } from "@/features/browse/domain";
+import { browseCategories, browseConditions } from "@/features/browse/search/filter-listings";
 
 const categoryLabel = (value: string) => (value === "all" ? "All items" : value);
 

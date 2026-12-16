@@ -1,13 +1,23 @@
-import { MarketplaceHelp } from "./marketplace-help";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Search, X } from "lucide-react";
-import { toast } from "sonner";
-import type { Tables } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
-import { filterAndSortListings, type BrowseListing, type BrowseOptions } from "./domain";
-import { FilterRail } from "./filter-rail";
+import { FilterRail } from "@/features/browse/catalog/filter-rail";
+import { MarketplaceHelp } from "@/features/browse/catalog/marketplace-help";
+import {
+  filterAndSortListings,
+  type BrowseListing,
+  type BrowseOptions,
+} from "@/features/browse/search/filter-listings";
 import { ListingCard } from "@/features/listings/listing-card";
+import type { Tables } from "@/integrations/supabase/types";
 import { camfleaApi } from "@/lib/camflea-api";
+import { Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { toast } from "sonner";
+import {
+  BROWSE_FILTERS_KEY,
+  RECENT_SEARCHES_KEY,
+  readRecentSearches,
+  readStoredFilters,
+} from "./browse-preferences";
 
 type Listing = Tables<"marketplace_listings">;
 export type BrowsePageData = {
@@ -22,58 +32,7 @@ type BrowseProps = {
   stale?: boolean;
 };
 
-const RECENT_SEARCHES_KEY = "camflea.recent-searches";
-const BROWSE_FILTERS_KEY = "camflea.browse-filters";
 const PAGE_SIZE = 15;
-
-function readRecentSearches() {
-  if (typeof window === "undefined") return [];
-  try {
-    const value: unknown = JSON.parse(window.localStorage.getItem(RECENT_SEARCHES_KEY) ?? "[]");
-    return Array.isArray(value)
-      ? value.filter((item): item is string => typeof item === "string").slice(0, 5)
-      : [];
-  } catch {
-    return [];
-  }
-}
-
-function readStoredFilters(): Partial<BrowseOptions> {
-  if (typeof window === "undefined") return {};
-  try {
-    const value: unknown = JSON.parse(window.localStorage.getItem(BROWSE_FILTERS_KEY) ?? "{}");
-    if (!value || typeof value !== "object") return {};
-    const stored = value as Record<string, unknown>;
-    return {
-      query: typeof stored["query"] === "string" ? stored["query"].slice(0, 120) : "",
-      category: typeof stored["category"] === "string" ? stored["category"] : "all",
-      condition: typeof stored["condition"] === "string" ? stored["condition"] : "all",
-      sort:
-        stored["sort"] === "newest" ||
-        stored["sort"] === "price-low" ||
-        stored["sort"] === "price-high"
-          ? stored["sort"]
-          : stored["sort"] === "recommended"
-            ? stored["sort"]
-            : "recommended",
-      availableOnly: stored["availableOnly"] === true,
-      minPrice:
-        typeof stored["minPrice"] === "number" && Number.isFinite(stored["minPrice"])
-          ? stored["minPrice"]
-          : null,
-      maxPrice:
-        typeof stored["maxPrice"] === "number" && Number.isFinite(stored["maxPrice"])
-          ? stored["maxPrice"]
-          : null,
-      school: typeof stored["school"] === "string" ? stored["school"] : "all",
-      itemTypes: Array.isArray(stored["itemTypes"])
-        ? stored["itemTypes"].filter((item): item is string => typeof item === "string").slice(0, 7)
-        : [],
-    };
-  } catch {
-    return {};
-  }
-}
 
 export function BrowsePage({
   listings: initialListings = [],
@@ -360,7 +319,11 @@ export function BrowsePage({
           className="rounded-2xl border border-destructive/40 bg-card p-6 text-center text-card-foreground"
         >
           <p className="font-semibold">Could not load listings. {error}</p>
-          <Button type="button" className="mt-3 rounded-full" onClick={() => window.location.reload()}>
+          <Button
+            type="button"
+            className="mt-3 rounded-full"
+            onClick={() => window.location.reload()}
+          >
             Retry
           </Button>
         </div>

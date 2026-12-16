@@ -5,7 +5,7 @@ import { ConfirmAction } from "@/components/confirm-action";
 import { Button } from "@/components/ui/button";
 import { camfleaApi, resolvePhotoUrls, type Listing } from "@/lib/camflea-api";
 import type { ListingInput } from "@/lib/validation/listing";
-import { formatListingPrice } from "@/features/browse/domain";
+import { formatListingPrice } from "@/features/listings/format-listing-price";
 import { StatusPill } from "@/components/status-pill";
 import { ListingForm } from "./listing-form";
 

@@ -5,8 +5,8 @@ import { createMemoryHistory, createRouter, RouterContextProvider } from "@tanst
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { BrowsePage } from "@/features/browse/browse-page";
-import type { BrowsePageData } from "@/features/browse/browse-page";
+import { BrowsePage } from "@/features/browse/catalog/browse-page";
+import type { BrowsePageData } from "@/features/browse/catalog/browse-page";
 import { routeTree } from "@/routeTree.gen";
 
 function renderBrowsePage(element: ReactElement) {

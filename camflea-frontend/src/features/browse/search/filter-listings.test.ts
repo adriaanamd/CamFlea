@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { filterAndSortListings, type BrowseListing } from "./domain";
+import {
+  filterAndSortListings,
+  type BrowseListing,
+} from "@/features/browse/search/filter-listings";
 
 const listing = (overrides: Partial<BrowseListing> = {}): BrowseListing => ({
   id: overrides.id ?? "listing",

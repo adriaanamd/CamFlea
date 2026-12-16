@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ShoppingCart } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
 import { resolvePhotoUrls } from "@/lib/camflea-api";
-import { formatListingPrice } from "@/features/browse/domain";
+import { formatListingPrice } from "@/features/listings/format-listing-price";
 import { StatusPill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 

@@ -3,7 +3,7 @@ import "@testing-library/jest-dom/vitest";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { LandingPage, type LandingListing } from "@/features/browse/landing-page";
+import { LandingPage, type LandingListing } from "@/features/browse/landing/landing-page";
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ to, children, ...props }: { to: string; children: ReactNode }) => (

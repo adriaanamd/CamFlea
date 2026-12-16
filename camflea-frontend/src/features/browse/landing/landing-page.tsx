@@ -1,24 +1,16 @@
+import { LandingHero } from "@/features/browse/landing/landing-hero";
+import { LandingFooter, LandingInfo } from "@/features/browse/landing/landing-information";
 import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  Filter,
-  HandCoins,
-  MapPin,
-  Plus,
-  RotateCcw,
-  Search,
-  ShieldCheck,
-  ShoppingBag,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { Filter, MapPin, RotateCcw, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { ProductQuickViewModal, StorefrontProductCard } from "./landing-components";
-import { CATEGORY_META, loadLandingListings, type LandingListing } from "./landing-data";
-import { LandingHero } from "./landing-hero";
-import { LandingFooter, LandingInfo } from "./landing-info";
-export type { LandingListing } from "./landing-data";
+import { CATEGORY_META } from "./landing-categories";
+import { LandingHeader } from "./landing-header";
+import { loadLandingListings, type LandingListing } from "./landing-listings";
+import { StorefrontProductCard } from "./landing-product-card";
+import { ProductQuickViewModal } from "./landing-quick-view";
+export type { LandingListing } from "./landing-listings";
 
-import { filterAndSortListings } from "@/features/browse/domain";
+import { filterAndSortListings } from "@/features/browse/search/filter-listings";
 import { camfleaApi } from "@/lib/camflea-api";
 import { LISTING_CATEGORIES, LISTING_CONDITIONS } from "@/lib/domain/listings";
 
@@ -153,127 +145,20 @@ export function LandingPage({
         Skip to content
       </a>
 
-      {/* Top Campus E-Commerce Announcement & Utility Strip */}
-      <div className="landing-topbar">
-        <div className="landing-topbar-inner">
-          <div className="landing-topbar-perks">
-            <span className="landing-topbar-item">
-              <ShieldCheck size={14} aria-hidden="true" />
-              Verified Campus Community
-            </span>
-            <span className="landing-topbar-sep" aria-hidden="true">
-              ·
-            </span>
-            <span className="landing-topbar-item">
-              <MapPin size={14} aria-hidden="true" />
-              On-Campus Meet-up & Inspection
-            </span>
-            <span className="landing-topbar-sep" aria-hidden="true">
-              ·
-            </span>
-            <span className="landing-topbar-item">
-              <HandCoins size={14} aria-hidden="true" />
-              ₱0 Listing Fees
-            </span>
-          </div>
-          <div className="landing-topbar-links">
-            <a href="#landing-catalog">Browse Catalog</a>
-            <a href="#landing-categories">Departments</a>
-            <a href="#landing-how-it-works">How Buying Works</a>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Sticky Storefront Header */}
-      <header className="landing-header">
-        <div className="landing-header-inner">
-          <Link to="/" className="landing-brand" aria-label="CamFlea campus marketplace home">
-            <img src="/camflea-assets/logo-white.png" alt="CamFlea" />
-            <span className="landing-brand-tag">CAMPUS STORE</span>
-          </Link>
-
-          <form
-            className="landing-header-search"
-            role="search"
-            aria-label="Marketplace product search"
-            onSubmit={handleSearchSubmit}
-          >
-            <Search size={18} aria-hidden="true" className="landing-header-search-icon" />
-            <input
-              type="search"
-              role="searchbox"
-              aria-label="Search campus marketplace"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setVisibleCount(12);
-              }}
-              placeholder="Search textbooks, calculators, keyboards, jackets, or meet-up spots…"
-            />
-            {query ? (
-              <button
-                type="button"
-                className="landing-header-search-clear"
-                aria-label="Clear search query"
-                onClick={() => setQuery("")}
-              >
-                <X size={15} aria-hidden="true" />
-              </button>
-            ) : null}
-            <button type="submit" className="landing-header-search-btn">
-              Search
-            </button>
-          </form>
-
-          <div className="landing-header-actions">
-            <Link to="/auth" className="landing-sell-btn">
-              <Plus size={16} aria-hidden="true" />
-              <span>Sell an item</span>
-            </Link>
-            <Link to="/auth" className="landing-login">
-              Log in
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* E-Commerce Department Ribbon */}
-      <nav aria-label="Marketplace departments" className="landing-dept-bar">
-        <div className="landing-dept-bar-inner">
-          <button
-            type="button"
-            className={`landing-dept-pill ${category === "all" ? "is-active" : ""}`}
-            aria-pressed={category === "all"}
-            onClick={() => selectCategory("all")}
-          >
-            <ShoppingBag size={15} aria-hidden="true" />
-            <span>All Departments</span>
-            {!loading && listings.length > 0 ? (
-              <span className="landing-dept-count">{categoryCounts["all"]}</span>
-            ) : null}
-          </button>
-          {LISTING_CATEGORIES.map((cat) => {
-            const meta = CATEGORY_META[cat];
-            const Icon = meta.icon;
-            const active = category.toLowerCase() === cat.toLowerCase();
-            return (
-              <button
-                key={cat}
-                type="button"
-                className={`landing-dept-pill ${active ? "is-active" : ""}`}
-                aria-pressed={active}
-                onClick={() => selectCategory(cat)}
-              >
-                <Icon size={15} aria-hidden="true" />
-                <span>{cat}</span>
-                {!loading && (categoryCounts[cat] ?? 0) > 0 ? (
-                  <span className="landing-dept-count">{categoryCounts[cat]}</span>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      <LandingHeader
+        query={query}
+        category={category}
+        categoryCounts={categoryCounts}
+        listingCount={listings.length}
+        loading={loading}
+        onSearchChange={(value) => {
+          setQuery(value);
+          setVisibleCount(12);
+        }}
+        onClearSearch={() => setQuery("")}
+        onSearchSubmit={handleSearchSubmit}
+        onSelectCategory={selectCategory}
+      />
 
       <main id="landing-main">
         <LandingHero

@@ -1,6 +1,5 @@
-import { searchRank } from "./search";
-import { formatPeso } from "@/lib/camflea-workflow";
 import { LISTING_CATEGORIES, LISTING_CONDITIONS } from "@/lib/domain/listings";
+import { searchRank } from "./search-rank";
 
 export const browseCategories = LISTING_CATEGORIES;
 
@@ -53,16 +52,6 @@ function priceBounds(listing: BrowseListing): { min: number; max: number } | nul
   }
   if (listing.price == null) return null;
   return { min: listing.price, max: listing.price };
-}
-
-export function formatListingPrice(
-  listing: Pick<BrowseListing, "price_type" | "price" | "price_min" | "price_max">,
-) {
-  if (listing.price_type === "hidden") return "Price hidden";
-  if (listing.price_type === "range") {
-    return `${formatPeso(listing.price_min)} – ${formatPeso(listing.price_max)}`;
-  }
-  return formatPeso(listing.price);
 }
 
 export function filterAndSortListings<T extends BrowseListing>(

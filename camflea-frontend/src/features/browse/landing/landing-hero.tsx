@@ -9,15 +9,11 @@ import {
   ShoppingCart,
   Sparkles,
 } from "lucide-react";
+import { getCategoryMeta } from "./landing-categories";
+import { TRENDING_SEARCHES } from "./landing-content";
+import { splitDemoTitle, type LandingListing } from "./landing-listings";
 
-import { formatListingPrice } from "@/features/browse/domain";
-
-import {
-  TRENDING_SEARCHES,
-  getCategoryMeta,
-  splitDemoTitle,
-  type LandingListing,
-} from "./landing-data";
+import { formatListingPrice } from "@/features/listings/format-listing-price";
 
 export function LandingHero({
   loading,

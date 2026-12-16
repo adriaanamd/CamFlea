@@ -1,9 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, MessageCircle, Plus, SlidersHorizontal, Tag } from "lucide-react";
+import { features, transactionSteps } from "./landing-content";
 
 import { LISTING_CATEGORIES } from "@/lib/domain/listings";
-
-import { features, transactionSteps } from "./landing-data";
 
 export function LandingInfo() {
   return (

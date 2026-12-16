@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AdminListing, AdminUser } from "@/features/admin/workspace/admin-dashboard-data";
 import { AdminListingPreview } from "@/features/admin/listings/admin-listing-preview";
-import { formatListingPrice } from "@/features/browse/domain";
+import { formatListingPrice } from "@/features/listings/format-listing-price";
 import { resolvePhotoUrls } from "@/lib/camflea-api";
 
 type AdminItemAction = (action: () => Promise<unknown>, successMessage?: string) => Promise<void>;

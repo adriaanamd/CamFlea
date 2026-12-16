@@ -1,12 +1,12 @@
+import { formatListingPrice } from "@/features/listings/format-listing-price";
 import { describe, expect, it } from "vitest";
 
 import {
   browseCategories,
   browseConditions,
-  formatListingPrice,
   filterAndSortListings,
   type BrowseListing,
-} from "@/features/browse/domain";
+} from "@/features/browse/search/filter-listings";
 
 const listings: BrowseListing[] = [
   {

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ChevronLeft, ChevronRight, ImagePlus, MapPin, UserRound } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
-import { formatListingPrice } from "@/features/browse/domain";
+import { formatListingPrice } from "@/features/listings/format-listing-price";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
