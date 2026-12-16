@@ -2,9 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 
-import { AdminReportQueue } from "@/features/admin/report-queue";
-import type { ReportQueueRecord } from "@/features/admin/report-queue";
-import { listReportsForStaff, reviewReportForStaff } from "@/features/admin/report-actions.server";
+import { AdminReportQueue } from "@/features/admin/reports/report-queue";
+import type { ReportQueueRecord } from "@/features/admin/reports/report-queue";
+import { listReportsForStaff, reviewReportForStaff } from "@/features/admin/reports/report-actions.server";
 
 describe("listReportsForStaff", () => {
   it("rejects a student before querying report records", async () => {

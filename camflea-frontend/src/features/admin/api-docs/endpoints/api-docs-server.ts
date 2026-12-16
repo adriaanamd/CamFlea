@@ -1,6 +1,6 @@
-import type { ApiEndpointSpec } from "./api-docs-spec";
+import type { ApiEndpointSpec } from "../api-docs-types";
 
-export const endpoints9: ApiEndpointSpec[] = [
+export const serverEndpoints: ApiEndpointSpec[] = [
   // ---- Server Functions ---------------------------------------------------
   {
     id: "server-update-own-profile",

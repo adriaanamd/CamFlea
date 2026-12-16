@@ -2,13 +2,13 @@ import { ArrowRight, Check, Pin, ShieldCheck, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Card } from "@/components/ui/card";
-import { type AdminWorkspaceData } from "@/features/admin/admin-actions";
+import { type AdminWorkspaceData } from "@/features/admin/workspace/admin-actions";
 import {
   AdminAnalyticsChart,
   type AdminChartKind,
   type AdminChartLabelKind,
-} from "@/features/admin/admin-analytics-chart";
-import type { AdminDistribution } from "@/features/admin/admin-dashboard-data";
+} from "@/features/admin/overview/admin-analytics-chart";
+import type { AdminDistribution } from "@/features/admin/workspace/admin-dashboard-data";
 
 export function DashboardOverview({ data }: { data: AdminWorkspaceData }) {
   const { analytics } = data;

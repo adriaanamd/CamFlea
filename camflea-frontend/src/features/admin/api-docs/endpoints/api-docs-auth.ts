@@ -1,6 +1,6 @@
-import type { ApiEndpointSpec } from "./api-docs-spec";
+import type { ApiEndpointSpec } from "../api-docs-types";
 
-export const endpoints1: ApiEndpointSpec[] = [
+export const authEndpoints: ApiEndpointSpec[] = [
   // ---- Auth & Security ----------------------------------------------------
   {
     id: "auth-session-get",

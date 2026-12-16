@@ -10,7 +10,7 @@ import {
   reportQueuePageSize,
   reviewAdminReport,
   type ReportQueueFilters,
-} from "@/features/admin/report-actions";
+} from "@/features/admin/reports/report-actions";
 import type { Tables } from "@/integrations/supabase/types";
 
 export type ReportQueueRecord = Pick<

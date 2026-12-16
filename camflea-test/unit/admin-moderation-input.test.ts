@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminAccountStatusInputSchema, adminUserActionInputSchema } from "@/features/admin/admin-actions";
+import { adminAccountStatusInputSchema, adminUserActionInputSchema } from "@/features/admin/workspace/admin-actions";
 
 const userId = "00000000-0000-4000-8000-000000000001";
 

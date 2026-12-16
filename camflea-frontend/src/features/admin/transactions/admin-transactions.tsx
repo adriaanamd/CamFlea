@@ -8,7 +8,7 @@ import type {
   AdminListing,
   AdminTransaction,
   AdminUser,
-} from "@/features/admin/admin-dashboard-data";
+} from "@/features/admin/workspace/admin-dashboard-data";
 import { formatListingPrice } from "@/features/browse/domain";
 
 import {
@@ -16,7 +16,7 @@ import {
   AdminPagination,
   shortDate,
   usePagination,
-} from "./admin-pagination";
+} from "@/features/admin/shared/admin-pagination";
 function formatSnapshotPrice(transaction: AdminTransaction) {
   return formatListingPrice({
     price_type: transaction.price_type_snapshot ?? "hidden",

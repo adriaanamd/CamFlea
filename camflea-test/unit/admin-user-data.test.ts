@@ -1,4 +1,4 @@
-import type { AdminUser } from "@/features/admin/admin-dashboard-data";
+import type { AdminUser } from "@/features/admin/workspace/admin-dashboard-data";
 import { describe, expect, it } from "vitest";
 
 describe("admin user statistics", () => {

@@ -8,7 +8,7 @@ import {
   type AdminReport,
   type AdminTransaction,
   type AdminUser,
-} from "@/features/admin/admin-dashboard-data";
+} from "@/features/admin/workspace/admin-dashboard-data";
 
 const userId = z.string().uuid();
 const reason = z.string().trim().max(500).optional();

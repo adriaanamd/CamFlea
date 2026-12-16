@@ -1,77 +1,23 @@
-import { endpoints1 } from "./api-docs-auth";
-import { endpoints3 } from "./api-docs-listings";
-import { endpoints2 } from "./api-docs-marketplace";
-import { endpoints5 } from "./api-docs-messages";
-import { endpoints6 } from "./api-docs-profiles";
-import { endpoints8 } from "./api-docs-safety";
-import { endpoints9 } from "./api-docs-server";
-import { endpoints7 } from "./api-docs-storage";
-import { endpoints4 } from "./api-docs-transactions";
+import { authEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-auth";
+import { listingsEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-listings";
+import { marketplaceEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-marketplace";
+import { messagesEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-messages";
+import { profilesEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-profiles";
+import { safetyEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-safety";
+import { serverEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-server";
+import { storageEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-storage";
+import { transactionsEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-transactions";
 
-export type ApiMethod = "GET" | "POST";
-
-export type ApiAuthLevel = "public" | "optional" | "authenticated" | "staff" | "admin";
-
-export type ApiTag =
-  | "Auth & Security"
-  | "Marketplace & Feed"
-  | "Listings"
-  | "Transactions & Feedback"
-  | "Messages & Notifications"
-  | "Profiles"
-  | "Storage"
-  | "Trust, Safety & Admin"
-  | "Server Functions";
-
-export type ApiParamSpec = {
-  name: string;
-  in: "query";
-  type: string;
-  required: boolean;
-  description: string;
-  example?: string;
-  enumValues?: string[];
-};
-
-export type ApiFieldSpec = {
-  name: string;
-  type: string;
-  required: boolean;
-  description: string;
-  constraints?: string;
-};
-
-export type ApiResponseSpec = {
-  status: number;
-  description: string;
-  example?: unknown;
-};
-
-export type ApiEndpointSpec = {
-  id: string;
-  functionName: string;
-  path: string;
-  method: ApiMethod;
-  tag: ApiTag;
-  summary: string;
-  description: string;
-  auth: ApiAuthLevel;
-  mfaNote?: string;
-  clientMethod?: string;
-  sourceFile: string;
-  rpcsAndTables: string[];
-  kind: "edge-function" | "server-function";
-  contentType?: "application/json" | "multipart/form-data";
-  queryParams?: ApiParamSpec[];
-  requestBody?: {
-    required: boolean;
-    description: string;
-    contentType: "application/json" | "multipart/form-data";
-    fields: ApiFieldSpec[];
-    example: unknown;
-  };
-  responses: ApiResponseSpec[];
-};
+import type { ApiEndpointSpec, ApiTag } from "./api-docs-types";
+export type {
+  ApiMethod,
+  ApiAuthLevel,
+  ApiTag,
+  ApiParamSpec,
+  ApiFieldSpec,
+  ApiResponseSpec,
+  ApiEndpointSpec,
+} from "./api-docs-types";
 
 export const CAMFLEA_API_TAGS: { name: ApiTag; description: string }[] = [
   {
@@ -122,15 +68,15 @@ export const CAMFLEA_API_TAGS: { name: ApiTag; description: string }[] = [
 ];
 
 export const CAMFLEA_API_ENDPOINTS: ApiEndpointSpec[] = [
-  ...endpoints1,
-  ...endpoints2,
-  ...endpoints3,
-  ...endpoints4,
-  ...endpoints5,
-  ...endpoints6,
-  ...endpoints7,
-  ...endpoints8,
-  ...endpoints9,
+  ...authEndpoints,
+  ...marketplaceEndpoints,
+  ...listingsEndpoints,
+  ...transactionsEndpoints,
+  ...messagesEndpoints,
+  ...profilesEndpoints,
+  ...storageEndpoints,
+  ...safetyEndpoints,
+  ...serverEndpoints,
 ];
 
 export type OpenApiDocument = {

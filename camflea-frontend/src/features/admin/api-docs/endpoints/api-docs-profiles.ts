@@ -1,6 +1,6 @@
-import type { ApiEndpointSpec } from "./api-docs-spec";
+import type { ApiEndpointSpec } from "../api-docs-types";
 
-export const endpoints6: ApiEndpointSpec[] = [
+export const profilesEndpoints: ApiEndpointSpec[] = [
   // ---- Profiles -----------------------------------------------------------
   {
     id: "profiles-lookup-get",

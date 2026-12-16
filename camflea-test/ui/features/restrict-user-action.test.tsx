@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { RestrictUserAction } from "@/features/admin/restrict-user-action";
+import { RestrictUserAction } from "@/features/admin/users/restrict-user-action";
 import { Button } from "@/components/ui/button";
 
 describe("RestrictUserAction", () => {

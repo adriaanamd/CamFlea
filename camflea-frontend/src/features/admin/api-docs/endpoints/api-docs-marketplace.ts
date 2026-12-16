@@ -1,6 +1,6 @@
-import type { ApiEndpointSpec } from "./api-docs-spec";
+import type { ApiEndpointSpec } from "../api-docs-types";
 
-export const endpoints2: ApiEndpointSpec[] = [
+export const marketplaceEndpoints: ApiEndpointSpec[] = [
   // ---- Marketplace & Feed -------------------------------------------------
   {
     id: "marketplace-bootstrap-get",

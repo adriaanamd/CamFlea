@@ -1,6 +1,6 @@
-import type { ApiEndpointSpec } from "./api-docs-spec";
+import type { ApiEndpointSpec } from "../api-docs-types";
 
-export const endpoints7: ApiEndpointSpec[] = [
+export const storageEndpoints: ApiEndpointSpec[] = [
   // ---- Storage ------------------------------------------------------------
   {
     id: "storage-upload-urls-post",

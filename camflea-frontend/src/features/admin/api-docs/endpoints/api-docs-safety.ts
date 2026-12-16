@@ -1,6 +1,6 @@
-import type { ApiEndpointSpec } from "./api-docs-spec";
+import type { ApiEndpointSpec } from "../api-docs-types";
 
-export const endpoints8: ApiEndpointSpec[] = [
+export const safetyEndpoints: ApiEndpointSpec[] = [
   // ---- Trust, Safety & Admin ----------------------------------------------
   {
     id: "reports-submit-post",

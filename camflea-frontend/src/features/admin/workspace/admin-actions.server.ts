@@ -7,13 +7,13 @@ import {
   type AdminReport,
   type AdminTransaction,
   type AdminUser,
-} from "@/features/admin/admin-dashboard-data";
+} from "@/features/admin/workspace/admin-dashboard-data";
 import type {
   adminAccountStatusInputSchema,
   adminListingDeleteInputSchema,
   adminListingFlagsInputSchema,
   adminUserActionInputSchema,
-} from "@/features/admin/admin-actions";
+} from "@/features/admin/workspace/admin-actions";
 import type { z } from "zod";
 
 type AdminClient = SupabaseClient<Database>;

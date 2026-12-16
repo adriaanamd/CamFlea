@@ -2,15 +2,15 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { AdminDashboard } from "@/features/admin/admin-dashboard";
-import type { AdminWorkspaceData } from "@/features/admin/admin-actions";
+import { AdminDashboard } from "@/features/admin/workspace/admin-dashboard";
+import type { AdminWorkspaceData } from "@/features/admin/workspace/admin-actions";
 import {
   buildAdminAnalytics,
   type AdminListing,
   type AdminReport,
   type AdminTransaction,
   type AdminUser,
-} from "@/features/admin/admin-dashboard-data";
+} from "@/features/admin/workspace/admin-dashboard-data";
 
 const supabaseMocks = vi.hoisted(() => ({
   invoke: vi.fn(),

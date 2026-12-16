@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { AdminUserManagement } from "@/features/admin/admin-user-management";
-import type { AdminUser } from "@/features/admin/admin-dashboard-data";
+import { AdminUserManagement } from "@/features/admin/users/admin-user-management";
+import type { AdminUser } from "@/features/admin/workspace/admin-dashboard-data";
 
 const adminUserFixture: AdminUser = {
   user_id: "11111111-1111-4111-8111-111111111111",

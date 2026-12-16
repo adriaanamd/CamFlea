@@ -13,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { StatusPill } from "@/components/status-pill";
 import { formatListingPrice } from "@/features/browse/domain";
-import type { AdminListing } from "@/features/admin/admin-dashboard-data";
+import type { AdminListing } from "@/features/admin/workspace/admin-dashboard-data";
 import { resolvePhotoUrls } from "@/lib/camflea-api";
 
 export function AdminListingPreview({

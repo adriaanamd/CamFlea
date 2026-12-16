@@ -18,8 +18,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { AdminListing, AdminUser } from "@/features/admin/admin-dashboard-data";
-import { AdminListingPreview } from "@/features/admin/admin-listing-preview";
+import type { AdminListing, AdminUser } from "@/features/admin/workspace/admin-dashboard-data";
+import { AdminListingPreview } from "@/features/admin/listings/admin-listing-preview";
 import { formatListingPrice } from "@/features/browse/domain";
 import { resolvePhotoUrls } from "@/lib/camflea-api";
 

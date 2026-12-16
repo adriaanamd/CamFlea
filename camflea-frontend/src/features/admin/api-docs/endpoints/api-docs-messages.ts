@@ -1,6 +1,6 @@
-import type { ApiEndpointSpec } from "./api-docs-spec";
+import type { ApiEndpointSpec } from "../api-docs-types";
 
-export const endpoints5: ApiEndpointSpec[] = [
+export const messagesEndpoints: ApiEndpointSpec[] = [
   // ---- Messages & Notifications -------------------------------------------
   {
     id: "messages-list-get",

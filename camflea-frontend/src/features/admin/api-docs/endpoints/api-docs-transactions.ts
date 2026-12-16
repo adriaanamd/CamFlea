@@ -1,6 +1,6 @@
-import type { ApiEndpointSpec } from "./api-docs-spec";
+import type { ApiEndpointSpec } from "../api-docs-types";
 
-export const endpoints4: ApiEndpointSpec[] = [
+export const transactionsEndpoints: ApiEndpointSpec[] = [
   // ---- Transactions & Feedback --------------------------------------------
   {
     id: "transactions-cart-add-post",

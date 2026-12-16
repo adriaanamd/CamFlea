@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { canAccessReportQueue } from "@/features/admin/report-access";
-import { reportQueuePageSize, type ReportQueueFilters } from "@/features/admin/report-actions";
+import { canAccessReportQueue } from "@/features/admin/reports/report-access";
+import { reportQueuePageSize, type ReportQueueFilters } from "@/features/admin/reports/report-actions";
 
 const reportQueueProjection =
   "id, reason, details, status, created_at, listing_id, reported_user_id";

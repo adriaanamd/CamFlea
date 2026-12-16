@@ -19,8 +19,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { AdminListing, AdminReport, AdminUser } from "@/features/admin/admin-dashboard-data";
-import { AdminListingPreview } from "@/features/admin/admin-listing-preview";
+import type { AdminListing, AdminReport, AdminUser } from "@/features/admin/workspace/admin-dashboard-data";
+import { AdminListingPreview } from "@/features/admin/listings/admin-listing-preview";
 import { camfleaApi } from "@/lib/camflea-api";
 
 import {
@@ -28,7 +28,7 @@ import {
   AdminPagination,
   shortDate,
   usePagination,
-} from "./admin-pagination";
+} from "@/features/admin/shared/admin-pagination";
 type ReviewReport = (input: {
   id: string;
   status: "open" | "reviewed" | "dismissed";

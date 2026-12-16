@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canAccessReportQueue } from "@/features/admin/report-access";
+import { canAccessReportQueue } from "@/features/admin/reports/report-access";
 
 describe("admin report queue access", () => {
   it("allows only roles that the current report RLS policy authorizes", () => {

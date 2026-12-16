@@ -4,8 +4,8 @@ import {
   adminAccountStatusInputSchema,
   adminListingFlagsInputSchema,
   adminUserActionInputSchema,
-} from "@/features/admin/admin-actions";
-import { listAdminWorkspace, setAccountStatusForAdmin } from "@/features/admin/admin-actions.server";
+} from "@/features/admin/workspace/admin-actions";
+import { listAdminWorkspace, setAccountStatusForAdmin } from "@/features/admin/workspace/admin-actions.server";
 
 describe("listAdminWorkspace", () => {
   it("rejects a non-admin before loading admin data", async () => {

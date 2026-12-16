@@ -1,8 +1,8 @@
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
-import { DashboardOverview } from "./admin-overview";
-import { ReportsCenter } from "./admin-reports";
-import { TransactionMonitoring } from "./admin-transactions";
+import { DashboardOverview } from "@/features/admin/overview/admin-overview";
+import { ReportsCenter } from "@/features/admin/reports/admin-reports";
+import { TransactionMonitoring } from "@/features/admin/transactions/admin-transactions";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,10 +13,10 @@ import {
   adminWarnUser,
   loadAdminWorkspace,
   type AdminWorkspaceData,
-} from "@/features/admin/admin-actions";
-import { AdminItemManagement } from "@/features/admin/admin-item-management";
-import { AdminUserManagement } from "@/features/admin/admin-user-management";
-import { reviewAdminReport } from "@/features/admin/report-actions";
+} from "@/features/admin/workspace/admin-actions";
+import { AdminItemManagement } from "@/features/admin/listings/admin-item-management";
+import { AdminUserManagement } from "@/features/admin/users/admin-user-management";
+import { reviewAdminReport } from "@/features/admin/reports/report-actions";
 import { showSuccessToast } from "@/lib/notifications";
 
 export type AdminTab = "dashboard" | "users" | "items" | "transactions" | "reports";

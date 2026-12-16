@@ -20,8 +20,8 @@ import {
   buildCurlCommand,
   executeApiEndpoint,
   type ApiExecutionResult,
-} from "@/features/admin/api-docs-runner";
-import { type ApiAuthLevel, type ApiEndpointSpec } from "@/features/admin/api-docs-spec";
+} from "@/features/admin/api-docs/api-docs-runner";
+import { type ApiAuthLevel, type ApiEndpointSpec } from "@/features/admin/api-docs/api-docs-spec";
 
 const AUTH_META: Record<
   ApiAuthLevel,
