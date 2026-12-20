@@ -1,5 +1,11 @@
-import { TransactionsPage } from "@/features/transactions/transactions-page";
 import { createFileRoute } from "@tanstack/react-router";
+import { useMarketplaceScreen } from "@/app/session/use-marketplace-screen";
+import { TransactionsPage } from "@/pages/transactions";
+
+function TransactionsRoute() {
+  const screen = useMarketplaceScreen();
+  return <TransactionsPage screen={screen} />;
+}
 
 export const Route = createFileRoute("/transactions")({
   head: () => ({
@@ -18,5 +24,5 @@ export const Route = createFileRoute("/transactions")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: TransactionsPage,
+  component: TransactionsRoute,
 });

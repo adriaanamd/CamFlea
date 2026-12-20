@@ -1,16 +1,29 @@
+import { useState } from "react";
+import { Bell } from "lucide-react";
+import { toast } from "sonner";
+
+import type { Notification } from "@/entities/notification";
+import type { Profile } from "@/entities/student";
+import { MfaScreen, type MfaScreenState } from "@/features/email-mfa";
+import {
+  markAllNotificationsRead as markAllReadApi,
+  markNotificationRead as markReadApi,
+} from "@/features/manage-notifications";
 import { EmptyState } from "@/shared/ui/layout/empty-state";
 import { PageTitle } from "@/shared/ui/layout/page-title";
 import { SignInPrompt } from "@/shared/ui/layout/sign-in-prompt";
-import { MfaScreen } from "@/features/auth/mfa-screen";
-import { useMarketplaceScreen } from "@/features/auth/use-marketplace-screen";
-import { camfleaApi, type Notification } from "@/lib/camflea-api";
-import { Bell } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
 import { NotificationList, NotificationToolbar } from "@/widgets/notification-panel";
 
-export function NotificationsPage() {
-  const screen = useMarketplaceScreen();
+export type NotificationsPageScreen = MfaScreenState & {
+  data: {
+    userId: string | null;
+    notifications: Notification[];
+    profiles: Record<string, Profile>;
+  } | null;
+  navigate: (options: { to: "/auth" | "/messages" } | { to: "/listing/$listingId"; params: { listingId: string } }) => Promise<void> | void;
+};
+
+export function NotificationsPage({ screen }: { screen: NotificationsPageScreen }) {
   const { data, loadData, navigate, mfaChallengeId } = screen;
   const userId = data?.userId ?? null;
   const notifications = data?.notifications ?? [];
@@ -18,10 +31,13 @@ export function NotificationsPage() {
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const unreadCount = notifications.filter((notification) => !notification.is_read).length;
   const visibleNotifications =
-    filter === "unread" ? notifications.filter((notification) => !notification.is_read) : notifications;
+    filter === "unread"
+      ? notifications.filter((notification) => !notification.is_read)
+      : notifications;
+
   async function markNotificationRead(notification: Notification) {
     try {
-      await camfleaApi.markNotificationRead(notification.id);
+      await markReadApi(notification.id);
       await loadData();
     } catch {
       toast.error("Could not update notification status.");
@@ -30,7 +46,7 @@ export function NotificationsPage() {
 
   async function markAllNotificationsRead() {
     try {
-      await camfleaApi.markAllNotificationsRead();
+      await markAllReadApi();
       await loadData();
     } catch {
       toast.error("Could not mark notifications as read.");
@@ -40,7 +56,10 @@ export function NotificationsPage() {
   async function openNotification(notification: Notification) {
     await markNotificationRead(notification);
     if (notification.listing_id) {
-      await navigate({ to: "/listing/$listingId", params: { listingId: notification.listing_id } });
+      await navigate({
+        to: "/listing/$listingId",
+        params: { listingId: notification.listing_id },
+      });
     } else if (notification.kind.includes("message")) {
       await navigate({ to: "/messages" });
     }

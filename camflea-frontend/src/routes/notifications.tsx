@@ -1,5 +1,11 @@
-import { NotificationsPage } from "@/features/notifications/notifications-page";
 import { createFileRoute } from "@tanstack/react-router";
+import { useMarketplaceScreen } from "@/app/session/use-marketplace-screen";
+import { NotificationsPage } from "@/pages/notifications";
+
+function NotificationsRoute() {
+  const screen = useMarketplaceScreen();
+  return <NotificationsPage screen={screen} />;
+}
 
 export const Route = createFileRoute("/notifications")({
   head: () => ({
@@ -15,5 +21,5 @@ export const Route = createFileRoute("/notifications")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: NotificationsPage,
+  component: NotificationsRoute,
 });

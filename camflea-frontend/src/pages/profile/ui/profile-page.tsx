@@ -1,45 +1,56 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { CircleUserRound, Mail, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
+
+import type { Listing } from "@/entities/listing";
+import { formatStudentName, type Profile } from "@/entities/student";
+import { MfaScreen, MfaSecurityPanel, type MfaScreenState } from "@/features/email-mfa";
+import { updateOwnProfile } from "@/features/manage-profile";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
 import { EmptyState } from "@/shared/ui/layout/empty-state";
 import { Field } from "@/shared/ui/layout/form-field";
 import { PageTitle } from "@/shared/ui/layout/page-title";
 import { SignInPrompt } from "@/shared/ui/layout/sign-in-prompt";
-import { MfaSecurityPanel } from "@/features/auth/mfa-auth";
-import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Textarea } from "@/shared/ui/textarea";
-import { MfaScreen } from "@/features/auth/mfa-screen";
-import { useMarketplaceScreen } from "@/features/auth/use-marketplace-screen";
 import { OwnedListings } from "@/widgets/owned-listings";
-import { camfleaApi } from "@/lib/camflea-api";
-import { nameOf } from "@/lib/marketplace-format";
-import { CircleUserRound, Mail, ShieldCheck } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
-import { toast } from "sonner";
 
-export function ProfilePage() {
-  const screen = useMarketplaceScreen();
+export type ProfilePageScreen = MfaScreenState & {
+  data: {
+    userId: string | null;
+    profile: Profile | null;
+    listings: Listing[];
+  } | null;
+  navigate: (options: { to: "/auth" }) => Promise<void> | void;
+};
+
+export function ProfilePage({ screen }: { screen: ProfilePageScreen }) {
   const { data, loadData, navigate, mfaChallengeId } = screen;
   const userId = data?.userId ?? null;
   const profile = data?.profile ?? null;
   const listings = data?.listings ?? [];
   const [busy, setBusy] = useState(false);
   const [previewAvatar, setPreviewAvatar] = useState<string | null>(null);
+
   useEffect(() => {
     return () => {
       if (previewAvatar) URL.revokeObjectURL?.(previewAvatar);
     };
   }, [previewAvatar]);
+
   const avatarUrl =
     previewAvatar || profile?.profile_image || "/camflea-assets/avatar-placeholder.png";
   const ownedListings = listings.filter((item) => item.seller_id === userId);
   const activeOwnedCount = ownedListings.filter((item) => item.status !== "removed").length;
+
   async function updateProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!userId) return;
     const form = new FormData(event.currentTarget);
     try {
       setBusy(true);
-      await camfleaApi.updateOwnProfile(form);
+      await updateOwnProfile(form);
       setPreviewAvatar(null);
       toast.success("Profile saved");
       window.dispatchEvent(new Event("camflea-profile-updated"));
@@ -81,7 +92,7 @@ export function ProfilePage() {
                   <div className="profile-banner">
                     <img src={avatarUrl} alt="Profile" className="rounded-full object-cover" />
                     <div className="min-w-0">
-                      <strong>{nameOf(profile)}</strong>
+                      <strong>{formatStudentName(profile)}</strong>
                       <span>{profile.school || "School not added"}</span>
                     </div>
                     <span className="member-chip">

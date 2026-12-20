@@ -1,5 +1,11 @@
-import { ProfilePage } from "@/features/profiles/profile-page";
 import { createFileRoute } from "@tanstack/react-router";
+import { useMarketplaceScreen } from "@/app/session/use-marketplace-screen";
+import { ProfilePage } from "@/pages/profile";
+
+function ProfileRoute() {
+  const screen = useMarketplaceScreen();
+  return <ProfilePage screen={screen} />;
+}
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -15,5 +21,5 @@ export const Route = createFileRoute("/profile")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: ProfilePage,
+  component: ProfileRoute,
 });

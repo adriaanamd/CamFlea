@@ -1,21 +1,39 @@
-import { PageTitle } from "@/shared/ui/layout/page-title";
-import { SignInPrompt } from "@/shared/ui/layout/sign-in-prompt";
-import { MfaScreen } from "@/features/auth/mfa-screen";
-import { useMarketplaceScreen } from "@/features/auth/use-marketplace-screen";
-import { camfleaApi, type Transaction } from "@/lib/camflea-api";
-import { canTakeTransactionAction, type TransactionAction } from "@/lib/camflea-workflow";
 import { useState } from "react";
 import { toast } from "sonner";
+
+import type { Listing } from "@/entities/listing";
+import type { Profile } from "@/entities/student";
+import {
+  canTakeTransactionAction,
+  type Transaction,
+  type TransactionAction,
+  type TransactionStatus,
+} from "@/entities/transaction";
+import { MfaScreen, type MfaScreenState } from "@/features/email-mfa";
+import { requestPurchase } from "@/features/purchase-listing";
+import { transitionTransaction } from "@/features/transition-transaction";
+import { PageTitle } from "@/shared/ui/layout/page-title";
+import { SignInPrompt } from "@/shared/ui/layout/sign-in-prompt";
 import { TransactionList } from "@/widgets/transaction-dashboard";
 
-export function TransactionsPage() {
-  const screen = useMarketplaceScreen();
+export type TransactionsPageScreen = MfaScreenState & {
+  data: {
+    userId: string | null;
+    transactions: Transaction[];
+    listings: Listing[];
+    profiles: Record<string, Profile>;
+  } | null;
+  navigate: (options: { to: "/auth" }) => Promise<void> | void;
+};
+
+export function TransactionsPage({ screen }: { screen: TransactionsPageScreen }) {
   const { data, loadData, navigate, mfaChallengeId } = screen;
   const userId = data?.userId ?? null;
   const transactions = data?.transactions ?? [];
   const listings = data?.listings ?? [];
   const profiles = data?.profiles ?? {};
   const [busy, setBusy] = useState(false);
+
   async function transactionAction(
     transaction: Transaction,
     action: TransactionAction,
@@ -25,22 +43,17 @@ export function TransactionsPage() {
       toast.error("Sign in to continue");
       return;
     }
-    if (
-      !canTakeTransactionAction(
-        transaction.status as Parameters<typeof canTakeTransactionAction>[0],
-        action,
-      )
-    ) {
+    if (!canTakeTransactionAction(transaction.status as TransactionStatus, action)) {
       toast.error("That transaction step is no longer available");
       return;
     }
     setBusy(true);
     try {
       if (action === "request") {
-        await camfleaApi.requestPurchase(transaction.id);
+        await requestPurchase(transaction.id);
         toast.success("Purchase request sent to the seller");
       } else {
-        await camfleaApi.transitionTransaction(transaction.id, action, reason);
+        await transitionTransaction(transaction.id, action, reason);
         toast.success(action === "complete" ? "Sale completed" : "Transaction updated");
       }
     } catch (error) {
@@ -51,6 +64,20 @@ export function TransactionsPage() {
   }
 
   if (mfaChallengeId) return <MfaScreen screen={screen} />;
+  const cartEntries = transactions.filter(
+    (transaction) => transaction.buyer_id === userId && transaction.status === "cart",
+  );
+  const activeEntries = transactions.filter(
+    (transaction) =>
+      ["requested", "sent", "received"].includes(transaction.status) &&
+      (transaction.buyer_id === userId || transaction.seller_id === userId),
+  );
+  const completedEntries = transactions.filter(
+    (transaction) =>
+      transaction.status === "completed" &&
+      (transaction.buyer_id === userId || transaction.seller_id === userId),
+  );
+
   return (
     <div className="legacy-route-content">
       <div className="main-stage">
@@ -66,36 +93,13 @@ export function TransactionsPage() {
             <>
               <nav aria-label="Transaction sections" className="transaction-jump-strip">
                 <a href="#tx-cart" className="transaction-jump-pill">
-                  Cart (
-                  {
-                    transactions.filter(
-                      (transaction) =>
-                        transaction.buyer_id === userId && transaction.status === "cart",
-                    ).length
-                  }
-                  )
+                  Cart ({cartEntries.length})
                 </a>
                 <a href="#tx-active" className="transaction-jump-pill">
-                  Active (
-                  {
-                    transactions.filter(
-                      (transaction) =>
-                        ["requested", "sent", "received"].includes(transaction.status) &&
-                        (transaction.buyer_id === userId || transaction.seller_id === userId),
-                    ).length
-                  }
-                  )
+                  Active ({activeEntries.length})
                 </a>
                 <a href="#tx-completed" className="transaction-jump-pill">
-                  Completed (
-                  {
-                    transactions.filter(
-                      (transaction) =>
-                        transaction.status === "completed" &&
-                        (transaction.buyer_id === userId || transaction.seller_id === userId),
-                    ).length
-                  }
-                  )
+                  Completed ({completedEntries.length})
                 </a>
               </nav>
               <div id="tx-cart" className="transaction-sections">
@@ -104,20 +108,10 @@ export function TransactionsPage() {
                     <h2>Cart</h2>
                     <p>Items you’re thinking about</p>
                   </div>
-                  <span className="section-count">
-                    {
-                      transactions.filter(
-                        (transaction) =>
-                          transaction.buyer_id === userId && transaction.status === "cart",
-                      ).length
-                    }
-                  </span>
+                  <span className="section-count">{cartEntries.length}</span>
                 </div>
                 <TransactionList
-                  entries={transactions.filter(
-                    (transaction) =>
-                      transaction.buyer_id === userId && transaction.status === "cart",
-                  )}
+                  entries={cartEntries}
                   listings={listings}
                   profiles={profiles}
                   currentUser={userId}
@@ -131,22 +125,10 @@ export function TransactionsPage() {
                     <h2>Currently buying & selling</h2>
                     <p>Your active hand-offs</p>
                   </div>
-                  <span className="section-count">
-                    {
-                      transactions.filter(
-                        (transaction) =>
-                          ["requested", "sent", "received"].includes(transaction.status) &&
-                          (transaction.buyer_id === userId || transaction.seller_id === userId),
-                      ).length
-                    }
-                  </span>
+                  <span className="section-count">{activeEntries.length}</span>
                 </div>
                 <TransactionList
-                  entries={transactions.filter(
-                    (transaction) =>
-                      ["requested", "sent", "received"].includes(transaction.status) &&
-                      (transaction.buyer_id === userId || transaction.seller_id === userId),
-                  )}
+                  entries={activeEntries}
                   listings={listings}
                   profiles={profiles}
                   currentUser={userId}
@@ -160,22 +142,10 @@ export function TransactionsPage() {
                     <h2>Completed</h2>
                     <p>Good finds, good hand-offs</p>
                   </div>
-                  <span className="section-count">
-                    {
-                      transactions.filter(
-                        (transaction) =>
-                          transaction.status === "completed" &&
-                          (transaction.buyer_id === userId || transaction.seller_id === userId),
-                      ).length
-                    }
-                  </span>
+                  <span className="section-count">{completedEntries.length}</span>
                 </div>
                 <TransactionList
-                  entries={transactions.filter(
-                    (transaction) =>
-                      transaction.status === "completed" &&
-                      (transaction.buyer_id === userId || transaction.seller_id === userId),
-                  )}
+                  entries={completedEntries}
                   listings={listings}
                   profiles={profiles}
                   currentUser={userId}

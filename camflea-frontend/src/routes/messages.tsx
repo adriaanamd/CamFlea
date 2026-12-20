@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MessagePage } from "@/features/messages/message-page";
+import { MessagePage } from "@/pages/messages";
 
 export const Route = createFileRoute("/messages")({
   head: () => ({

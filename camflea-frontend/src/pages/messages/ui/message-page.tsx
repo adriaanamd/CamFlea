@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MessageSquare } from "lucide-react";
-import { useOptionalAccountStatus } from "@/entities/student/ui/account-status-context";
-import { Button } from "@/shared/ui/button";
-import { camfleaApi, currentUserId, subscribeToTables } from "@/lib/camflea-api";
-import type { Tables } from "@/integrations/supabase/types";
-import { listConversations, listThread, markThreadRead, sendMessage } from "./api";
-import { ConversationList, type Conversation } from "@/widgets/chat-panel";
-import { MessageThread } from "@/widgets/chat-panel";
-import { refreshOnMessageEvent } from "./realtime";
 
-type Message = Tables<"marketplace_messages">;
+import { listingApi } from "@/entities/listing";
+import { messageApi, refreshOnMessageEvent, type Message } from "@/entities/message";
+import { studentApi, useOptionalAccountStatus } from "@/entities/student";
+import { currentUserId } from "@/features/authentication";
+import { markThreadRead, sendMessage } from "@/features/send-message";
+import { subscribeToTables } from "@/shared/api/realtime";
+import { Button } from "@/shared/ui/button";
+import { ConversationList, MessageThread, type Conversation } from "@/widgets/chat-panel";
 
 export function MessagePage() {
   const accountStatus = useOptionalAccountStatus();
@@ -26,7 +25,7 @@ export function MessagePage() {
 
   const reload = useCallback(async () => {
     try {
-      const messages = await listConversations();
+      const messages = await messageApi.listConversations();
       setRows(messages);
       setError("");
     } catch {
@@ -116,7 +115,7 @@ export function MessagePage() {
 
   const refreshThread = useCallback(async () => {
     if (!selected || !userId) return;
-    const thread = await listThread(selected);
+    const thread = await messageApi.listThread(selected);
     const ids = new Set(thread.map((row) => row.id));
     setRows((current) => [...current.filter((row) => !ids.has(row.id)), ...thread]);
     const unread = thread.some((row) => row.recipient_id === userId && !row.is_read);
@@ -152,7 +151,7 @@ export function MessagePage() {
       (id) => id !== userId,
     );
     if (!ids.length) return;
-    void camfleaApi
+    void studentApi
       .profileNames(ids)
       .then(setProfiles)
       .catch(() => undefined);
@@ -163,7 +162,7 @@ export function MessagePage() {
       ...new Set(rows.map((row) => row.listing_id).filter((id): id is string => Boolean(id))),
     ];
     if (!ids.length) return;
-    void camfleaApi
+    void listingApi
       .listingTitles(ids)
       .then(setListingTitles)
       .catch(() => undefined);
