@@ -3,7 +3,7 @@ import { BadgeCheck, Eye, MapPin, Pin, ShoppingCart } from "lucide-react";
 import { getCategoryMeta } from "./landing-categories";
 import { splitDemoTitle, type LandingListing } from "./landing-listings";
 
-import { formatListingPrice } from "@/features/listings/format-listing-price";
+import { formatListingRowPrice as formatListingPrice } from "@/entities/listing";
 
 import { useListingPhotoUrl } from "./use-listing-photo-url";
 

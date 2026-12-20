@@ -9,7 +9,7 @@ import type {
   AdminTransaction,
   AdminUser,
 } from "@/features/admin/workspace/admin-dashboard-data";
-import { formatListingPrice } from "@/features/listings/format-listing-price";
+import { formatListingRowPrice as formatListingPrice } from "@/entities/listing";
 
 import {
   ADMIN_TABLE_PAGE_SIZE,

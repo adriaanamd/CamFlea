@@ -13,7 +13,7 @@ import { getCategoryMeta } from "./landing-categories";
 import { TRENDING_SEARCHES } from "./landing-content";
 import { splitDemoTitle, type LandingListing } from "./landing-listings";
 
-import { formatListingPrice } from "@/features/listings/format-listing-price";
+import { formatListingRowPrice as formatListingPrice } from "@/entities/listing";
 
 export function LandingHero({
   loading,

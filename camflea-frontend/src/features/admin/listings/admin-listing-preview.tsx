@@ -12,7 +12,7 @@ import {
 } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
 import { StatusPill } from "@/shared/ui/feedback/status-pill";
-import { formatListingPrice } from "@/features/listings/format-listing-price";
+import { formatListingRowPrice as formatListingPrice } from "@/entities/listing";
 import type { AdminListing } from "@/features/admin/workspace/admin-dashboard-data";
 import { resolvePhotoUrls } from "@/lib/camflea-api";
 
