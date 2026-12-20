@@ -1,9 +1,17 @@
 import { Label } from "@/components/ui/label";
 
-export function Field({ label, children }: { label: string; children: React.ReactNode }) {
+export function Field({
+  label,
+  htmlFor,
+  children,
+}: {
+  label: string;
+  htmlFor?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="field-wrap">
-      <Label>{label}</Label>
+      <Label {...(htmlFor ? { htmlFor } : {})}>{label}</Label>
       {children}
     </div>
   );

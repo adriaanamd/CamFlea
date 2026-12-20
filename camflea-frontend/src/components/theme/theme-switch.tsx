@@ -9,7 +9,7 @@ export function ThemeSwitch() {
   return (
     <button
       type="button"
-      className="rounded-full p-2 hover:bg-black/10"
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-black/10 sm:h-10 sm:w-10"
       aria-label="Dark mode"
       aria-pressed={dark}
       onClick={() => {
