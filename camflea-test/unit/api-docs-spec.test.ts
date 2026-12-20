@@ -7,10 +7,21 @@ import {
   buildOpenApiDocument,
   CAMFLEA_API_ENDPOINTS,
   CAMFLEA_API_TAGS,
-} from "@/features/admin-api-docs/api-docs-spec";
+} from "@/features/admin-api-docs";
 
 const functionsDir = path.resolve(process.cwd(), "../camflea-backend/supabase/functions");
-const camfleaApiPath = path.resolve(process.cwd(), "src/lib/camflea-api.ts");
+const srcRoot = path.resolve(process.cwd(), "src");
+
+function collectTsFiles(dir: string, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) collectTsFiles(full, out);
+    else if (/\.(ts|tsx)$/.test(entry.name) && !/\.test\.(ts|tsx)$/.test(entry.name)) {
+      out.push(full);
+    }
+  }
+  return out;
+}
 
 describe("CamFlea API docs OpenAPI specification", () => {
   it("documents every Supabase Edge Function directory on disk", () => {
@@ -29,16 +40,20 @@ describe("CamFlea API docs OpenAPI specification", () => {
     expect(missing).toEqual([]);
   });
 
-  it("documents every Edge Function invoked from camflea-api.ts", () => {
-    const source = readFileSync(camfleaApiPath, "utf8");
+  it("documents every Edge Function invoked from domain API modules across src/", () => {
     const invoked = new Set<string>();
     const pattern = /invokeFunction(?:<[\s\S]*?>)?\(\s*"([a-z0-9-]+)"/g;
-    for (const match of source.matchAll(pattern)) {
-      if (match[1]) invoked.add(match[1]);
+
+    for (const file of collectTsFiles(srcRoot)) {
+      const source = readFileSync(file, "utf8");
+      for (const match of source.matchAll(pattern)) {
+        if (match[1]) invoked.add(match[1]);
+      }
     }
 
     const documented = new Set(CAMFLEA_API_ENDPOINTS.map((ep) => ep.functionName));
     const missing = [...invoked].filter((name) => !documented.has(name));
+    expect(invoked.size).toBeGreaterThanOrEqual(20);
     expect(missing).toEqual([]);
   });
 
