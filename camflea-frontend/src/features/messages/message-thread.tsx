@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, Image, Send, Smile, UserRound, X } from "lucide-react";
+import { ArrowLeft, Camera, Image, Send, Smile, UserRound, X } from "lucide-react";
 import { useOptionalAccountStatus } from "@/components/account/account-status-context";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -30,6 +30,23 @@ function initials(value: string) {
     .map((part) => part[0])
     .join("")
     .toUpperCase();
+}
+
+function formatMessageTime(iso: string) {
+  const date = new Date(iso);
+  const now = new Date();
+  const sameDay =
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate();
+  return sameDay
+    ? new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" }).format(date)
+    : new Intl.DateTimeFormat("en", {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      }).format(date);
 }
 
 export function MessageThread({
@@ -68,6 +85,33 @@ export function MessageThread({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const composerRef = useRef<HTMLTextAreaElement>(null);
+  const lightboxCloseRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const scrollToBottom = () => {
+      const stream = streamRef.current;
+      if (stream) stream.scrollTop = stream.scrollHeight;
+    };
+    viewport.addEventListener("resize", scrollToBottom);
+    return () => viewport.removeEventListener("resize", scrollToBottom);
+  }, []);
+
+  useEffect(() => {
+    if (!lightboxUrl) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    lightboxCloseRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setLightboxUrl(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [lightboxUrl]);
 
   useEffect(() => {
     const previews = photos.map((photo) => URL.createObjectURL(photo));
@@ -101,7 +145,7 @@ export function MessageThread({
             type="button"
             variant="ghost"
             size="icon"
-            className="message-back-btn md:hidden"
+            className="message-back-btn min-[901px]:hidden"
             aria-label="Back to conversations"
             onClick={onBack}
           >
@@ -173,7 +217,7 @@ export function MessageThread({
                 ),
               )}
               <time dateTime={message.created_at} className="message-item-time">
-                {new Date(message.created_at).toLocaleString()}
+                {formatMessageTime(message.created_at)}
               </time>
             </article>
           );
@@ -252,6 +296,41 @@ export function MessageThread({
               />
             </label>
 
+            <label
+              className="message-attach-trigger min-[901px]:hidden"
+              title="Take a photo"
+              aria-disabled={busy || messageDisabled}
+            >
+              <Camera size={18} aria-hidden="true" />
+              <span className="sr-only">Take photo</span>
+              <input
+                type="file"
+                className="sr-only"
+                accept="image/jpeg,image/png,image/webp"
+                capture="environment"
+                disabled={busy || messageDisabled}
+                onChange={(event) => {
+                  const selected = Array.from(event.target.files ?? []);
+                  event.target.value = "";
+                  if (!selected.length) return;
+                  const next = [...photos, ...selected];
+                  if (
+                    next.length > 5 ||
+                    next.some(
+                      (file) =>
+                        file.size > 5 * 1024 * 1024 ||
+                        !["image/jpeg", "image/png", "image/webp"].includes(file.type),
+                    )
+                  ) {
+                    setError("Choose up to five JPEG, PNG or WebP photos, 5 MB each.");
+                    return;
+                  }
+                  setError("");
+                  setPhotos(next);
+                }}
+              />
+            </label>
+
             <Popover open={emojiOpen} onOpenChange={setEmojiOpen}>
               <PopoverTrigger asChild>
                 <Button
@@ -301,6 +380,14 @@ export function MessageThread({
             placeholder="Write a message..."
             disabled={messageDisabled || busy}
             rows={1}
+            onFocus={() => {
+              const stream = streamRef.current;
+              if (stream) {
+                window.setTimeout(() => {
+                  stream.scrollTop = stream.scrollHeight;
+                }, 150);
+              }
+            }}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey) {
                 event.preventDefault();
@@ -320,7 +407,7 @@ export function MessageThread({
           </Button>
         </form>
 
-        <p id="message-composer-help" className="message-composer-help">
+        <p id="message-composer-help" className="message-composer-help hidden sm:block">
           Enter to send · Shift+Enter for a new line · Up to 5 photos (5 MB each)
         </p>
 
@@ -361,17 +448,18 @@ export function MessageThread({
             aria-label="Message photo"
           >
             <button
+              ref={lightboxCloseRef}
               type="button"
-              className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-black/70 text-white"
+              className="absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-full bg-black/75 text-white hover:bg-black/90"
               onClick={() => setLightboxUrl(null)}
               aria-label="Close message photo"
             >
-              <X size={18} aria-hidden="true" />
+              <X size={20} aria-hidden="true" />
             </button>
             <img
               src={lightboxUrl}
               alt="Expanded message attachment"
-              className="max-h-[85vh] max-w-full rounded-lg object-contain"
+              className="max-h-[85dvh] max-w-full rounded-lg object-contain"
             />
           </section>
         </div>

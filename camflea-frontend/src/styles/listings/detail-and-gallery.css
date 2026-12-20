@@ -115,36 +115,6 @@
   gap: 0.6rem;
 }
 
-@media (max-width: 900px) {
-  .camflea-main:has(.messages-page) {
-    padding: 0.85rem 0.75rem calc(4.75rem + env(safe-area-inset-bottom));
-  }
-
-  .messages-page .messages-page-heading {
-    margin-bottom: 0.6rem;
-  }
-
-  .messages-page .messages-page-heading .page-intro {
-    display: none;
-  }
-}
-
-@media (max-width: 767px) {
-  .message-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .conversation-list-panel {
-    border-right: 0;
-  }
-}
-
-@media (max-width: 680px) {
-  .camflea-main:has(.messages-page) {
-    height: calc(100dvh - 72px);
-  }
-}
-
 .listing-thumb-strip {
   scrollbar-width: none;
 }

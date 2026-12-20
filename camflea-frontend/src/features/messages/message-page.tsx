@@ -140,12 +140,10 @@ export function MessagePage() {
   async function submit(body: string, photos?: File[] | File) {
     if (messagesDisabled || !selected) return;
     const files = photos ? (Array.isArray(photos) ? photos : [photos]) : undefined;
-    await sendMessage(
-      selected,
-      body,
-      conversation?.messages.find((row) => row.listing_id)?.listing_id ?? undefined,
-      files,
-    );
+    const activeListingId =
+      [...(conversation?.messages ?? [])].reverse().find((row) => row.listing_id)?.listing_id ??
+      undefined;
+    await sendMessage(selected, body, activeListingId, files);
     await reload();
   }
 
@@ -171,8 +169,13 @@ export function MessagePage() {
       .catch(() => undefined);
   }, [rows]);
 
+  const showingMobileThread = Boolean(mobileThread && conversation);
+
   return (
-    <section aria-labelledby="messages-page-title" className="messages-page content-view">
+    <section
+      aria-labelledby="messages-page-title"
+      className={`messages-page content-view${showingMobileThread ? " is-mobile-thread" : ""}`}
+    >
       <header className="page-heading content-heading messages-page-heading">
         <div>
           <p className="eyebrow">BETTER DEALS START WITH A NOTE</p>
@@ -194,7 +197,7 @@ export function MessagePage() {
         <div
           className={
             mobileThread && selected
-              ? "message-pane-slot hidden md:flex"
+              ? "message-pane-slot hidden min-[901px]:flex"
               : "message-pane-slot flex"
           }
         >
@@ -223,9 +226,9 @@ export function MessagePage() {
 
         <div
           className={
-            mobileThread && conversation
+            showingMobileThread
               ? "message-pane-slot flex"
-              : "message-pane-slot hidden md:flex"
+              : "message-pane-slot hidden min-[901px]:flex"
           }
         >
           {conversation ? (

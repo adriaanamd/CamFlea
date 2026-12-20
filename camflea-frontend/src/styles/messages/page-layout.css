@@ -42,4 +42,98 @@
 
 .messages-error-banner p {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .camflea-main:has(.messages-page) {
+    height: calc(100dvh - var(--cf-mobile-header-height));
+    padding: 0.6rem max(0.65rem, var(--cf-safe-right))
+      calc(var(--cf-mobile-nav-height) + var(--cf-safe-bottom) + 0.5rem)
+      max(0.65rem, var(--cf-safe-left));
+  }
+
+  .messages-page .messages-page-heading {
+    margin-bottom: 0.5rem;
+  }
+
+  .messages-page .messages-page-heading .page-intro {
+    display: none;
+  }
+
+  .messages-page.is-mobile-thread .messages-page-heading {
+    display: none;
+  }
+
+  .messages-error-banner {
+    flex-wrap: wrap;
+  }
+
+  .message-grid {
+    grid-template-columns: 1fr;
+    border-radius: 16px;
+  }
+
+  .conversation-list-panel {
+    border-right: 0;
+  }
+
+  .conversation-hide-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    opacity: 0.9;
+  }
+
+  .conversation-restore-btn {
+    min-height: 40px;
+    padding: 0.4rem 0.7rem;
+  }
+
+  .message-thread-header {
+    min-height: 58px;
+    padding: 0.5rem 0.65rem;
+  }
+
+  .message-back-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .message-thread-stream {
+    padding: 0.8rem 0.75rem;
+  }
+
+  .message-item {
+    max-width: 86%;
+  }
+
+  .message-composer-dock {
+    padding: 0.55rem 0.6rem;
+  }
+
+  .message-attach-trigger,
+  .message-emoji-trigger,
+  .message-send-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .message-compose textarea.message-compose-input {
+    min-height: 44px;
+    padding: 0.6rem 0.4rem;
+    font-size: 1rem;
+  }
+
+  .message-attachment-preview {
+    width: 54px;
+    height: 54px;
+  }
+
+  .message-attachment-remove {
+    width: 26px;
+    height: 26px;
+    top: 1px;
+    right: 1px;
+  }
 }
