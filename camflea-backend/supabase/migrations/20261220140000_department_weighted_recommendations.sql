@@ -254,3 +254,11 @@ SELECT jsonb_build_object(
   )
 );
 $function$;
+
+REVOKE ALL ON FUNCTION public.marketplace_department_code(TEXT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.marketplace_department_code(TEXT) TO anon, authenticated;
+
+REVOKE ALL ON FUNCTION public.marketplace_intelligence_signals() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.marketplace_intelligence_signals() TO anon, authenticated;
+
+COMMIT;
