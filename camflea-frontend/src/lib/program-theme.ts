@@ -9,16 +9,28 @@ export function getProgramTheme(program: string | null | undefined): ProgramThem
   if (departmentCode) return departmentCode.toLowerCase() as Exclude<ProgramTheme, "default">;
 
   if (
-    /COMPUTER SCIENCE|INFORMATION TECHNOLOGY|INFORMATION SYSTEMS|ENTERTAINMENT AND MULTIMEDIA COMPUTING/.test(
+    /COMPUTER SCIENCE|INFORMATION TECHNOLOGY|INFORMATION SYSTEMS|ENTERTAINMENT AND MULTIMEDIA COMPUTING|\b(BSCS|BSIT|BSIS|BSEMC)\b/.test(
       value,
     )
   ) {
     return "ccs";
   }
-  if (/ACCOUNTANCY|BUSINESS ADMINISTRATION|CUSTOMS ADMINISTRATION/.test(value)) return "cba";
-  if (/NURSING|MIDWIFERY/.test(value)) return "cahs";
-  if (/HOSPITALITY MANAGEMENT|TOURISM MANAGEMENT/.test(value)) return "chtm";
-  if (/COMMUNICATION|EDUCATION|PHYSICAL EDUCATION|TEACHER CERTIFICATE/.test(value)) return "ceas";
+  if (
+    /ACCOUNTANCY|BUSINESS ADMINISTRATION|CUSTOMS ADMINISTRATION|ACCOUNTING INFORMATION SYSTEM|\b(BSA|BSBA|BSCA|BSAIS)\b/.test(
+      value,
+    )
+  ) {
+    return "cba";
+  }
+  if (/\b(NURSING|MIDWIFERY|BSN|BSM)\b/.test(value)) return "cahs";
+  if (/HOSPITALITY MANAGEMENT|TOURISM MANAGEMENT|\b(BSHM|BSTM)\b/.test(value)) return "chtm";
+  if (
+    /COMMUNICATION|EDUCATION|PHYSICAL EDUCATION|TEACHER CERTIFICATE|\b(BEED|BSED|BPED|BACOMM|ABCOMM|TCP)\b/.test(
+      value,
+    )
+  ) {
+    return "ceas";
+  }
 
   return "default";
 }
