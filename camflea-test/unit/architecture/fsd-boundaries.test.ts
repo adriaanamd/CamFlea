@@ -96,6 +96,7 @@ function findFsdViolations() {
 // Temporary baseline exceptions being eliminated phase-by-phase during migration.
 const TEMP_LEGACY_UPWARD_EXCEPTIONS = new Set<string>([
   "features/auth/use-marketplace-screen.ts -> app/marketplace-data/marketplace-data-context.tsx",
+  "features/profiles/profile-page.tsx -> widgets/owned-listings/index.ts",
 ]);
 
 const TEMP_LEGACY_CROSS_SLICE_EXCEPTIONS = new Set<string>([
@@ -104,7 +105,6 @@ const TEMP_LEGACY_CROSS_SLICE_EXCEPTIONS = new Set<string>([
   "features/profiles/profile-page.tsx -> features/auth/mfa-auth.tsx",
   "features/profiles/profile-page.tsx -> features/auth/mfa-screen.tsx",
   "features/profiles/profile-page.tsx -> features/auth/use-marketplace-screen.ts",
-  "features/profiles/profile-page.tsx -> features/listings/owned-listings.tsx",
   "features/transactions/transactions-page.tsx -> features/auth/mfa-screen.tsx",
   "features/transactions/transactions-page.tsx -> features/auth/use-marketplace-screen.ts",
 ]);

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   listingInsertForOwner,
   listingMediaRowsForOwner,
-} from "@/features/listings/listing-actions";
+} from "@/features/create-listing";
 
 describe("listing server inputs", () => {
   it("binds seller identity to the authenticated owner and strips client ownership fields", () => {

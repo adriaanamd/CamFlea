@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Textarea } from "@/shared/ui/textarea";
 import { MfaScreen } from "@/features/auth/mfa-screen";
 import { useMarketplaceScreen } from "@/features/auth/use-marketplace-screen";
-import { OwnedListings } from "@/features/listings/owned-listings";
+import { OwnedListings } from "@/widgets/owned-listings";
 import { camfleaApi } from "@/lib/camflea-api";
 import { nameOf } from "@/lib/marketplace-format";
 import { CircleUserRound, Mail, ShieldCheck } from "lucide-react";

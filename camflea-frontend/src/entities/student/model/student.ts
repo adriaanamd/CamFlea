@@ -1,6 +1,6 @@
-import type { Listing } from "@/entities/listing";
 import type { Tables } from "@/shared/api/supabase/types";
 
+type ListingRow = Tables<"marketplace_listings">;
 export type Profile = Omit<Tables<"student_profiles">, "email">;
 
 export type PublicStudentProfile = Pick<
@@ -17,11 +17,11 @@ export type PublicStudentProfile = Pick<
 
 export type PublicStudentProfileResult = {
   profile: PublicStudentProfile | null;
-  listings: Listing[];
+  listings: ListingRow[];
   listingSections?: {
-    available: Listing[];
-    reserved: Listing[];
-    sold: Listing[];
+    available: ListingRow[];
+    reserved: ListingRow[];
+    sold: ListingRow[];
   };
 };
 

@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ConfirmAction } from "@/shared/ui/feedback/confirm-action";
+
+import { formatListingRowPrice, type Listing } from "@/entities/listing";
+import type { ListingInput } from "@/features/create-listing";
+import { editListing } from "@/features/edit-listing";
+import { ListingForm } from "@/features/listings/listing-form";
+import { removeListing } from "@/features/remove-listing";
+import { resolvePhotoUrls } from "@/shared/api/storage";
 import { Button } from "@/shared/ui/button";
-import { camfleaApi, resolvePhotoUrls, type Listing } from "@/lib/camflea-api";
-import type { ListingInput } from "@/lib/validation/listing";
-import { formatListingPrice } from "@/features/listings/format-listing-price";
+import { ConfirmAction } from "@/shared/ui/feedback/confirm-action";
 import { StatusPill } from "@/shared/ui/feedback/status-pill";
-import { ListingForm } from "./listing-form";
 
 export function OwnedListings({
   listings,
@@ -61,7 +64,7 @@ export function OwnedListings({
           onSave={(input, files) =>
             change(() => {
               const photos = item.photos.filter((_, i) => input.photos.includes(urls[i]!));
-              return camfleaApi.editListing(item.id, { ...input, photos }, files);
+              return editListing(item.id, { ...input, photos }, files);
             })
           }
         />
@@ -92,7 +95,7 @@ export function OwnedListings({
                 {item.title}
               </Link>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                <span>{formatListingPrice(item)}</span>
+                <span>{formatListingRowPrice(item)}</span>
                 <span aria-hidden="true">·</span>
                 <span className="capitalize">{item.condition}</span>
               </div>
@@ -123,7 +126,7 @@ export function OwnedListings({
                   <ConfirmAction
                     description={"Remove " + item.title + " from the marketplace?"}
                     confirmLabel="Remove listing"
-                    onConfirm={() => change(() => camfleaApi.removeListing(item.id))}
+                    onConfirm={() => change(() => removeListing(item.id))}
                   >
                     <Button variant="outline" size="sm" disabled={busy}>
                       Remove

@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory, createRouter, RouterContextProvider } from "@tanstack/react-router";
 import { describe, expect, it, vi } from "vitest";
-import { OwnedListings } from "@/features/listings/owned-listings";
+import { OwnedListings } from "@/widgets/owned-listings";
 import type { Listing } from "@/lib/camflea-api";
 import { routeTree } from "@/routeTree.gen";
 
