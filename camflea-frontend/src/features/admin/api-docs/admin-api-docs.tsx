@@ -233,8 +233,20 @@ export function AdminApiDocs({
               <Badge className="swagger-oas-badge">OAS 3.1.0</Badge>
               <Badge variant="outline">v{openApiDoc.info.version}</Badge>
               <span className="swagger-server-pill">
-                <Server aria-hidden="true" size={13} />
-                <code>{baseUrl}</code>
+                <Server aria-hidden="true" size={13} className="shrink-0" />
+                <code title={baseUrl}>{baseUrl}</code>
+                <button
+                  type="button"
+                  className="swagger-server-copy"
+                  aria-label="Copy base URL"
+                  onClick={() => void copyText("server-url", baseUrl)}
+                >
+                  {copiedKey === "server-url" ? (
+                    <Check aria-hidden="true" size={13} />
+                  ) : (
+                    <Copy aria-hidden="true" size={13} />
+                  )}
+                </button>
               </span>
             </div>
             <h2>{openApiDoc.info.title}</h2>

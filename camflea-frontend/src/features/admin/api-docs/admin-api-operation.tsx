@@ -206,14 +206,14 @@ export function SwaggerOperationRow({
                   <tbody>
                     {endpoint.queryParams.map((param) => (
                       <tr key={param.name}>
-                        <td>
+                        <td data-label="Name">
                           <code>{param.name}</code>
                           {param.required ? (
                             <span className="swagger-required-tag">* required</span>
                           ) : null}
                           <div className="swagger-param-in">in: {param.in}</div>
                         </td>
-                        <td>
+                        <td data-label="Type">
                           <code>{param.type}</code>
                           {param.enumValues ? (
                             <div className="swagger-enum-list">
@@ -221,7 +221,7 @@ export function SwaggerOperationRow({
                             </div>
                           ) : null}
                         </td>
-                        <td>
+                        <td data-label="Description">
                           <p>{param.description}</p>
                           {tryOutOpen ? (
                             <div className="swagger-try-input-wrap">
@@ -282,19 +282,19 @@ export function SwaggerOperationRow({
                     <tbody>
                       {endpoint.requestBody.fields.map((field) => (
                         <tr key={field.name}>
-                          <td>
+                          <td data-label="Field">
                             <code>{field.name}</code>
                             {field.required ? (
                               <span className="swagger-required-tag">* required</span>
                             ) : null}
                           </td>
-                          <td>
+                          <td data-label="Type">
                             <code>{field.type}</code>
                             {field.constraints ? (
                               <div className="swagger-enum-list">{field.constraints}</div>
                             ) : null}
                           </td>
-                          <td>{field.description}</td>
+                          <td data-label="Description">{field.description}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -322,6 +322,9 @@ export function SwaggerOperationRow({
                     id={`${endpoint.id}-body`}
                     rows={7}
                     className="swagger-json-editor"
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    autoCorrect="off"
                     value={bodyText}
                     onChange={(event) => setBodyText(event.target.value)}
                   />

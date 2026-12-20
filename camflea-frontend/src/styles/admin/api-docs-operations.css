@@ -29,9 +29,11 @@
 .swagger-ops-list {
   display: grid;
   gap: 0.6rem;
+  min-width: 0;
 }
 
 .swagger-op {
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--cf-border);
   border-radius: 12px;
@@ -99,7 +101,7 @@
   color: var(--cf-ink);
   font-size: 0.84rem;
   font-weight: 700;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .swagger-op-desc {
@@ -188,6 +190,7 @@
 .swagger-op-body {
   display: grid;
   gap: 1rem;
+  min-width: 0;
   padding: 1rem 1.05rem;
   border-top: 1px solid var(--cf-border);
   background: var(--cf-panel, #ffffff);
@@ -196,6 +199,7 @@
 .swagger-op-overview {
   display: grid;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 .swagger-op-full-desc {
@@ -207,7 +211,7 @@
 
 .swagger-op-meta-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 0.65rem;
   padding: 0.75rem 0.85rem;
   border: 1px solid var(--cf-border);
@@ -245,6 +249,7 @@
   background: var(--cf-panel, #ffffff);
   color: var(--cf-ink);
   font-size: 0.72rem;
+  overflow-wrap: anywhere;
 }
 
 .swagger-mfa-note {
@@ -380,10 +385,11 @@
 
 .swagger-code-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0.4rem 0.75rem;
+  gap: 0.4rem 0.5rem;
+  padding: 0.45rem 0.75rem;
   border-bottom: 1px solid rgba(148, 163, 184, 0.22);
   font-size: 0.73rem;
   font-weight: 650;
@@ -398,8 +404,9 @@
 .swagger-code-block pre,
 .swagger-live-result pre {
   margin: 0;
+  max-height: 22rem;
+  overflow: auto;
   padding: 0.75rem 0.85rem;
-  overflow-x: auto;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.77rem;
   line-height: 1.5;
@@ -444,6 +451,7 @@
 
 .swagger-execute-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
@@ -510,13 +518,128 @@
 
   .swagger-op-summary-right {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 0.5rem;
+  }
+
+  .swagger-op-chevron {
+    margin-left: auto;
+  }
+
+  .swagger-auth-select {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .swagger-json-editor {
+    font-size: 1rem;
+  }
+
+  .swagger-search-clear {
+    width: 2.5rem;
+    height: 2.5rem;
+    right: 0.1rem;
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 640px) {
+  .swagger-header-actions {
+    justify-content: flex-start;
+  }
+
+  .swagger-info-card,
+  .swagger-toolbar,
+  .swagger-tag-section {
+    padding: 0.9rem 0.85rem;
+  }
+
+  .swagger-op-body {
+    padding: 0.85rem;
+  }
+
   .swagger-kpi-strip,
-  .swagger-security-grid {
+  .swagger-security-grid,
+  .swagger-op-meta-grid {
     grid-template-columns: 1fr;
+  }
+
+  .swagger-server-pill {
+    width: 100%;
+    justify-content: space-between;
+    border-radius: 10px;
+  }
+
+  .swagger-server-pill code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .swagger-tag-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+    scrollbar-width: none;
+  }
+
+  .swagger-tag-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .swagger-pill,
+  .swagger-tag-pill,
+  .swagger-status-tab,
+  .swagger-copy-btn {
+    flex: none;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    padding-inline: 0.75rem;
+  }
+
+  .swagger-table-wrap {
+    border: 0;
+    overflow-x: visible;
+  }
+
+  .swagger-table,
+  .swagger-table tbody {
+    display: grid;
+    gap: 0.65rem;
+    width: 100%;
+  }
+
+  .swagger-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .swagger-table tbody tr {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.75rem;
+    border: 1px solid var(--cf-border);
+    border-radius: 10px;
+    background: var(--cf-surface);
+  }
+
+  .swagger-table td {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .swagger-table td::before {
+    content: attr(data-label);
+    color: var(--cf-ink-muted);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 }
