@@ -1,3 +1,1 @@
-export function refreshOnMessageEvent(reload: () => void) {
-  return (_event: unknown) => reload();
-}
+export { refreshOnMessageEvent } from "@/entities/message";
