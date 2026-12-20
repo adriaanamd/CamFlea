@@ -35,4 +35,97 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  // Feature-Sliced Design (FSD) layer import boundaries
+  {
+    files: ["**/src/shared/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "server-only",
+              message:
+                "TanStack Start does not use the Next.js `server-only` package. Rename the module to `*.server.ts` or mark it with `@tanstack/react-start/server-only`.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["@/entities/*", "@/features/*", "@/widgets/*", "@/pages/*", "@/routes/*", "@/app/*"],
+              message: "FSD boundary violation: `shared` cannot import higher layers.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["**/src/entities/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "server-only",
+              message:
+                "TanStack Start does not use the Next.js `server-only` package. Rename the module to `*.server.ts` or mark it with `@tanstack/react-start/server-only`.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["@/features/*", "@/widgets/*", "@/pages/*", "@/routes/*", "@/app/*"],
+              message: "FSD boundary violation: `entities` cannot import higher layers.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["**/src/widgets/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "server-only",
+              message:
+                "TanStack Start does not use the Next.js `server-only` package. Rename the module to `*.server.ts` or mark it with `@tanstack/react-start/server-only`.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["@/pages/*", "@/routes/*", "@/app/*"],
+              message: "FSD boundary violation: `widgets` cannot import higher layers.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["**/src/pages/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "server-only",
+              message:
+                "TanStack Start does not use the Next.js `server-only` package. Rename the module to `*.server.ts` or mark it with `@tanstack/react-start/server-only`.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["@/routes/*", "@/app/*"],
+              message: "FSD boundary violation: `pages` cannot import `routes` or `app`.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

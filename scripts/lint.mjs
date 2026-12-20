@@ -23,6 +23,16 @@ const lineCheck = spawnSync(
 );
 if (lineCheck.status !== 0) process.exit(lineCheck.status ?? 1);
 
+const archCheck = spawnSync(
+  process.execPath,
+  [resolve(scriptDirectory, "check-architecture.mjs")],
+  {
+    cwd: repositoryRoot,
+    stdio: "inherit",
+  },
+);
+if (archCheck.status !== 0) process.exit(archCheck.status ?? 1);
+
 const result = spawnSync(
   process.execPath,
   [
