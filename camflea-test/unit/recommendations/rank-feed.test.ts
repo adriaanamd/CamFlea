@@ -88,10 +88,11 @@ describe("department-weighted tiered rankFeed", () => {
     };
 
     const ranked = rankFeedWithMeta(listings, signals, "viewer-ccs", { now: NOW });
+    // Within Tier 1 (CCS-related), ccs-related-peer has higher community popularity and is newer.
     expect(ranked.map((entry) => entry.listing.id)).toEqual([
       "ccs-posted-old",
-      "ccs-related-keyword",
       "ccs-related-peer",
+      "ccs-related-keyword",
       "rest-pinned-popular",
     ]);
     expect(ranked.map((entry) => entry.tier)).toEqual([0, 1, 1, 2]);
