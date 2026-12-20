@@ -181,3 +181,64 @@ export const DEPARTMENT_KEYWORD_RULES: Record<DepartmentCode, readonly Departmen
     { term: "bstm", weight: 1.0 },
   ],
 };
+
+const patternCache = new Map<string, RegExp>();
+
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function normalizeForMatch(value: string) {
+  return value
+    .normalize("NFKD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function termPattern(term: string) {
+  let pattern = patternCache.get(term);
+  if (!pattern) {
+    pattern = new RegExp(`(?:^| )${escapeRegex(term)}(?: |$)`);
+    patternCache.set(term, pattern);
+  }
+  return pattern;
+}
+
+/**
+ * Returns a normalized keyword affinity score in [0, 1] for how strongly a
+ * listing's text relates to the given department.
+ */
+export function departmentKeywordScore(
+  department: DepartmentCode,
+  listing: { title: string; description: string; category: string },
+): number {
+  const haystack = normalizeForMatch(`${listing.title} ${listing.description} ${listing.category}`);
+  if (!haystack) return 0;
+
+  let bestWeight = 0;
+  let totalWeight = 0;
+  let matches = 0;
+  for (const rule of DEPARTMENT_KEYWORD_RULES[department]) {
+    if (termPattern(rule.term).test(haystack)) {
+      matches += 1;
+      totalWeight += rule.weight;
+      if (rule.weight > bestWeight) bestWeight = rule.weight;
+    }
+  }
+  if (!matches) return 0;
+  // Strong single match or multiple supporting matches saturate cleanly near 1.0.
+  return Math.min(1, bestWeight * 0.7 + Math.min(totalWeight - bestWeight, 1.0) * 0.3);
+}
+
+/** Minimum keyword score required to treat a listing as department-related by text alone. */
+export const KEYWORD_RELATED_THRESHOLD = 0.35;
+
+export function isKeywordRelatedToDepartment(
+  department: DepartmentCode,
+  listing: { title: string; description: string; category: string },
+  threshold = KEYWORD_RELATED_THRESHOLD,
+): boolean {
+  return departmentKeywordScore(department, listing) >= threshold;
+}
