@@ -86,6 +86,7 @@
 }
 
 .landing-load-more-btn {
+  min-height: 44px;
   padding: 0.75rem 1.65rem;
   border: 1px solid var(--cf-green);
   border-radius: 999px;

@@ -9,23 +9,148 @@
 }
 
 @media (max-width: 760px) {
-  .landing-topbar-links {
+  .landing-topbar-links,
+  .landing-topbar-sep {
+    display: none;
+  }
+
+  .landing-topbar-perks {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+
+  .landing-topbar-perks::-webkit-scrollbar {
     display: none;
   }
 
   .landing-header-inner {
     flex-wrap: wrap;
-    gap: 0.65rem;
+    gap: 0.55rem 0.65rem;
+    min-height: 0;
+    padding: 0.6rem max(0.75rem, var(--cf-safe-right)) 0.7rem
+      max(0.75rem, var(--cf-safe-left));
+  }
+
+  .landing-brand img,
+  .landing-header img {
+    width: 102px;
+  }
+
+  .landing-header-actions {
+    gap: 0.4rem;
+  }
+
+  .landing-sell-btn,
+  .landing-login {
+    min-height: 42px;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.82rem;
+  }
+
+  .landing-mobile-menu-btn {
+    display: inline-flex;
   }
 
   .landing-header-search {
     order: 3;
     flex-basis: 100%;
     max-width: none;
+    padding-left: 0.75rem;
+  }
+
+  .landing-header-search input {
+    height: 42px;
+    font-size: 1rem;
+  }
+
+  .landing-header-search-clear {
+    width: 36px;
+    height: 36px;
+  }
+
+  .landing-header-search-btn {
+    height: 40px;
+    padding-inline: 0.95rem;
+  }
+
+  .landing-dept-pill {
+    min-height: 44px;
+    padding-inline: 0.9rem;
   }
 
   .landing-brand-tag {
     display: none;
+  }
+
+  .landing-hero {
+    padding: 1.35rem 1.15rem;
+    border-radius: 22px;
+  }
+
+  .landing-hero h1 {
+    font-size: clamp(2rem, 8.5vw, 2.75rem);
+    line-height: 1.06;
+  }
+
+  .landing-trending-chip,
+  .landing-text-action,
+  .landing-spotlight-btn,
+  .landing-spotlight-buy,
+  .landing-card-btn-secondary,
+  .landing-card-btn-primary,
+  .landing-quickview-pill,
+  .landing-reset-btn {
+    min-height: 44px;
+  }
+
+  .landing-control-field select {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .landing-meetup-strip {
+    padding: 0.7rem 0.85rem;
+  }
+
+  .landing-meetup-chips {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.15rem;
+    scrollbar-width: none;
+  }
+
+  .landing-meetup-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .landing-meetup-chip {
+    flex: none;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    padding-inline: 0.85rem;
+  }
+
+  .landing-footer-col a,
+  .landing-footer-col button {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+  }
+
+  .landing-modal-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+
+  .landing-modal-panel {
+    max-height: 92dvh;
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+    padding-bottom: var(--cf-safe-bottom);
   }
 
   .landing-promo-pair,
@@ -46,15 +171,83 @@
 
   .landing-modal-media,
   .landing-modal-img {
-    min-height: 240px;
-    max-height: 280px;
+    min-height: 220px;
+    max-height: 260px;
+  }
+
+  .landing-storefront-header {
+    padding: 1rem;
   }
 
   .landing-storefront-controls {
     width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
   }
 
   .landing-control-field {
-    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  .landing-seller-cta {
+    width: 100%;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 480px) {
+  .landing-brand img,
+  .landing-header img {
+    width: 92px;
+  }
+
+  .landing-sell-btn {
+    padding-inline: 0.7rem;
+  }
+
+  .landing-sell-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .landing-login {
+    padding-inline: 0.75rem;
+  }
+
+  .landing-cta-row {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .landing-cta,
+  .landing-cta-secondary {
+    width: 100%;
+    min-height: 48px;
+  }
+
+  .landing-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .landing-category-card {
+    padding: 0.9rem;
+    border-radius: 16px;
+  }
+
+  .landing-category-card p {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .landing-product-actions {
+    grid-template-columns: 1fr;
   }
 }

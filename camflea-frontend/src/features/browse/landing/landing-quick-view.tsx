@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { BadgeCheck, CheckCircle2, MapPin, MessageCircle, ShoppingCart, X } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { getCategoryMeta } from "./landing-categories";
 import { cleanDemoDescription, splitDemoTitle, type LandingListing } from "./landing-listings";
 
@@ -19,13 +19,23 @@ export function ProductQuickViewModal({
   const meta = getCategoryMeta(listing.category);
   const CategoryIcon = meta.icon;
   const { isDemo, cleanTitle } = splitDemoTitle(listing.title);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") onClose();
     }
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.();
+    };
   }, [onClose]);
 
   return (
@@ -43,6 +53,7 @@ export function ProductQuickViewModal({
         aria-labelledby="landing-quickview-title"
       >
         <button
+          ref={closeButtonRef}
           type="button"
           className="landing-modal-close"
           onClick={onClose}

@@ -1,8 +1,8 @@
 /* Public landing page (the only page reachable without signing in, besides /auth). */
 
 .landing {
-  min-height: 100vh;
-  background: linear-gradient(135deg, #e8f5e8 0%, #d4f3d4 100%);
+  min-height: 100dvh;
+  background: linear-gradient(135deg, var(--cf-green-wash) 0%, var(--cf-green-soft) 100%);
   color: var(--cf-ink);
 }
 
@@ -21,7 +21,8 @@
   justify-content: space-between;
   gap: 1rem;
   margin: 0 auto;
-  padding: 0.35rem clamp(1rem, 4vw, 3rem);
+  padding: max(0.35rem, var(--cf-safe-top)) max(clamp(1rem, 4vw, 3rem), var(--cf-safe-right))
+    0.35rem max(clamp(1rem, 4vw, 3rem), var(--cf-safe-left));
 }
 
 .landing-topbar-perks,
@@ -71,7 +72,8 @@
   justify-content: space-between;
   gap: 1.25rem;
   margin: 0 auto;
-  padding: 0.75rem clamp(1rem, 4vw, 3rem);
+  padding: 0.75rem max(clamp(1rem, 4vw, 3rem), var(--cf-safe-right)) 0.75rem
+    max(clamp(1rem, 4vw, 3rem), var(--cf-safe-left));
 }
 
 .landing-brand {
@@ -224,6 +226,24 @@
 
 .landing-login:hover {
   background: rgba(255, 255, 255, 0.22);
+}
+
+.landing-mobile-menu-btn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  cursor: pointer;
+}
+
+.landing-mobile-menu-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
 }
 
 /* Department Category Navigation Ribbon */

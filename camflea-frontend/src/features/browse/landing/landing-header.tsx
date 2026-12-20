@@ -1,9 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { HandCoins, MapPin, Plus, Search, ShieldCheck, ShoppingBag, X } from "lucide-react";
-import { type FormEvent } from "react";
+import { HandCoins, MapPin, Menu, Plus, Search, ShieldCheck, ShoppingBag, X } from "lucide-react";
+import { type FormEvent, useState } from "react";
 import { CATEGORY_META } from "./landing-categories";
 export type { LandingListing } from "./landing-listings";
 
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { LISTING_CATEGORIES } from "@/lib/domain/listings";
 
 export function LandingHeader({
@@ -27,6 +35,8 @@ export function LandingHeader({
   onSearchSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onSelectCategory: (category: string) => void;
 }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <>
       {/* Top Campus E-Commerce Announcement & Utility Strip */}
@@ -103,11 +113,70 @@ export function LandingHeader({
           <div className="landing-header-actions">
             <Link to="/auth" className="landing-sell-btn">
               <Plus size={16} aria-hidden="true" />
-              <span>Sell an item</span>
+              <span className="landing-sell-label">Sell an item</span>
             </Link>
             <Link to="/auth" className="landing-login">
               Log in
             </Link>
+            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+              <SheetTrigger asChild>
+                <button
+                  type="button"
+                  className="landing-mobile-menu-btn"
+                  aria-label="Open store menu"
+                  aria-expanded={menuOpen}
+                >
+                  <Menu size={20} aria-hidden="true" />
+                </button>
+              </SheetTrigger>
+              <SheetContent side="right" className="flex flex-col gap-4 bg-card p-5 text-foreground">
+                <SheetHeader className="pr-10 text-left">
+                  <SheetTitle className="font-[var(--font-display)] text-xl">
+                    CamFlea Store
+                  </SheetTitle>
+                  <SheetDescription>Jump to a section or sign in to buy and sell.</SheetDescription>
+                </SheetHeader>
+                <nav aria-label="Quick sections" className="grid gap-1">
+                  <a
+                    href="#landing-catalog"
+                    className="inline-flex min-h-11 items-center rounded-xl px-3 font-medium hover:bg-muted"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Browse Catalog
+                  </a>
+                  <a
+                    href="#landing-categories"
+                    className="inline-flex min-h-11 items-center rounded-xl px-3 font-medium hover:bg-muted"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Departments
+                  </a>
+                  <a
+                    href="#landing-how-it-works"
+                    className="inline-flex min-h-11 items-center rounded-xl px-3 font-medium hover:bg-muted"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    How Buying Works
+                  </a>
+                </nav>
+                <div className="mt-auto grid gap-2 border-t pt-4">
+                  <Link
+                    to="/auth"
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 font-semibold text-primary-foreground"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Sell an item
+                  </Link>
+                  <Link
+                    to="/auth"
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 font-semibold"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    Log in or sign up
+                  </Link>
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
       </header>

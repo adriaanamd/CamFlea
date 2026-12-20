@@ -2,7 +2,7 @@
 
 .landing-product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(265px, 100%), 1fr));
   gap: 1.15rem;
 }
 
@@ -34,28 +34,16 @@
 }
 
 .landing-tone-books .landing-product-illustration,
-.landing-tone-books.landing-product-media {
-  background: linear-gradient(135deg, #e8f5e8 0%, #cceecc 100%);
-}
-
+.landing-tone-books.landing-product-media,
 .landing-tone-gadgets .landing-product-illustration,
-.landing-tone-gadgets.landing-product-media {
-  background: linear-gradient(135deg, #e3f4e8 0%, #c4ebd0 100%);
-}
-
+.landing-tone-gadgets.landing-product-media,
 .landing-tone-clothes .landing-product-illustration,
-.landing-tone-clothes.landing-product-media {
-  background: linear-gradient(135deg, #ebf7ea 0%, #d3f0d1 100%);
-}
-
+.landing-tone-clothes.landing-product-media,
 .landing-tone-sports .landing-product-illustration,
-.landing-tone-sports.landing-product-media {
-  background: linear-gradient(135deg, #e6f6e4 0%, #c8ecc5 100%);
-}
-
+.landing-tone-sports.landing-product-media,
 .landing-tone-crafted .landing-product-illustration,
 .landing-tone-crafted.landing-product-media {
-  background: linear-gradient(135deg, #eef8ec 0%, #d6f1d2 100%);
+  background: linear-gradient(135deg, var(--cf-green-wash) 0%, var(--cf-green-soft) 100%);
 }
 
 .landing-product-media-btn {

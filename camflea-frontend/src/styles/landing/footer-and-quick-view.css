@@ -64,7 +64,8 @@
 }
 
 .landing-footer-bottom {
-  padding: 1.1rem clamp(1rem, 4vw, 3rem);
+  padding: 1.1rem max(clamp(1rem, 4vw, 3rem), var(--cf-safe-right))
+    calc(1.1rem + var(--cf-safe-bottom)) max(clamp(1rem, 4vw, 3rem), var(--cf-safe-left));
   border-top: 1px solid rgba(198, 226, 199, 0.7);
   text-align: center;
 }
@@ -86,9 +87,10 @@
   position: relative;
   display: grid;
   width: min(880px, 100%);
-  max-height: min(720px, 92vh);
+  max-height: min(720px, 92dvh);
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--cf-border);
   border-radius: 26px;
   background: var(--cf-panel, #fff);
@@ -97,16 +99,16 @@
 
 .landing-modal-close {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 0.75rem;
+  right: 0.75rem;
   z-index: 5;
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   place-items: center;
   border: 1px solid var(--cf-border);
   border-radius: 50%;
-  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.94);
+  background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.96);
   color: var(--cf-ink);
   cursor: pointer;
 }
