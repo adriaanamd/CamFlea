@@ -45,9 +45,9 @@ export const marketplaceEndpoints: ApiEndpointSpec[] = [
     path: "/functions/v1/intelligence-feed",
     method: "GET",
     tag: "Marketplace & Feed",
-    summary: "Fetch hybrid content-based & collaborative ranked listing feed",
+    summary: "Fetch department-weighted tiered hybrid ranked listing feed",
     description:
-      "Scores listings using content-based similarity, collaborative/community signals (`marketplace_intelligence_signals`, cached 30s per viewer), freshness decay, and pinned/verified boosts. Excludes the viewer's own listings.",
+      "Applies strict priority tiers for signed-in students with a recognized department (`ccs`, `cba`, `ceas`, `cahs`, `chtm`). Cold-start users see dept-posted -> dept-related -> rest. Returning users with transaction history see pref+dept-posted -> pref+dept-related -> non-pref+dept-posted -> non-pref+dept-related -> pref+other -> rest. Within each tier, listings are ranked by content-based similarity, collaborative/community signals (`marketplace_intelligence_signals`, cached 30s per viewer), freshness decay, and pinned/verified boosts. Excludes the viewer's own listings.",
     auth: "optional",
     clientMethod: "camfleaApi.landingListings() / camfleaApi.browseListings()",
     sourceFile: "camflea-backend/supabase/functions/intelligence-feed/handler.ts",
@@ -79,6 +79,7 @@ export const marketplaceEndpoints: ApiEndpointSpec[] = [
             "11111111-1111-4111-8111-111111111111": {
               name: "Ari Student",
               school: "Columban College",
+              department: "ccs",
             },
           },
         },
