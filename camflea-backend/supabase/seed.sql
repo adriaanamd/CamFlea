@@ -1,5 +1,5 @@
 -- CamFlea local/demo seed data.
--- Run with: supabase db reset --workdir camflea-supabase
+-- Run with: supabase db reset --workdir camflea-backend
 -- Auth users must be created through the Supabase Admin Auth API before this SQL runs.
 -- This file then resolves those API-created users by their seeded email addresses.
 
