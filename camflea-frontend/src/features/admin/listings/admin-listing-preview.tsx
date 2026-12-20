@@ -14,7 +14,7 @@ import { Button } from "@/shared/ui/button";
 import { StatusPill } from "@/shared/ui/feedback/status-pill";
 import { formatListingRowPrice as formatListingPrice } from "@/entities/listing";
 import type { AdminListing } from "@/features/admin/workspace/admin-dashboard-data";
-import { resolvePhotoUrls } from "@/lib/camflea-api";
+import { resolvePhotoUrls } from "@/shared/api/storage";
 
 export function AdminListingPreview({
   listing,

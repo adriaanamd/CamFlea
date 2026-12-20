@@ -3,13 +3,11 @@ import { Field } from "@/shared/ui/layout/form-field";
 import { StatusPill } from "@/shared/ui/feedback/status-pill";
 import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
-import {
-  camfleaApi,
-  resolvePhotoUrls,
-  type Listing,
-  type Profile,
-  type Transaction,
-} from "@/lib/camflea-api";
+import type { Listing } from "@/entities/listing";
+import type { Profile } from "@/entities/student";
+import type { Transaction } from "@/entities/transaction";
+import { submitFeedback } from "@/features/submit-feedback";
+import { resolvePhotoUrls } from "@/shared/api/storage";
 import type { TransactionAction } from "@/lib/camflea-workflow";
 import { nameOf, priceOf, shortDate } from "@/lib/marketplace-format";
 import { Link } from "@tanstack/react-router";
@@ -131,7 +129,7 @@ function PurchaseFeedback({ transaction }: { transaction: Transaction }) {
           const data = new FormData(event.currentTarget);
           setSaving(true);
           try {
-            await camfleaApi.submitFeedback(
+            await submitFeedback(
               transaction.id,
               Number(data.get("rating")),
               String(data.get("message")).trim(),

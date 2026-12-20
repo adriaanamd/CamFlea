@@ -21,7 +21,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import type { AdminListing, AdminReport, AdminUser } from "@/features/admin/workspace/admin-dashboard-data";
 import { AdminListingPreview } from "@/features/admin/listings/admin-listing-preview";
-import { camfleaApi } from "@/lib/camflea-api";
+import { reportApi } from "@/entities/report";
 
 import {
   ADMIN_TABLE_PAGE_SIZE,
@@ -336,7 +336,7 @@ function ReportEvidence({ reportId }: { reportId: string }) {
 
   useEffect(() => {
     let active = true;
-    void camfleaApi
+    void reportApi
       .reportEvidence(reportId)
       .then((result) => {
         if (!active) return;

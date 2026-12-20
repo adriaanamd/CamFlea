@@ -1,5 +1,5 @@
 import type { Tables } from "@/integrations/supabase/types";
-import { camfleaApi } from "@/lib/camflea-api";
+import { listingApi } from "@/entities/listing";
 
 export type LandingListing = Tables<"marketplace_listings">;
 
@@ -14,5 +14,5 @@ export function cleanDemoDescription(description: string): string {
 }
 
 export async function loadLandingListings(): Promise<LandingListing[]> {
-  return camfleaApi.landingListings();
+  return listingApi.landingListings();
 }

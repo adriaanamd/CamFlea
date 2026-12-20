@@ -1,4 +1,4 @@
-import { resolvePhotoUrls } from "@/lib/camflea-api";
+import { resolvePhotoUrls } from "@/shared/api/storage";
 import { useEffect, useState } from "react";
 
 export function useListingPhotoUrl(path: string | undefined) {

@@ -1,7 +1,7 @@
 import { FeedbackState } from "@/shared/ui/feedback/feedback-state";
 import { ListingDetail } from "@/features/listings/listing-detail";
 import type { Tables } from "@/integrations/supabase/types";
-import { camfleaApi } from "@/lib/camflea-api";
+import { listingApi } from "@/entities/listing";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -16,7 +16,7 @@ export function ListingPage({ listingId }: { listingId: string }) {
     void (async () => {
       let result;
       try {
-        result = await camfleaApi.getListing(listingId);
+        result = await listingApi.getListing(listingId);
       } catch {
         if (active) setState("error");
         return;

@@ -21,7 +21,7 @@ import { Label } from "@/shared/ui/label";
 import type { AdminListing, AdminUser } from "@/features/admin/workspace/admin-dashboard-data";
 import { AdminListingPreview } from "@/features/admin/listings/admin-listing-preview";
 import { formatListingRowPrice as formatListingPrice } from "@/entities/listing";
-import { resolvePhotoUrls } from "@/lib/camflea-api";
+import { resolvePhotoUrls } from "@/shared/api/storage";
 
 type AdminItemAction = (action: () => Promise<unknown>, successMessage?: string) => Promise<void>;
 type SetListingFlags = (input: {
