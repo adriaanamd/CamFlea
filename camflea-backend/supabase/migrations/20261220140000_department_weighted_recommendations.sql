@@ -165,6 +165,52 @@ department_listings_normalized AS (
     listing_id,
     (score / nullif(max(score) OVER (), 0))::DOUBLE PRECISION AS score
   FROM department_listing_raw
+),
+department_category_totals AS (
+  SELECT
+    coalesce(sum(tx.weight) FILTER (WHERE tx.buyer_department = vd.department), 0) AS dept_total,
+    coalesce(sum(tx.weight), 0) AS all_total
+  FROM positive_transactions AS tx
+  CROSS JOIN viewer_department AS vd
+  WHERE vd.department IS NOT NULL
+    AND tx.buyer_id IS DISTINCT FROM auth.uid()
+),
+department_category_raw AS (
+  SELECT
+    tx.category,
+    coalesce(sum(tx.weight) FILTER (WHERE tx.buyer_department = vd.department), 0) AS dept_weight,
+    coalesce(sum(tx.weight), 0) AS all_weight,
+    count(DISTINCT tx.buyer_id) FILTER (WHERE tx.buyer_department = vd.department) AS dept_peer_count
+  FROM positive_transactions AS tx
+  CROSS JOIN viewer_department AS vd
+  WHERE vd.department IS NOT NULL
+    AND tx.buyer_id IS DISTINCT FROM auth.uid()
+  GROUP BY tx.category, vd.department
+),
+department_category_lift AS (
+  SELECT
+    raw.category,
+    raw.dept_weight
+      * least(
+        (
+          (raw.dept_weight / nullif(totals.dept_total, 0))
+          / nullif(raw.all_weight / nullif(totals.all_total, 0), 0)
+        ) / 1.5,
+        1.0
+      ) AS score
+  FROM department_category_raw AS raw
+  CROSS JOIN department_category_totals AS totals
+  WHERE raw.dept_peer_count >= 2
+    AND (
+      (raw.dept_weight / nullif(totals.dept_total, 0))
+      / nullif(raw.all_weight / nullif(totals.all_total, 0), 0)
+    ) >= 1.15
+),
+department_categories_normalized AS (
+  SELECT
+    category,
+    (score / nullif(max(score) OVER (), 0))::DOUBLE PRECISION AS score
+  FROM department_category_lift
 )
 SELECT jsonb_build_object(
   'interactions', COALESCE(
@@ -200,6 +246,10 @@ SELECT jsonb_build_object(
   ),
   'department_listings', COALESCE(
     (SELECT jsonb_object_agg(listing_id::TEXT, score) FROM department_listings_normalized),
+    '{}'::JSONB
+  ),
+  'department_categories', COALESCE(
+    (SELECT jsonb_object_agg(category, score) FROM department_categories_normalized),
     '{}'::JSONB
   )
 );
