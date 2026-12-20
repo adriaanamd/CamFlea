@@ -148,6 +148,23 @@ seller_departments AS (
   WHERE auth.uid() IS NOT NULL
     AND listing.status IN ('available', 'reserved', 'sold')
     AND public.marketplace_department_code(seller_profile.program) IS NOT NULL
+),
+department_listing_raw AS (
+  SELECT
+    tx.listing_id,
+    sum(tx.weight) AS score
+  FROM positive_transactions AS tx
+  CROSS JOIN viewer_department AS vd
+  WHERE vd.department IS NOT NULL
+    AND tx.buyer_department = vd.department
+    AND tx.buyer_id IS DISTINCT FROM auth.uid()
+  GROUP BY tx.listing_id
+),
+department_listings_normalized AS (
+  SELECT
+    listing_id,
+    (score / nullif(max(score) OVER (), 0))::DOUBLE PRECISION AS score
+  FROM department_listing_raw
 )
 SELECT jsonb_build_object(
   'interactions', COALESCE(
@@ -179,6 +196,10 @@ SELECT jsonb_build_object(
   'viewer_department', (SELECT department FROM viewer_department),
   'seller_departments', COALESCE(
     (SELECT jsonb_object_agg(seller_id::TEXT, department) FROM seller_departments),
+    '{}'::JSONB
+  ),
+  'department_listings', COALESCE(
+    (SELECT jsonb_object_agg(listing_id::TEXT, score) FROM department_listings_normalized),
     '{}'::JSONB
   )
 );
