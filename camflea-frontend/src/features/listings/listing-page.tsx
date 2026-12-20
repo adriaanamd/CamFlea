@@ -9,8 +9,10 @@ export function ListingPage({ listingId }: { listingId: string }) {
   const [listing, setListing] = useState<Tables<"marketplace_listings"> | null>(null);
   const [seller, setSeller] = useState("Campus student");
   const [state, setState] = useState<"loading" | "ready" | "error" | "missing">("loading");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
+    setState("loading");
     void (async () => {
       let result;
       try {
@@ -31,7 +33,7 @@ export function ListingPage({ listingId }: { listingId: string }) {
     return () => {
       active = false;
     };
-  }, [listingId]);
+  }, [listingId, attempt]);
   if (state === "loading") return <FeedbackState kind="loading" title="Loading listing…" />;
   if (state === "error")
     return (
@@ -42,8 +44,8 @@ export function ListingPage({ listingId }: { listingId: string }) {
         action={
           <button
             type="button"
-            className="rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground"
-            onClick={() => location.reload()}
+            className="min-h-11 rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground"
+            onClick={() => setAttempt((count) => count + 1)}
           >
             Try again
           </button>

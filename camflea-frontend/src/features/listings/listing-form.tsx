@@ -50,10 +50,12 @@ export function ListingForm({
   initial,
   onSave,
   saving = false,
+  error,
 }: {
   initial?: Partial<ListingInput>;
   onSave: (value: ListingInput, files: File[]) => void | Promise<void>;
   saving?: boolean;
+  error?: string;
 }) {
   const accountStatus = useOptionalAccountStatus();
   const marketplaceDisabled = accountStatus ? !accountStatus.canUseMarketplace : false;
@@ -324,7 +326,16 @@ export function ListingForm({
         </fieldset>
       </section>
 
-      <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-4 text-card-foreground shadow-lg backdrop-blur">
+      {error ? (
+        <p
+          role="alert"
+          className="rounded-xl border border-destructive/40 bg-card p-4 font-medium text-destructive"
+        >
+          {error}
+        </p>
+      ) : null}
+
+      <div className="listing-sticky-submit sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 p-4 text-card-foreground shadow-lg backdrop-blur">
         <p className="text-sm text-muted-foreground">
           {marketplaceDisabled
             ? "Your account is restricted and cannot post items."
@@ -335,7 +346,7 @@ export function ListingForm({
         <button
           type="submit"
           disabled={saving || marketplaceDisabled}
-          className="cursor-pointer rounded-full bg-primary px-8 py-3 font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-11 w-full cursor-pointer rounded-full bg-primary px-8 py-3 font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           {saving ? "Saving…" : initial ? "Save changes" : "Post item"}
         </button>

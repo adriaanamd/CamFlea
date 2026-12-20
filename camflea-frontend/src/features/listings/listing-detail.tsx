@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type TouchEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ChevronLeft, ChevronRight, ImagePlus, MapPin, UserRound } from "lucide-react";
 import type { Tables } from "@/integrations/supabase/types";
@@ -37,6 +37,8 @@ export function ListingDetail({
   const [selected, setSelected] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [photoUrls, setPhotoUrls] = useState<(string | null)[]>([]);
+  const [reportFileCount, setReportFileCount] = useState(0);
+  const touchStartX = useRef<number | null>(null);
   useEffect(() => {
     let active = true;
     setSelected(0);
@@ -81,6 +83,16 @@ export function ListingDetail({
     },
     [listing.photos.length],
   );
+  function handleTouchStart(event: TouchEvent) {
+    touchStartX.current = event.changedTouches[0]?.clientX ?? null;
+  }
+  function handleTouchEnd(event: TouchEvent) {
+    if (touchStartX.current === null || listing.photos.length < 2) return;
+    const endX = event.changedTouches[0]?.clientX ?? touchStartX.current;
+    const delta = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(delta) > 45) moveMedia(delta < 0 ? 1 : -1);
+  }
   useEffect(() => {
     if (!zoomOpen || listing.photos.length < 2) return;
     function handleMediaKey(event: KeyboardEvent) {
@@ -196,7 +208,7 @@ export function ListingDetail({
               <label className="grid gap-2 text-sm font-medium">
                 Message
                 <textarea
-                  className="min-h-[104px] w-full rounded-lg border border-input bg-background p-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="min-h-[104px] w-full rounded-lg border border-input bg-background p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:text-sm"
                   name="content"
                   rows={4}
                   maxLength={2000}
@@ -210,7 +222,7 @@ export function ListingDetail({
                 <label className="grid gap-2 text-sm font-medium">
                   Reason for report
                   <select
-                    className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="h-11 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:text-sm"
                     name="reason"
                     required
                     defaultValue=""
@@ -231,7 +243,7 @@ export function ListingDetail({
                 <label className="grid gap-2 text-sm font-medium">
                   Details (optional)
                   <textarea
-                    className="min-h-[104px] w-full rounded-lg border border-input bg-background p-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="min-h-[104px] w-full rounded-lg border border-input bg-background p-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:text-sm"
                     name="details"
                     rows={4}
                     maxLength={1000}
@@ -240,23 +252,30 @@ export function ListingDetail({
                 </label>
                 <label className="grid gap-2 text-sm font-medium">
                   Evidence images (optional)
-                  <span className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-input bg-background p-3 text-sm text-muted-foreground transition-colors hover:border-primary/60">
+                  <span className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-dashed border-input bg-background p-3 text-sm text-muted-foreground transition-colors hover:border-primary/60">
                     <ImagePlus size={17} aria-hidden="true" className="shrink-0 text-primary" />
                     <input
                       type="file"
                       name="files"
-                      className="min-w-0 flex-1 text-xs file:mr-2 file:rounded-md file:border-0 file:bg-secondary file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-secondary-foreground"
+                      className="min-w-0 flex-1 text-xs file:mr-2 file:min-h-8 file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-secondary-foreground"
                       accept="image/jpeg,image/png,image/webp"
                       multiple
                       onChange={(event) => {
-                        if (event.target.files && event.target.files.length > 5) {
+                        const count = event.target.files?.length ?? 0;
+                        if (count > 5) {
                           event.target.value = "";
+                          setReportFileCount(0);
                           setError("You can attach up to five images.");
+                        } else {
+                          setReportFileCount(count);
                         }
                       }}
                     />
                   </span>
                   <span className="text-xs font-normal text-muted-foreground">
+                    {reportFileCount > 0
+                      ? `${reportFileCount} ${reportFileCount === 1 ? "image" : "images"} selected · `
+                      : ""}
                     JPEG, PNG, or WebP up to 5 MB each.
                   </span>
                 </label>
@@ -278,15 +297,19 @@ export function ListingDetail({
         </DialogContent>
       </Dialog>
       <Dialog open={zoomOpen} onOpenChange={setZoomOpen}>
-        <DialogContent className="max-w-5xl bg-black/95 p-2">
+        <DialogContent className="max-w-5xl border-white/15 bg-black/95 p-2 text-white [&>button]:bg-black/70 [&>button]:text-white [&>button]:opacity-100 [&>button:hover]:bg-black/90">
           <DialogTitle className="sr-only">Expanded listing photo</DialogTitle>
           <DialogDescription className="sr-only">{listing.title}</DialogDescription>
-          <div className="listing-lightbox-frame">
+          <div
+            className="listing-lightbox-frame"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
             {selectedUrl ? (
               <img
                 src={selectedUrl}
                 alt={`${listing.title} expanded photo ${selected + 1}`}
-                className="max-h-[82vh] w-full rounded object-contain"
+                className="max-h-[82dvh] w-full rounded object-contain"
               />
             ) : null}
             {listing.photos.length > 1 ? (
@@ -318,11 +341,15 @@ export function ListingDetail({
       <section aria-label="Listing photos" className="space-y-3">
         <Link
           to="/browse"
-          className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
         >
           <ArrowLeft size={16} aria-hidden="true" /> Back to browse
         </Link>
-        <div className="listing-detail-media relative aspect-square overflow-hidden rounded-2xl border border-border bg-muted">
+        <div
+          className="listing-detail-media relative aspect-square overflow-hidden rounded-2xl border border-border bg-muted"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
           {selectedUrl ? (
             selectedIsVideo ? (
               <video
@@ -375,7 +402,7 @@ export function ListingDetail({
           ) : null}
         </div>
         {listing.photos.length > 1 && (
-          <div className="flex flex-wrap gap-2">
+          <div className="listing-thumb-strip flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
             {listing.photos.map((photo, index) => (
               <button
                 key={photo}
@@ -383,7 +410,7 @@ export function ListingDetail({
                 aria-label={`Show photo ${index + 1}`}
                 aria-pressed={selected === index}
                 onClick={() => setSelected(index)}
-                className={`h-16 w-16 overflow-hidden rounded-xl border-2 transition ${
+                className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition ${
                   selected === index
                     ? "border-primary"
                     : "border-transparent opacity-70 hover:opacity-100"
@@ -471,7 +498,7 @@ export function ListingDetail({
             Your account is restricted. You can browse listings, but you cannot message or purchase.
           </p>
         )}
-        <div className="flex flex-wrap gap-2.5 pt-2">
+        <div className="listing-action-bar flex flex-wrap gap-2.5 pt-2">
           <Button
             type="button"
             disabled={actionsDisabled}

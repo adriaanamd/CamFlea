@@ -95,7 +95,7 @@ export function ListingCard({
             type="button"
             variant="outline"
             size="sm"
-            className="shrink-0"
+            className="min-h-11 min-w-11 shrink-0 sm:min-h-0 sm:min-w-0"
             onClick={onAddToCart}
             aria-label={`Add ${listing.title} to cart`}
           >
