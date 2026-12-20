@@ -5,6 +5,9 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import type { TransactionAction } from "@/lib/camflea-workflow";
 import { invokeFunction, setCamfleaMfaToken } from "@/lib/api/transport";
+import type { ProgramTheme } from "@/lib/program-theme";
+
+export type DepartmentCode = Exclude<ProgramTheme, "default">;
 
 const BUCKET = "camflea-listings";
 
@@ -73,7 +76,10 @@ export const camfleaApi = {
   browseListings: () =>
     invokeFunction<{
       listings: Listing[];
-      sellers: Record<string, { name: string; school: string | null }>;
+      sellers: Record<
+        string,
+        { name: string; school: string | null; department?: DepartmentCode | null }
+      >;
     }>("intelligence-feed", { searchParams: { scope: "browse" } }),
   getListing: (id: string) =>
     invokeFunction<{ listing: Listing | null; seller: string | null }>("listings-get", {
