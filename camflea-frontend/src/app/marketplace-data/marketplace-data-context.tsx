@@ -1,13 +1,26 @@
 ﻿import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, type ReactNode } from "react";
 
-import {
-  authClient,
-  camfleaApi,
-  resolvePhotoUrls,
-  subscribeToTables,
-  type Bootstrap,
-} from "@/lib/camflea-api";
+import type { Listing } from "@/entities/listing";
+import type { Message } from "@/entities/message";
+import type { Notification } from "@/entities/notification";
+import type { Profile } from "@/entities/student";
+import type { Transaction } from "@/entities/transaction";
+import { authApi } from "@/features/authentication";
+import { queryKeys } from "@/shared/api/query-keys";
+import { subscribeToTables } from "@/shared/api/realtime";
+import { resolvePhotoUrls } from "@/shared/api/storage";
+import { invokeFunction } from "@/shared/api/transport";
+
+export type Bootstrap = {
+  userId: string | null;
+  profile: Profile | null;
+  profiles: Record<string, Profile>;
+  listings: Listing[];
+  transactions: Transaction[];
+  notifications: Notification[];
+  messages: Message[];
+};
 
 type MarketplaceDataContextValue = {
   data: Bootstrap | null;
@@ -18,7 +31,7 @@ type MarketplaceDataContextValue = {
 const MarketplaceDataContext = createContext<MarketplaceDataContextValue | null>(null);
 
 async function loadMarketplaceData(): Promise<Bootstrap> {
-  const data = await camfleaApi.bootstrap();
+  const data = await invokeFunction<Bootstrap>("marketplace-bootstrap");
   const profileEntries = Object.entries(data.profiles);
   const photos = [
     data.profile?.profile_image ?? "",
@@ -47,14 +60,18 @@ async function loadMarketplaceData(): Promise<Bootstrap> {
 
 export function MarketplaceDataProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const queryKey = ["marketplace", "bootstrap"] as const;
-  const { data = null } = useQuery({ queryKey, queryFn: loadMarketplaceData, enabled: false });
+  const bootstrapKey = queryKeys.marketplace.bootstrap();
+  const { data = null } = useQuery({
+    queryKey: bootstrapKey,
+    queryFn: loadMarketplaceData,
+    enabled: false,
+  });
 
   const load = useCallback(
     async (force: boolean) => {
       try {
         return await queryClient.fetchQuery({
-          queryKey: ["marketplace", "bootstrap"],
+          queryKey: queryKeys.marketplace.bootstrap(),
           queryFn: loadMarketplaceData,
           staleTime: force ? 0 : Infinity,
           retry: false,
@@ -71,11 +88,12 @@ export function MarketplaceDataProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(() => load(true), [load]);
 
   useEffect(() => {
-    return authClient.onChange((event) => {
+    return authApi.onChange((event) => {
       if (event === "SIGNED_OUT" || event === "SIGNED_IN") {
-        // Cancel first so an earlier account's in-flight response cannot refill the cache.
-        void queryClient.cancelQueries({ queryKey: ["marketplace", "bootstrap"] });
-        void queryClient.resetQueries({ queryKey: ["marketplace", "bootstrap"], exact: true });
+        // Cancel and clear all cached domain queries so an earlier account's
+        // in-flight response or cached screen data cannot leak across sessions.
+        void queryClient.cancelQueries();
+        queryClient.clear();
       }
       if (event === "SIGNED_IN" || event === "USER_UPDATED") void refresh();
     });

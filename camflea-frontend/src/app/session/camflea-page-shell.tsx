@@ -9,15 +9,17 @@ import {
 } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 
-import { AppShell } from "@/widgets/app-shell/ui/app-shell";
-import { AccountStatusProvider } from "@/entities/student/ui/account-status-context";
-import { BannedAccountModal } from "@/entities/student/ui/banned-account-modal";
-import { authClient, camfleaApi, resolvePhotoUrls } from "@/lib/camflea-api";
+import { AppShell } from "@/widgets/app-shell";
 import {
+  AccountStatusProvider,
+  BannedAccountModal,
   effectiveAccountStatus,
-  type AccountStatusSnapshot,
+  studentApi,
   type AccountStatus,
-} from "@/lib/domain/account-status";
+  type AccountStatusSnapshot,
+} from "@/entities/student";
+import { authApi } from "@/features/authentication";
+import { resolvePhotoUrls } from "@/shared/api/storage";
 
 export type ShellData = {
   user: {
@@ -53,7 +55,7 @@ type AppSessionContextValue = {
 const AppSessionContext = createContext<AppSessionContextValue | null>(null);
 
 export async function loadShellData(): Promise<ShellData> {
-  const session = await camfleaApi.session();
+  const session = await studentApi.session();
 
   if (!session.user) return emptyShellData;
 
@@ -117,7 +119,7 @@ export function AppSessionProvider({
   useEffect(() => {
     const refreshProfile = () => void refresh();
     window.addEventListener("camflea-profile-updated", refreshProfile);
-    const unsubscribe = authClient.onChange((event) => {
+    const unsubscribe = authApi.onChange((event) => {
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
         void refresh();
       }
@@ -182,7 +184,7 @@ function AppSessionBoundary({
   }
 
   async function signOutBannedUser() {
-    const { error } = await authClient.signOut();
+    const { error } = await authApi.signOut();
     if (!error) await navigate({ to: "/auth", replace: true });
   }
 

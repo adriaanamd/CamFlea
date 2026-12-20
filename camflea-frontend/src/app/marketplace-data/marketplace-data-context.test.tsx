@@ -10,11 +10,18 @@ const mocks = vi.hoisted(() => ({
   subscribeToTables: vi.fn(),
 }));
 
-vi.mock("@/lib/camflea-api", () => ({
-  authClient: { onChange: mocks.onChange },
-  camfleaApi: { bootstrap: mocks.bootstrap },
+vi.mock("@/shared/api/transport", () => ({
+  invokeFunction: mocks.bootstrap,
+  setCamfleaMfaToken: vi.fn(),
+}));
+vi.mock("@/shared/api/storage", () => ({
   resolvePhotoUrls: mocks.resolvePhotoUrls,
+}));
+vi.mock("@/shared/api/realtime", () => ({
   subscribeToTables: mocks.subscribeToTables,
+}));
+vi.mock("@/features/authentication", () => ({
+  authApi: { onChange: mocks.onChange },
 }));
 
 import { MarketplaceDataProvider, useMarketplaceData } from "./marketplace-data-context";
