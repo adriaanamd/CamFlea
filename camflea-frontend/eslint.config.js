@@ -83,6 +83,29 @@ export default tseslint.config(
     },
   },
   {
+    files: ["**/src/features/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "server-only",
+              message:
+                "TanStack Start does not use the Next.js `server-only` package. Rename the module to `*.server.ts` or mark it with `@tanstack/react-start/server-only`.",
+            },
+          ],
+          patterns: [
+            {
+              group: ["@/widgets/*", "@/pages/*", "@/routes/*", "@/app/*"],
+              message: "FSD boundary violation: `features` cannot import higher layers.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["**/src/widgets/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [

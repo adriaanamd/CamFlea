@@ -1,5 +1,11 @@
-import { AuthPage } from "@/features/auth/auth-page";
 import { createFileRoute } from "@tanstack/react-router";
+import { useMarketplaceScreen } from "@/app/session/use-marketplace-screen";
+import { AuthPage } from "@/pages/auth";
+
+function AuthRoute() {
+  const screen = useMarketplaceScreen();
+  return <AuthPage screen={screen} />;
+}
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -15,5 +21,5 @@ export const Route = createFileRoute("/auth")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: AuthPage,
+  component: AuthRoute,
 });

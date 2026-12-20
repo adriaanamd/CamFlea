@@ -9,7 +9,7 @@ import { MarketplaceDataProvider } from "@/app/marketplace-data/marketplace-data
 import { NavBar } from "@/widgets/app-shell/ui/nav-bar";
 import { AdminApiDocs } from "@/features/admin-api-docs/admin-api-docs";
 import { TransactionMonitoring } from "@/features/admin/transactions/admin-transactions";
-import { AuthPage } from "@/features/auth/auth-page";
+import { AuthPage } from "@/pages/auth";
 import { BrowsePage } from "@/features/browse/catalog/browse-page";
 import { MediaUploader } from "@/features/listings/media-uploader";
 import { MessageThread } from "@/widgets/chat-panel";
@@ -121,7 +121,18 @@ describe("Mobile UX contracts", () => {
       <QueryClientProvider client={queryClient}>
         <MarketplaceDataProvider>
           <RouterContextProvider router={router}>
-            <AuthPage />
+            <AuthPage
+              screen={{
+                data: null,
+                loading: false,
+                loadData: vi.fn().mockResolvedValue(undefined),
+                navigate: vi.fn(),
+                navigateAfterAuth: vi.fn().mockResolvedValue(undefined),
+                onSignOut: vi.fn(),
+                mfaChallengeId: null,
+                setMfaChallengeId: vi.fn(),
+              }}
+            />
           </RouterContextProvider>
         </MarketplaceDataProvider>
       </QueryClientProvider>,
