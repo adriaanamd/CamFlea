@@ -1,5 +1,1 @@
-import { toast } from "sonner";
-
-export function showSuccessToast(message: string) {
-  toast.success(message);
-}
+export { showSuccessToast } from "@/shared/lib/notifications";
