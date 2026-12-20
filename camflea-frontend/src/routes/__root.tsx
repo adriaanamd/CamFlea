@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 import { RootShell } from "@/app/root-document";
-import { RootProviders } from "@/app/root-providers";
+import { RootProviders } from "@/app/providers/root-providers";
 import { ErrorComponent, NotFoundComponent } from "@/app/route-error-pages";
 import appCss from "../styles.css?url";
 
