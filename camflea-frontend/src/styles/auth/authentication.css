@@ -1,8 +1,9 @@
 .auth-page {
   display: grid;
-  min-height: 100vh;
+  min-height: 100dvh;
   place-items: center;
-  padding: 2rem 1rem;
+  padding: max(1.5rem, var(--cf-safe-top)) max(1rem, var(--cf-safe-right))
+    max(1.5rem, var(--cf-safe-bottom)) max(1rem, var(--cf-safe-left));
   background: var(--cf-program-gradient, linear-gradient(135deg, #057a1a 0%, #069210 52%, #25b83b 100%));
 }
 
@@ -13,11 +14,12 @@
 .back-link,
 .dark .auth-page .back-link {
   display: inline-flex;
+  min-height: 44px;
   align-items: center;
   gap: 0.45rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
   color: rgba(255, 255, 255, 0.92);
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none;
 }
@@ -77,20 +79,29 @@
 
 .auth-forgot,
 .auth-switch {
-  margin-top: 1rem;
+  margin-top: 0.75rem;
 }
 
 .auth-forgot {
-  display: block;
+  display: inline-flex;
   margin-left: auto;
 }
 
+.auth-inline-link {
+  margin-top: 0.75rem;
+}
+
 .text-command {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 0.25rem;
   border: 0;
   background: transparent;
   color: var(--cf-green-deep);
   cursor: pointer;
   font-weight: 800;
+  text-decoration: none;
 }
 
 .auth-switch {

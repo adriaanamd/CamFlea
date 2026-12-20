@@ -2,6 +2,14 @@ import { Field } from "@/components/layout/form-field";
 import { PasswordInput } from "@/features/auth/password-input";
 import { SignupAgreements } from "@/features/auth/signup-agreements";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/camflea-api";
 import { authInputSchema } from "@/lib/validation/auth";
@@ -19,6 +27,10 @@ export function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [recovery, setRecovery] = useState(false);
   const [authMode, setAuthMode] = useState<"sign-in" | "sign-up">("sign-in");
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetError, setResetError] = useState("");
   useEffect(() => {
     setRecovery(new URLSearchParams(window.location.search).get("recovery") === "1");
     return authClient.onChange((event) => {
@@ -125,16 +137,18 @@ export function AuthPage() {
                   }
                 }}
               >
-                <Field label="New password">
+                <Field label="New password" htmlFor="recovery-password">
                   <PasswordInput
+                    id="recovery-password"
                     name="password"
                     autoComplete="new-password"
                     minLength={8}
                     required
                   />
                 </Field>
-                <Field label="Confirm password">
+                <Field label="Confirm password" htmlFor="recovery-confirm-password">
                   <PasswordInput
+                    id="recovery-confirm-password"
                     name="confirmPassword"
                     autoComplete="new-password"
                     minLength={8}
@@ -144,9 +158,13 @@ export function AuthPage() {
                 <Button disabled={busy}>Update password</Button>
               </form>
             )}
-            <a className="text-command" href="/auth">
+            <Link
+              className="text-command auth-inline-link"
+              to="/auth"
+              onClick={() => setRecovery(false)}
+            >
               Back to sign in
-            </a>
+            </Link>
           </div>
         </section>
       </main>
@@ -177,25 +195,29 @@ export function AuthPage() {
             <form onSubmit={handleAuth} className="form-stack">
               {authMode === "sign-up" && (
                 <div className="form-row">
-                  <Field label="First name">
-                    <Input name="first_name" autoComplete="given-name" required />
+                  <Field label="First name" htmlFor="auth-first-name">
+                    <Input id="auth-first-name" name="first_name" autoComplete="given-name" required />
                   </Field>
-                  <Field label="Last name">
-                    <Input name="last_name" autoComplete="family-name" required />
+                  <Field label="Last name" htmlFor="auth-last-name">
+                    <Input id="auth-last-name" name="last_name" autoComplete="family-name" required />
                   </Field>
                 </div>
               )}
-              <Field label="School email">
+              <Field label="School email" htmlFor="auth-email">
                 <Input
+                  id="auth-email"
                   name="email"
                   type="email"
+                  inputMode="email"
                   autoComplete="email"
+                  autoCapitalize="none"
                   placeholder="you@school.edu"
                   required
                 />
               </Field>
-              <Field label="Password">
+              <Field label="Password" htmlFor="auth-password">
                 <PasswordInput
+                  id="auth-password"
                   name="password"
                   autoComplete={authMode === "sign-in" ? "current-password" : "new-password"}
                   minLength={8}
@@ -204,8 +226,9 @@ export function AuthPage() {
               </Field>
               {authMode === "sign-up" && (
                 <>
-                  <Field label="Confirm password">
+                  <Field label="Confirm password" htmlFor="auth-confirm-password">
                     <PasswordInput
+                      id="auth-confirm-password"
                       name="confirmPassword"
                       autoComplete="new-password"
                       minLength={8}
@@ -223,17 +246,77 @@ export function AuthPage() {
               <button
                 type="button"
                 className="text-command auth-forgot"
-                onClick={async () => {
-                  const email = window.prompt("Enter your account email to receive a reset link");
-                  if (!email) return;
-                  const { error } = await authClient.resetPassword(email);
-                  if (error) toast.error(error.message);
-                  else toast.success("Password reset link sent");
+                onClick={() => {
+                  setResetError("");
+                  setResetOpen(true);
                 }}
               >
                 Forgot password?
               </button>
             )}
+            <Dialog open={resetOpen} onOpenChange={setResetOpen}>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Reset your password</DialogTitle>
+                  <DialogDescription>
+                    Enter your school email and we’ll send you a link to choose a new password.
+                  </DialogDescription>
+                </DialogHeader>
+                <form
+                  className="form-stack"
+                  onSubmit={async (event) => {
+                    event.preventDefault();
+                    const trimmed = resetEmail.trim();
+                    if (!trimmed || !trimmed.includes("@")) {
+                      setResetError("Enter a valid school email address.");
+                      return;
+                    }
+                    setResetBusy(true);
+                    setResetError("");
+                    const { error } = await authClient.resetPassword(trimmed);
+                    setResetBusy(false);
+                    if (error) setResetError(error.message);
+                    else {
+                      toast.success("Password reset link sent");
+                      setResetEmail("");
+                      setResetOpen(false);
+                    }
+                  }}
+                >
+                  <Field label="Account email" htmlFor="reset-email">
+                    <Input
+                      id="reset-email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      autoCapitalize="none"
+                      value={resetEmail}
+                      onChange={(event) => setResetEmail(event.target.value)}
+                      placeholder="you@school.edu"
+                      required
+                    />
+                  </Field>
+                  {resetError ? (
+                    <p role="alert" className="text-sm text-destructive">
+                      {resetError}
+                    </p>
+                  ) : null}
+                  <DialogFooter>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setResetOpen(false)}
+                      disabled={resetBusy}
+                    >
+                      Cancel
+                    </Button>
+                    <Button type="submit" disabled={resetBusy}>
+                      {resetBusy ? "Sending…" : "Send reset link"}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
+            </Dialog>
             <p className="auth-switch">
               {authMode === "sign-in" ? "New to CamFlea?" : "Already have an account?"}{" "}
               <button

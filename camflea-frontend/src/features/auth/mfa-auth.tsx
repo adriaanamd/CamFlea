@@ -68,8 +68,10 @@ export function MfaChallenge({
             inputMode="numeric"
             autoComplete="one-time-code"
             pattern="[0-9]{6}"
+            maxLength={6}
+            placeholder="000000"
+            className="text-center font-mono text-lg tracking-[0.35em]"
             aria-describedby={error ? "mfa-challenge-error" : undefined}
-            autoFocus
             required
           />
         </label>
@@ -139,15 +141,18 @@ export function MfaSecurityPanel() {
         </p>
       </div>
       {enabled ? (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <span className="member-chip">
             <ShieldCheck size={14} /> Enabled
           </span>
-          <span className="text-sm text-muted-foreground">{email ?? "Verified school email"}</span>
+          <span className="break-all text-sm text-muted-foreground">
+            {email ?? "Verified school email"}
+          </span>
           <Button
             type="button"
             variant="outline"
             size="sm"
+            className="w-full sm:w-auto"
             disabled={busy}
             onClick={() => void changeSetting(false)}
           >
