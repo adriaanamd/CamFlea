@@ -1,5 +1,42 @@
+.transaction-sections {
+  scroll-margin-top: calc(var(--cf-mobile-header-height) + 1rem);
+}
+
 .transaction-sections + .transaction-sections {
   margin-top: 1rem;
+}
+
+.transaction-jump-strip {
+  display: flex;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+  scrollbar-width: none;
+}
+
+.transaction-jump-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.transaction-jump-pill {
+  display: inline-flex;
+  flex: none;
+  min-height: 40px;
+  align-items: center;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 999px;
+  background: var(--cf-panel, #fff);
+  color: var(--cf-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.transaction-jump-pill:hover {
+  border-color: var(--cf-green);
+  color: var(--cf-green-deep);
 }
 
 .section-head {
@@ -88,11 +125,15 @@
   color: var(--cf-ink);
 }
 
+.transaction-title-line {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
 .transaction-listing-link {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .transaction-listing-link:hover strong,
@@ -122,9 +163,26 @@
 
 .transaction-feedback[open] {
   width: min(100%, 22rem);
-  padding: 0.75rem 0.85rem;
+  padding: 0.85rem 0.9rem;
   border: 1px solid var(--cf-border);
   border-radius: 12px;
   background: var(--cf-surface);
   text-align: left;
+}
+
+@media (max-width: 680px) {
+  .transaction-row {
+    padding: 0.85rem;
+  }
+
+  .transaction-controls {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0.5rem;
+  }
+
+  .transaction-feedback,
+  .transaction-feedback[open] {
+    width: 100%;
+  }
 }

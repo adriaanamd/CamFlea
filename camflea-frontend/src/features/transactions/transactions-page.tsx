@@ -64,7 +64,41 @@ export function TransactionsPage() {
             <SignInPrompt onSignIn={() => void navigate({ to: "/auth" })} />
           ) : (
             <>
-              <div className="transaction-sections">
+              <nav aria-label="Transaction sections" className="transaction-jump-strip">
+                <a href="#tx-cart" className="transaction-jump-pill">
+                  Cart (
+                  {
+                    transactions.filter(
+                      (transaction) =>
+                        transaction.buyer_id === userId && transaction.status === "cart",
+                    ).length
+                  }
+                  )
+                </a>
+                <a href="#tx-active" className="transaction-jump-pill">
+                  Active (
+                  {
+                    transactions.filter(
+                      (transaction) =>
+                        ["requested", "sent", "received"].includes(transaction.status) &&
+                        (transaction.buyer_id === userId || transaction.seller_id === userId),
+                    ).length
+                  }
+                  )
+                </a>
+                <a href="#tx-completed" className="transaction-jump-pill">
+                  Completed (
+                  {
+                    transactions.filter(
+                      (transaction) =>
+                        transaction.status === "completed" &&
+                        (transaction.buyer_id === userId || transaction.seller_id === userId),
+                    ).length
+                  }
+                  )
+                </a>
+              </nav>
+              <div id="tx-cart" className="transaction-sections">
                 <div className="section-head">
                   <div>
                     <h2>Cart</h2>
@@ -91,7 +125,7 @@ export function TransactionsPage() {
                   busy={busy}
                 />
               </div>
-              <div className="transaction-sections">
+              <div id="tx-active" className="transaction-sections">
                 <div className="section-head">
                   <div>
                     <h2>Currently buying & selling</h2>
@@ -120,7 +154,7 @@ export function TransactionsPage() {
                   busy={busy}
                 />
               </div>
-              <div className="transaction-sections">
+              <div id="tx-completed" className="transaction-sections">
                 <div className="section-head">
                   <div>
                     <h2>Completed</h2>

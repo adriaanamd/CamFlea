@@ -37,7 +37,10 @@ export function OwnedListings({
   if (editor) {
     const { item, urls } = editor;
     return (
-      <section className="form-section mt-5 space-y-4" aria-label="Edit listing">
+      <section
+        className="owned-listings-editor mt-2 space-y-4 sm:mt-4"
+        aria-label="Edit listing"
+      >
         <Button disabled={busy} variant="outline" onClick={() => setEditor(null)}>
           Cancel edit
         </Button>

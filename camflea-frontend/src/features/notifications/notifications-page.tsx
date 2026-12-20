@@ -5,6 +5,7 @@ import { MfaScreen } from "@/features/auth/mfa-screen";
 import { useMarketplaceScreen } from "@/features/auth/use-marketplace-screen";
 import { camfleaApi, type Notification } from "@/lib/camflea-api";
 import { Bell } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { NotificationList, NotificationToolbar } from "./notification-list";
 
@@ -14,13 +15,16 @@ export function NotificationsPage() {
   const userId = data?.userId ?? null;
   const notifications = data?.notifications ?? [];
   const profiles = data?.profiles ?? {};
+  const [filter, setFilter] = useState<"all" | "unread">("all");
   const unreadCount = notifications.filter((notification) => !notification.is_read).length;
+  const visibleNotifications =
+    filter === "unread" ? notifications.filter((notification) => !notification.is_read) : notifications;
   async function markNotificationRead(notification: Notification) {
     try {
       await camfleaApi.markNotificationRead(notification.id);
       await loadData();
     } catch {
-      /* Keep the unread state; the next refresh will retry. */
+      toast.error("Could not update notification status.");
     }
   }
 
@@ -56,15 +60,49 @@ export function NotificationsPage() {
             <SignInPrompt onSignIn={() => void navigate({ to: "/auth" })} />
           ) : notifications.length ? (
             <>
+              <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Notification filter">
+                <button
+                  type="button"
+                  aria-pressed={filter === "all"}
+                  onClick={() => setFilter("all")}
+                  className={`min-h-10 rounded-full border px-4 text-sm font-semibold transition ${
+                    filter === "all"
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-foreground hover:border-primary"
+                  }`}
+                >
+                  All ({notifications.length})
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={filter === "unread"}
+                  onClick={() => setFilter("unread")}
+                  className={`min-h-10 rounded-full border px-4 text-sm font-semibold transition ${
+                    filter === "unread"
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-card text-foreground hover:border-primary"
+                  }`}
+                >
+                  Unread ({unreadCount})
+                </button>
+              </div>
               <NotificationToolbar
                 unreadCount={unreadCount}
                 onMarkAllRead={() => void markAllNotificationsRead()}
               />
-              <NotificationList
-                notifications={notifications}
-                profiles={profiles}
-                onOpen={(item) => void openNotification(item)}
-              />
+              {visibleNotifications.length ? (
+                <NotificationList
+                  notifications={visibleNotifications}
+                  profiles={profiles}
+                  onOpen={(item) => void openNotification(item)}
+                />
+              ) : (
+                <EmptyState
+                  icon={<Bell size={24} />}
+                  title="No unread notifications."
+                  copy="Switch back to All to view earlier updates."
+                />
+              )}
             </>
           ) : (
             <EmptyState

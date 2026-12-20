@@ -28,9 +28,10 @@
 
 .owned-listings-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.65rem 1rem;
   margin-bottom: 0.75rem;
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--cf-border);
@@ -91,4 +92,18 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+@media (max-width: 640px) {
+  .profile-submit-bar {
+    justify-content: stretch;
+  }
+
+  .profile-submit-bar button {
+    width: 100%;
+  }
+
+  .owned-listing-row {
+    align-items: flex-start;
+  }
 }

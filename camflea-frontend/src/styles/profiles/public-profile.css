@@ -128,7 +128,9 @@
 
 .student-profile-edit {
   display: inline-flex;
-  margin-top: 1.25rem;
+  min-height: 44px;
+  align-items: center;
+  margin-top: 0.9rem;
   color: var(--cf-green-deep);
   font-size: 0.88rem;
   font-weight: 700;
@@ -141,8 +143,9 @@
 
 .student-profile-reviews summary {
   display: inline-flex;
+  min-height: 42px;
   align-items: center;
-  padding: 0.35rem 0.75rem;
+  padding: 0.45rem 0.85rem;
   border: 1px solid var(--cf-border);
   border-radius: 999px;
   background: rgba(var(--cf-panel-rgb, 255, 255, 255), 0.75);
@@ -234,8 +237,10 @@
 
 .student-profile-listings-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
+  gap: 0.5rem 1rem;
   margin-bottom: 1.1rem;
 }
 
@@ -256,13 +261,18 @@
   text-align: center;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .student-profile-hero {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .student-profile-contact {
     max-width: none;
+  }
+
+  .student-profile-message-form button {
+    justify-self: stretch;
+    width: 100%;
   }
 }
 

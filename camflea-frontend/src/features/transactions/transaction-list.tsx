@@ -119,6 +119,8 @@ function PurchaseFeedback({ transaction }: { transaction: Transaction }) {
       </span>
     );
   }
+  const ratingId = `tx-rating-${transaction.id}`;
+  const commentId = `tx-comment-${transaction.id}`;
   return (
     <details className="transaction-feedback">
       <summary className="text-command cursor-pointer">Leave feedback</summary>
@@ -142,8 +144,8 @@ function PurchaseFeedback({ transaction }: { transaction: Transaction }) {
           }
         }}
       >
-        <Field label="Seller rating">
-          <select required name="rating" className="native-select" defaultValue="">
+        <Field label="Seller rating" htmlFor={ratingId}>
+          <select id={ratingId} required name="rating" className="native-select w-full" defaultValue="">
             <option value="" disabled>
               Choose stars
             </option>
@@ -154,10 +156,10 @@ function PurchaseFeedback({ transaction }: { transaction: Transaction }) {
             ))}
           </select>
         </Field>
-        <Field label="Public comment (optional)">
-          <Textarea name="message" maxLength={1000} />
+        <Field label="Public comment (optional)" htmlFor={commentId}>
+          <Textarea id={commentId} name="message" maxLength={1000} />
         </Field>
-        <Button size="sm" disabled={saving}>
+        <Button size="sm" className="w-full sm:w-auto" disabled={saving}>
           Submit feedback
         </Button>
       </form>
@@ -181,6 +183,7 @@ function TransactionActionButton({
   const button = (
     <Button
       size="sm"
+      className="min-h-11 sm:min-h-0"
       variant={action.style ?? "default"}
       disabled={busy}
       onClick={action.key === "cancel" ? undefined : () => onAction(transaction, action.key)}
