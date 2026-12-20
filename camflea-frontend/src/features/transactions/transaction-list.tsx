@@ -1,8 +1,8 @@
 import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { Field } from "@/components/layout/form-field";
 import { StatusPill } from "@/components/feedback/status-pill";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/shared/ui/button";
+import { Textarea } from "@/shared/ui/textarea";
 import {
   camfleaApi,
   resolvePhotoUrls,

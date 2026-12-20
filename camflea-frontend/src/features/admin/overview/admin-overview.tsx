@@ -1,7 +1,7 @@
 import { ArrowRight, Check, Pin, ShieldCheck, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Card } from "@/components/ui/card";
+import { Card } from "@/shared/ui/card";
 import { type AdminWorkspaceData } from "@/features/admin/workspace/admin-actions";
 import {
   AdminAnalyticsChart,

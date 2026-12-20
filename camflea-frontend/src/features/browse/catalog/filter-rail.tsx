@@ -1,8 +1,8 @@
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Button } from "@/shared/ui/button";
+import { Label } from "@/shared/ui/label";
 import { browseCategories, browseConditions } from "@/features/browse/search/filter-listings";
 
 const categoryLabel = (value: string) => (value === "all" ? "All items" : value);

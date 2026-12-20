@@ -11,7 +11,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@/components/ui/sheet";
+} from "@/shared/ui/sheet";
 import { LISTING_CATEGORIES } from "@/lib/domain/listings";
 
 export function LandingHeader({

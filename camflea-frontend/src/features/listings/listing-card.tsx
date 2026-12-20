@@ -5,7 +5,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { resolvePhotoUrls } from "@/lib/camflea-api";
 import { formatListingPrice } from "@/features/listings/format-listing-price";
 import { StatusPill } from "@/components/feedback/status-pill";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 
 export function ListingCard({
   listing,

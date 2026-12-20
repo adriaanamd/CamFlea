@@ -14,8 +14,8 @@ import {
 
 import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { StatusPill } from "@/components/feedback/status-pill";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
 import {
   Dialog,
   DialogClose,
@@ -24,7 +24,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/shared/ui/dialog";
 import { RestrictUserAction } from "@/features/admin/users/restrict-user-action";
 import type { AdminUser } from "@/features/admin/workspace/admin-dashboard-data";
 

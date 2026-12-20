@@ -9,8 +9,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+} from "@/shared/ui/dialog";
+import { Button } from "@/shared/ui/button";
 import { StatusPill } from "@/components/feedback/status-pill";
 import { formatListingPrice } from "@/features/listings/format-listing-price";
 import type { AdminListing } from "@/features/admin/workspace/admin-dashboard-data";

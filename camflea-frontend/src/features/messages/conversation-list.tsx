@@ -1,6 +1,6 @@
 import { EyeOff, MessageCircle, RotateCcw } from "lucide-react";
 import { ConfirmAction } from "@/components/feedback/confirm-action";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Message = Tables<"marketplace_messages">;

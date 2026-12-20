@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 import type { Notification, Profile } from "@/lib/camflea-api";
 import { nameOf, shortDate } from "@/lib/marketplace-format";
 import { Bell } from "lucide-react";

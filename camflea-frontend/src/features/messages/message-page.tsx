@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MessageSquare } from "lucide-react";
 import { useOptionalAccountStatus } from "@/components/account/account-status-context";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 import { camfleaApi, currentUserId, subscribeToTables } from "@/lib/camflea-api";
 import type { Tables } from "@/integrations/supabase/types";
 import { listConversations, listThread, markThreadRead, sendMessage } from "./api";

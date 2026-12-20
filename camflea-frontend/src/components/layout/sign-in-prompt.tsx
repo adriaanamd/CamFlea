@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 import { CircleUserRound } from "lucide-react";
 
 export function SignInPrompt({ onSignIn }: { onSignIn: () => void }) {

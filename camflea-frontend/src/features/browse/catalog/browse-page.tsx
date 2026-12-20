@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 import { FilterRail } from "@/features/browse/catalog/filter-rail";
 import { MarketplaceHelp } from "@/features/browse/catalog/marketplace-help";
 import {

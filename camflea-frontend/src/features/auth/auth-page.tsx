@@ -1,7 +1,7 @@
 import { Field } from "@/components/layout/form-field";
 import { PasswordInput } from "@/features/auth/password-input";
 import { SignupAgreements } from "@/features/auth/signup-agreements";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -9,8 +9,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+} from "@/shared/ui/dialog";
+import { Input } from "@/shared/ui/input";
 import { authClient } from "@/lib/camflea-api";
 import { authInputSchema } from "@/lib/validation/auth";
 import { Link } from "@tanstack/react-router";

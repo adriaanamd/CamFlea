@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Mail, ShieldCheck } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
 import { authClient } from "@/lib/camflea-api";
 
 export function MfaChallenge({

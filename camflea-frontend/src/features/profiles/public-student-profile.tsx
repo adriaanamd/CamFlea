@@ -3,8 +3,8 @@ import { BookOpen, GraduationCap, School, Send, UserRound } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 import { FeedbackState } from "@/components/feedback/feedback-state";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/shared/ui/button";
+import { Textarea } from "@/shared/ui/textarea";
 import { ListingCard } from "@/features/listings/listing-card";
 import { camfleaApi, currentUserId, resolvePhotoUrls } from "@/lib/camflea-api";
 import type { PublicStudentProfileResult } from "@/lib/camflea-api";

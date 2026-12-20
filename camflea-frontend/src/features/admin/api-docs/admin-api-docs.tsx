@@ -13,10 +13,10 @@ import {
 import { useMemo, useState } from "react";
 import { SwaggerOperationRow } from "@/features/admin/api-docs/admin-api-operation";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
+import { Input } from "@/shared/ui/input";
 import { executeApiEndpoint, getEdgeFunctionsBaseUrl } from "@/features/admin/api-docs/api-docs-runner";
 import {
   buildOpenApiDocument,

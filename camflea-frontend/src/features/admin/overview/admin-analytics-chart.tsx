@@ -16,7 +16,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@/components/ui/chart";
+} from "@/shared/ui/chart";
 import type { AdminDistribution } from "@/features/admin/workspace/admin-dashboard-data";
 
 export type AdminChartKind = "bar" | "column" | "donut" | "area";

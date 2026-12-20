@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, Camera, Image, Send, Smile, UserRound, X } from "lucide-react";
 import { useOptionalAccountStatus } from "@/components/account/account-status-context";
-import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/shared/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+import { Textarea } from "@/shared/ui/textarea";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Message = Tables<"marketplace_messages">;

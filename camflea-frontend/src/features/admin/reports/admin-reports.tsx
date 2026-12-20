@@ -15,10 +15,10 @@ import { useEffect, useMemo, useState } from "react";
 
 import { ConfirmAction } from "@/components/feedback/confirm-action";
 import { StatusPill } from "@/components/feedback/status-pill";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 import type { AdminListing, AdminReport, AdminUser } from "@/features/admin/workspace/admin-dashboard-data";
 import { AdminListingPreview } from "@/features/admin/listings/admin-listing-preview";
 import { camfleaApi } from "@/lib/camflea-api";

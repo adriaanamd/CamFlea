@@ -4,8 +4,8 @@ import { DashboardOverview } from "@/features/admin/overview/admin-overview";
 import { ReportsCenter } from "@/features/admin/reports/admin-reports";
 import { TransactionMonitoring } from "@/features/admin/transactions/admin-transactions";
 
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Card } from "@/shared/ui/card";
 import {
   adminDeleteListing,
   adminSetAccountStatus,
