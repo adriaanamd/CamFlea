@@ -25,7 +25,7 @@ export function MarketplaceHelp() {
         </DialogDescription>
         <div
           role="log"
-          className="flex max-h-[35dvh] flex-col gap-2 overflow-auto pr-1 text-sm"
+          className="flex max-h-[45dvh] flex-col gap-2 overflow-auto pr-1 text-sm"
           ref={(node) => {
             if (node) node.scrollTop = node.scrollHeight;
           }}
@@ -69,7 +69,7 @@ export function MarketplaceHelp() {
           }}
         >
           <input
-            className="rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-h-11 rounded-xl border border-input bg-background px-3.5 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:text-sm"
             name="question"
             aria-label="Your question"
             placeholder="How do I buy an item?"
@@ -77,8 +77,8 @@ export function MarketplaceHelp() {
             maxLength={400}
             required
           />
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
-            <input type="checkbox" name="ai" className="h-4 w-4 accent-primary" disabled={busy} />{" "}
+          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-muted-foreground">
+            <input type="checkbox" name="ai" className="h-5 w-5 shrink-0 accent-primary" disabled={busy} />{" "}
             Allow Groq AI to match this question to a help topic
           </label>
           <Button disabled={busy}>Ask</Button>

@@ -26,6 +26,7 @@ type FilterRailProps = {
   onSchoolChange?: ((value: string) => void) | undefined;
   onItemTypesChange?: ((value: string[]) => void) | undefined;
   onReset: () => void;
+  onClose?: () => void;
 };
 
 function FilterControls({
@@ -47,6 +48,7 @@ function FilterControls({
   onSchoolChange,
   onItemTypesChange,
   onReset,
+  onClose,
 }: FilterRailProps) {
   const hasActiveFilters =
     category !== "all" ||
@@ -206,6 +208,11 @@ function FilterControls({
         <Button type="button" variant="ghost" onClick={onReset} disabled={!hasActiveFilters}>
           Reset filters
         </Button>
+        {onClose ? (
+          <Button type="button" className="filter-rail-apply" onClick={onClose}>
+            Done
+          </Button>
+        ) : null}
       </div>
     </div>
   );
@@ -230,6 +237,7 @@ export function FilterRail({
   onSchoolChange,
   onItemTypesChange,
   onReset,
+  onClose,
 }: FilterRailProps) {
   const [expanded, setExpanded] = useState(false);
   const activeFilterCount = [
@@ -295,6 +303,7 @@ export function FilterRail({
           onSchoolChange={onSchoolChange}
           onItemTypesChange={onItemTypesChange}
           onReset={onReset}
+          onClose={() => setExpanded(false)}
         />
       </div>
     </section>

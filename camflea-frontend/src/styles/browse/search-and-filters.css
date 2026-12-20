@@ -13,12 +13,12 @@
 .browse-search-input {
   width: 100%;
   min-height: 48px;
-  padding: 0.75rem 2.75rem 0.75rem 2.65rem;
+  padding: 0.75rem 3.25rem 0.75rem 2.65rem;
   border: 1px solid var(--cf-border);
   border-radius: 12px;
   background: var(--cf-panel, #fff);
   color: var(--cf-ink);
-  font-size: 0.9rem;
+  font-size: 1rem;
   box-shadow: var(--cf-shadow-soft);
 }
 
@@ -274,10 +274,44 @@
   background: color-mix(in srgb, var(--cf-panel, #fff) 88%, var(--cf-green-wash));
 }
 
+.browse-active-filters {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.45rem;
+  margin: -0.5rem 0 1.15rem;
+  overflow-x: auto;
+  padding-bottom: 0.2rem;
+  scrollbar-width: none;
+}
+
+.browse-active-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.browse-active-chip {
+  display: inline-flex;
+  flex: none;
+  min-height: 38px;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--cf-green);
+  border-radius: 999px;
+  background: var(--cf-green-soft);
+  color: var(--cf-green-deep);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .filter-rail-panel .filter-rail-controls {
-  grid-template-columns: minmax(220px, 1.4fr) repeat(2, minmax(150px, 0.8fr)) minmax(180px, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   align-items: start;
   gap: 1rem;
+}
+
+.filter-rail-apply {
+  display: none;
 }
 
 .filter-rail-panel .filter-category-list {
@@ -320,9 +354,21 @@
   width: auto;
 }
 
+@media (max-width: 900px) {
+  .filter-field select,
+  .filter-price-range input {
+    font-size: 1rem;
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 760px) {
+  .browse-active-chip {
+    min-height: 42px;
+  }
+
   .filter-rail-navbar {
-    min-height: 3.25rem;
+    min-height: 3.5rem;
     padding-inline: 0.75rem;
   }
 
@@ -331,16 +377,42 @@
   }
 
   .filter-rail-toggle {
-    min-height: 2.15rem;
-    padding-inline: 0.65rem;
+    min-height: 44px;
+    padding-inline: 0.85rem;
+    font-size: 0.82rem;
   }
 
   .filter-rail-panel {
-    padding: 0.85rem;
+    padding: 0.9rem;
+    max-height: 68dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .filter-rail-panel .filter-rail-controls {
     grid-template-columns: 1fr;
+  }
+
+  .filter-rail-panel .filter-category-button {
+    min-height: 40px;
+    padding-inline: 0.8rem;
+    font-size: 0.82rem;
+  }
+
+  .filter-check-row {
+    min-height: 44px;
+    font-size: 0.88rem;
+  }
+
+  .filter-check-row input {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  .filter-item-types summary {
+    min-height: 44px;
+    padding-top: 0;
+    font-size: 0.88rem;
   }
 
   .filter-rail-panel .filter-item-types,
@@ -349,11 +421,25 @@
   }
 
   .filter-rail-panel .filter-rail-footer {
-    justify-content: stretch;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    position: sticky;
+    bottom: -0.9rem;
+    margin: 0 -0.9rem -0.9rem;
+    padding: 0.75rem 0.9rem;
+    border-top: 1px solid var(--cf-border);
+    background: var(--cf-panel, #fff);
   }
 
   .filter-rail-panel .filter-rail-footer button {
     width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .filter-rail-apply {
+    display: inline-flex;
   }
 }
 

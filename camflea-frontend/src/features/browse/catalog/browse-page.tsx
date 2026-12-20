@@ -10,7 +10,7 @@ import { ListingCard } from "@/features/listings/listing-card";
 import type { Tables } from "@/integrations/supabase/types";
 import { camfleaApi } from "@/lib/camflea-api";
 import { Search, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import {
   BROWSE_FILTERS_KEY,
@@ -45,30 +45,36 @@ export function BrowsePage({
   const [sellers, setSellers] = useState<BrowsePageData["sellers"]>({});
   const [loading, setLoading] = useState(Boolean(loadListings) || initialLoading);
   const [error, setError] = useState<string | null>(initialError);
+  const requestIdRef = useRef(0);
   useEffect(() => {
     if (initialListings.length) setListings(initialListings);
   }, [initialListings]);
-  useEffect(() => {
+  const fetchListings = useCallback(() => {
     if (!loadListings) return;
-    let active = true;
+    const currentRequest = ++requestIdRef.current;
+    setLoading(true);
+    setError(null);
     void loadListings()
       .then((data) => {
-        if (active) {
+        if (currentRequest === requestIdRef.current) {
           setListings(data.listings);
           setSellers(data.sellers);
           setError(null);
         }
       })
       .catch(() => {
-        if (active) setError("Please try again.");
+        if (currentRequest === requestIdRef.current) setError("Please try again.");
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (currentRequest === requestIdRef.current) setLoading(false);
       });
-    return () => {
-      active = false;
-    };
   }, [loadListings]);
+  useEffect(() => {
+    fetchListings();
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, [fetchListings]);
   const [options, setOptions] = useState<BrowseOptions>({
     query: "",
     category: "all",
@@ -203,7 +209,7 @@ export function BrowsePage({
               type="button"
               aria-label="Clear search"
               onClick={() => setOptions({ ...options, query: "" })}
-              className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground sm:right-1.5 sm:h-9 sm:w-9"
             >
               <X aria-hidden="true" size={16} />
             </button>
@@ -214,7 +220,7 @@ export function BrowsePage({
                 <span>Recent searches</span>
                 <button
                   type="button"
-                  className="cursor-pointer normal-case tracking-normal hover:text-foreground"
+                  className="inline-flex min-h-9 cursor-pointer items-center px-2 normal-case tracking-normal hover:text-foreground"
                   onClick={() => {
                     setRecentSearches([]);
                     if (window.localStorage) window.localStorage.removeItem(RECENT_SEARCHES_KEY);
@@ -227,7 +233,7 @@ export function BrowsePage({
                 <button
                   type="button"
                   key={search}
-                  className="block w-full cursor-pointer rounded-lg px-2 py-2 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground"
+                  className="flex min-h-11 w-full cursor-pointer items-center rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground sm:min-h-9"
                   onClick={() => {
                     setOptions({ ...options, query: search });
                     setSearchFocused(false);
@@ -273,6 +279,99 @@ export function BrowsePage({
           })
         }
       />
+      {(options.category !== "all" ||
+        options.condition !== "all" ||
+        options.availableOnly ||
+        options.minPrice !== null ||
+        options.maxPrice !== null ||
+        (options.school && options.school !== "all") ||
+        (options.itemTypes?.length ?? 0) > 0) ? (
+        <div className="browse-active-filters" aria-label="Active filters">
+          {options.category !== "all" ? (
+            <button
+              type="button"
+              className="browse-active-chip"
+              onClick={() => setOptions({ ...options, category: "all" })}
+            >
+              <span>{options.category}</span>
+              <X size={14} aria-hidden="true" />
+              <span className="sr-only">Remove category filter</span>
+            </button>
+          ) : null}
+          {options.condition !== "all" ? (
+            <button
+              type="button"
+              className="browse-active-chip"
+              onClick={() => setOptions({ ...options, condition: "all" })}
+            >
+              <span>{options.condition}</span>
+              <X size={14} aria-hidden="true" />
+              <span className="sr-only">Remove condition filter</span>
+            </button>
+          ) : null}
+          {options.availableOnly ? (
+            <button
+              type="button"
+              className="browse-active-chip"
+              onClick={() => setOptions({ ...options, availableOnly: false })}
+            >
+              <span>Available only</span>
+              <X size={14} aria-hidden="true" />
+              <span className="sr-only">Remove available only filter</span>
+            </button>
+          ) : null}
+          {options.minPrice !== null ? (
+            <button
+              type="button"
+              className="browse-active-chip"
+              onClick={() => setOptions({ ...options, minPrice: null })}
+            >
+              <span>Min ₱{options.minPrice}</span>
+              <X size={14} aria-hidden="true" />
+              <span className="sr-only">Remove minimum price filter</span>
+            </button>
+          ) : null}
+          {options.maxPrice !== null ? (
+            <button
+              type="button"
+              className="browse-active-chip"
+              onClick={() => setOptions({ ...options, maxPrice: null })}
+            >
+              <span>Max ₱{options.maxPrice}</span>
+              <X size={14} aria-hidden="true" />
+              <span className="sr-only">Remove maximum price filter</span>
+            </button>
+          ) : null}
+          {options.school && options.school !== "all" ? (
+            <button
+              type="button"
+              className="browse-active-chip"
+              onClick={() => setOptions({ ...options, school: "all" })}
+            >
+              <span>{options.school}</span>
+              <X size={14} aria-hidden="true" />
+              <span className="sr-only">Remove school filter</span>
+            </button>
+          ) : null}
+          {(options.itemTypes ?? []).map((itemType) => (
+            <button
+              key={itemType}
+              type="button"
+              className="browse-active-chip"
+              onClick={() =>
+                setOptions({
+                  ...options,
+                  itemTypes: (options.itemTypes ?? []).filter((item) => item !== itemType),
+                })
+              }
+            >
+              <span>{itemType}</span>
+              <X size={14} aria-hidden="true" />
+              <span className="sr-only">Remove {itemType} filter</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="catalog-bar browse-catalog-bar">
         <div>
           <h2>
@@ -322,7 +421,10 @@ export function BrowsePage({
           <Button
             type="button"
             className="mt-3 rounded-full"
-            onClick={() => window.location.reload()}
+            onClick={() => {
+              if (loadListings) fetchListings();
+              else window.location.reload();
+            }}
           >
             Retry
           </Button>
