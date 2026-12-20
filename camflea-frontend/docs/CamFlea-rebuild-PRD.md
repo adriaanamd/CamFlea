@@ -334,12 +334,13 @@ The rebuild will separate the application concerns into explicit directories:
 ```text
 CamFlea-SE2/
   camflea-frontend/       # TanStack Start React application
-  camflea-supabase/       # Supabase CLI config, migrations, seeds, and tests
+  camflea-backend/        # Backend workspace (Supabase project under supabase/)
+    supabase/             # Supabase CLI config, Edge Functions, migrations, and seeds
   camflea-legacy/
     camflea-new-main/     # Read-only reference clone for parity and brand assets
 ```
 
-`camflea-supabase/config.toml` keeps the existing hosted project reference and must not be renamed to the folder name. The Supabase CLI must be run with `--workdir camflea-supabase` or the equivalent `SUPABASE_WORKDIR` environment variable. Frontend commands and deployment configuration must use `camflea-frontend/` as their working directory. CI must set both working directories explicitly rather than relying on root-level auto-detection.
+`camflea-backend/supabase/config.toml` keeps the existing hosted project reference and must not be renamed to the folder name. The Supabase CLI must be run with `--workdir camflea-backend` or the equivalent `SUPABASE_WORKDIR` environment variable. Frontend commands and deployment configuration must use `camflea-frontend/` as their working directory. CI must set both working directories explicitly rather than relying on root-level auto-detection.
 
 The legacy clone is reference material only: it is not bundled, deployed, or imported by the frontend. Moving files into these directories is a repository-organization task; runtime behavior must remain unchanged during the move.
 

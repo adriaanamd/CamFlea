@@ -18,7 +18,7 @@ The available scripts include `build`, `lint`, `test`, and `format`; run them fr
 ## Supabase Edge Functions & Deployment
 
 All UI data queries live in domain-scoped Supabase Edge Functions under
-`camflea-supabase/functions/` (`_shared/` plus individual `<domain>-<action>` endpoints).
+`camflea-backend/supabase/functions/` (`_shared/` plus individual `<domain>-<action>` endpoints).
 
 1. Authenticate once with `npx supabase@latest login` (or set `SUPABASE_ACCESS_TOKEN` in your shell).
 2. Deploy every Edge Function using the Supabase Management API (no Docker required):
@@ -34,12 +34,12 @@ All UI data queries live in domain-scoped Supabase Edge Functions under
    npm run supabase:functions
    ```
 
-CI deploys changes under `camflea-supabase/functions/**` and `camflea-supabase/config.toml`
+CI deploys changes under `camflea-backend/supabase/functions/**` and `camflea-backend/supabase/config.toml`
 automatically on pushes to `main` via `.github/workflows/deploy-edge-functions.yml`
 (requires the `SUPABASE_ACCESS_TOKEN` repository secret).
 
 Supabase injects `SUPABASE_URL` and `SUPABASE_ANON_KEY` into every function runtime
-automatically. `verify_jwt = false` is configured per function in `camflea-supabase/config.toml`
+automatically. `verify_jwt = false` is configured per function in `camflea-backend/supabase/config.toml`
 so publishable-key requests reach the function and each handler validates the caller JWT itself.
 
 Configure Supabase Auth's custom SMTP in the dashboard under
@@ -52,16 +52,16 @@ Gmail SMTP secrets:
 - `GMAIL_SMTP_FROM`: optional display address; defaults to `GMAIL_SMTP_USER`.
 
 The same SMTP settings are represented without credentials in
-`camflea-supabase/config.toml` for local/config-as-code use. Supabase Auth's built-in email
+`camflea-backend/supabase/config.toml` for local/config-as-code use. Supabase Auth's built-in email
 templates are configured in the hosted dashboard; the custom MFA email template is kept in
-`camflea-supabase/functions/_shared/mfa-email.ts` because this challenge is issued by CamFlea's
+`camflea-backend/supabase/functions/_shared/mfa-email.ts` because this challenge is issued by CamFlea's
 Edge Function rather than by a native Supabase Auth email endpoint.
 
 Set them in the Supabase dashboard under Edge Function secrets, or with the CLI from the
 repository root:
 
 ```sh
-npx supabase@latest secrets set --workdir camflea-supabase \
+npx supabase@latest secrets set --workdir camflea-backend \
   GMAIL_SMTP_USER=camflea.security@gmail.com \
   GMAIL_SMTP_APP_PASSWORD=your-16-character-app-password \
   GMAIL_SMTP_FROM="CamFlea Security <camflea.security@gmail.com>"
@@ -71,7 +71,7 @@ Apply `20261216090000_email_mfa.sql` and then
 `20261216100000_grandfather_existing_email_mfa.sql` before enabling email MFA in a profile.
 The second migration disables any prior test enrollment for accounts that already existed at
 rollout, so those users are not interrupted. The branded six-digit email is defined in
-`camflea-supabase/functions/_shared/mfa-email.ts`.
+`camflea-backend/supabase/functions/_shared/mfa-email.ts`.
 
 ## Vercel Deployment (Frontend)
 

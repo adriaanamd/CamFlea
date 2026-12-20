@@ -20,13 +20,13 @@ The report form now accepts up to five JPEG, PNG, or WebP files at 5 MB each. `r
 
 The frontend exposes the evidence picker in the listing report dialog and renders evidence in the staff report queue. The flow still needs hosted, separate-account verification after deployment.
 
-Reference: `camflea-new/public/report.html`. Rebuild: `camflea-supabase/functions/reports-submit/handler.ts` and `camflea-supabase/migrations/20261215090000_legacy_marketplace_fields.sql`.
+Reference: `camflea-new/public/report.html`. Rebuild: `camflea-backend/supabase/functions/reports-submit/handler.ts` and `camflea-backend/supabase/migrations/20261215090000_legacy_marketplace_fields.sql`.
 
 ### Multi-factor authentication
 
 The rebuild now supports optional email MFA from the authenticated profile. When enabled, the server generates a six-digit code, sends it to the confirmed school email, expires it after ten minutes, limits failed attempts, and issues a short-lived verification token after success. Password recovery remains available. The rollout migration disables any prior test enrollment for accounts that already existed when MFA launched, so those users are grandfathered unless they explicitly enable it again.
 
-Challenge creation and verification use domain-scoped Supabase Edge Functions backed by private RPCs. Protected marketplace Edge Functions validate the resulting server-issued token before forwarding requests to RLS. Supabase Auth uses the configured Gmail SMTP account for its emails, while the custom MFA sender uses the same Gmail account through Nodemailer and the CamFlea-branded template in `camflea-supabase/functions/_shared/mfa-email.ts`.
+Challenge creation and verification use domain-scoped Supabase Edge Functions backed by private RPCs. Protected marketplace Edge Functions validate the resulting server-issued token before forwarding requests to RLS. Supabase Auth uses the configured Gmail SMTP account for its emails, while the custom MFA sender uses the same Gmail account through Nodemailer and the CamFlea-branded template in `camflea-backend/supabase/functions/_shared/mfa-email.ts`.
 
 Reference: `camflea-new/public/MFA.html` and `camflea-new/public/SignUp_page.html`.
 
@@ -52,7 +52,7 @@ The rebuild exposes `/terms`, `/privacy`, and `/rules`, reusing the agreement co
 
 ## Deployment and verification
 
-The current changes are local. Apply and verify the new migrations and deploy the new or changed Edge Functions to the intended Supabase project before testing hosted behavior. Configure the authentication redirect URL for password recovery and, if optional AI matching is desired, the Groq secret. Do not change the hosted project reference in `camflea-supabase/config.toml`.
+The current changes are local. Apply and verify the new migrations and deploy the new or changed Edge Functions to the intended Supabase project before testing hosted behavior. Configure the authentication redirect URL for password recovery and, if optional AI matching is desired, the Groq secret. Do not change the hosted project reference in `camflea-backend/supabase/config.toml`.
 
 The frontend suite passed 167 tests after the parity additions. Run the frontend suite, type check, production build, and deployed Edge Function checks again before release. Deno is not installed in the current shell, so local `deno check` cannot be used here. The new migrations were exercised against a temporary database with a simplified schema, which does not replace testing against the full Supabase stack.
 
