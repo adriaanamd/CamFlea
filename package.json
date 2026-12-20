@@ -6,11 +6,11 @@
     "build": "npm --prefix camflea-frontend run build",
     "test": "npm --prefix camflea-frontend run test",
     "lint": "npm --prefix camflea-frontend run lint",
-    "supabase:start": "npx --yes supabase@latest start --workdir camflea-supabase",
-    "supabase:stop": "npx --yes supabase@latest stop --workdir camflea-supabase",
-    "supabase:status": "npx --yes supabase@latest status --workdir camflea-supabase",
-    "supabase:functions": "npx --yes supabase@latest functions serve --workdir camflea-supabase",
-    "supabase:migrations": "npx --yes supabase@latest db reset --workdir camflea-supabase",
+    "supabase:start": "npx --yes supabase@latest start --workdir camflea-backend",
+    "supabase:stop": "npx --yes supabase@latest stop --workdir camflea-backend",
+    "supabase:status": "npx --yes supabase@latest status --workdir camflea-backend",
+    "supabase:functions": "npx --yes supabase@latest functions serve --workdir camflea-backend",
+    "supabase:migrations": "npx --yes supabase@latest db reset --workdir camflea-backend",
     "supabase:deploy": "node scripts/deploy-functions.mjs"
   }
 }

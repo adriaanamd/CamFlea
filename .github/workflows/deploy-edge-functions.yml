@@ -5,8 +5,8 @@ on:
     branches:
       - main
     paths:
-      - "camflea-supabase/functions/**"
-      - "camflea-supabase/config.toml"
+      - "camflea-backend/supabase/functions/**"
+      - "camflea-backend/supabase/config.toml"
       - "scripts/deploy-functions.mjs"
       - ".github/workflows/deploy-edge-functions.yml"
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 10
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_WORKDIR: camflea-supabase
+      SUPABASE_WORKDIR: camflea-backend
       SUPABASE_PROJECT_ID: wpialtewgumrssopqyfb
     steps:
       - name: Check out repository
