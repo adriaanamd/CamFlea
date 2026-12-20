@@ -127,7 +127,7 @@ export function AdminReportQueue({
                 setPage(0);
                 setStatus(event.target.value as ReportQueueFilters["status"]);
               }}
-              className="h-10 rounded-lg border border-input bg-background px-3 text-sm font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-h-11 rounded-lg border border-input bg-background px-3 text-base font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-10 lg:text-sm"
             >
               <option value="open">Open</option>
               <option value="reviewed">Reviewed</option>
@@ -173,9 +173,11 @@ export function AdminReportQueue({
                       {reportTarget(report)}
                     </span>
                   </div>
-                  <h3 className="font-semibold text-base text-foreground">{report.reason}</h3>
+                  <h3 className="break-words text-base font-semibold text-foreground">
+                    {report.reason}
+                  </h3>
                   {report.details ? (
-                    <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+                    <p className="break-words whitespace-pre-wrap text-sm text-muted-foreground">
                       {report.details}
                     </p>
                   ) : (

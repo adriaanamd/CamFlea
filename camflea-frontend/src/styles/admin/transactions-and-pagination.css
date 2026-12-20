@@ -64,8 +64,8 @@
 
 .admin-copy-id-btn {
   display: grid;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 2rem;
+  height: 2rem;
   place-items: center;
   border: 1px solid transparent;
   border-radius: 6px;
@@ -157,4 +157,75 @@
   color: var(--cf-ink-muted);
   font-size: 0.85rem;
   user-select: none;
+}
+
+@media (max-width: 760px) {
+  .admin-transaction-table-wrap {
+    border: 0;
+    background: transparent;
+    overflow-x: visible;
+  }
+
+  .admin-transaction-table,
+  .admin-transaction-table tbody {
+    display: grid;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .admin-transaction-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .admin-transaction-table tbody tr {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.9rem;
+    border: 1px solid var(--cf-border);
+    border-radius: 14px;
+    background: var(--cf-panel, #fff) !important;
+  }
+
+  .admin-transaction-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-transaction-table td::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--cf-ink-muted);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: left;
+  }
+
+  .admin-tx-item-cell {
+    min-width: 0;
+    max-width: none;
+    align-items: flex-start !important;
+  }
+
+  .admin-tx-item-cell strong {
+    text-align: right;
+  }
+
+  .admin-copy-id-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
 }

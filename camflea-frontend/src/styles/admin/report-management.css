@@ -50,6 +50,7 @@
   color: var(--cf-ink);
   font-size: 1rem;
   font-weight: 750;
+  overflow-wrap: anywhere;
 }
 
 .admin-report-details {
@@ -58,6 +59,7 @@
   font-size: 0.85rem;
   line-height: 1.5;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .admin-report-context {
@@ -69,6 +71,7 @@
 
 .admin-report-target-chip {
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
   gap: 0.35rem;
   padding: 0.25rem 0.6rem;
@@ -77,6 +80,7 @@
   background: var(--cf-surface);
   color: var(--cf-ink-muted);
   font-size: 0.76rem;
+  overflow-wrap: anywhere;
 }
 
 .admin-report-target-chip strong {

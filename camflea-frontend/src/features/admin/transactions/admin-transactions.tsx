@@ -225,7 +225,7 @@ export function TransactionMonitoring({
           <tbody>
             {paginatedTransactions.map((transaction) => (
               <tr key={transaction.id}>
-                <td>
+                <td data-label="Transaction">
                   <div className="admin-tx-id-cell">
                     <code>{transaction.id.slice(0, 8)}…</code>
                     <button
@@ -235,14 +235,14 @@ export function TransactionMonitoring({
                       onClick={() => void copyTransactionId(transaction.id)}
                     >
                       {copiedId === transaction.id ? (
-                        <Check aria-hidden="true" size={12} className="text-primary" />
+                        <Check aria-hidden="true" size={14} className="text-primary" />
                       ) : (
-                        <Copy aria-hidden="true" size={12} />
+                        <Copy aria-hidden="true" size={14} />
                       )}
                     </button>
                   </div>
                 </td>
-                <td className="admin-tx-item-cell">
+                <td data-label="Item" className="admin-tx-item-cell">
                   <strong>
                     {listingNames.get(transaction.listing_id) ??
                       transaction.listing_title_snapshot ??
@@ -252,14 +252,16 @@ export function TransactionMonitoring({
                     <small>Reason: {transaction.cancellation_reason}</small>
                   ) : null}
                 </td>
-                <td className="font-semibold text-primary">{formatSnapshotPrice(transaction)}</td>
-                <td>{userNames.get(transaction.buyer_id) ?? "Unknown"}</td>
-                <td>{userNames.get(transaction.seller_id) ?? "Unknown"}</td>
-                <td>
+                <td data-label="Snapshot" className="font-semibold text-primary">
+                  {formatSnapshotPrice(transaction)}
+                </td>
+                <td data-label="Buyer">{userNames.get(transaction.buyer_id) ?? "Unknown"}</td>
+                <td data-label="Seller">{userNames.get(transaction.seller_id) ?? "Unknown"}</td>
+                <td data-label="Status">
                   <StatusPill status={transaction.status} label={transaction.status} />
                 </td>
-                <td>{shortDate(transaction.created_at)}</td>
-                <td>{shortDate(transaction.updated_at)}</td>
+                <td data-label="Created">{shortDate(transaction.created_at)}</td>
+                <td data-label="Updated">{shortDate(transaction.updated_at)}</td>
               </tr>
             ))}
           </tbody>
