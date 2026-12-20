@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { FeedbackState } from "@/shared/ui/feedback/feedback-state";
 import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
-import { ListingCard } from "@/features/listings/listing-card";
+import { ListingCard } from "@/entities/listing";
 import { camfleaApi, currentUserId, resolvePhotoUrls } from "@/lib/camflea-api";
 import type { PublicStudentProfileResult } from "@/lib/camflea-api";
 

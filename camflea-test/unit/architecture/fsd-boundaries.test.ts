@@ -99,14 +99,12 @@ const TEMP_LEGACY_UPWARD_EXCEPTIONS = new Set<string>([
 ]);
 
 const TEMP_LEGACY_CROSS_SLICE_EXCEPTIONS = new Set<string>([
-  "features/browse/catalog/browse-page.tsx -> features/listings/listing-card.tsx",
   "features/notifications/notifications-page.tsx -> features/auth/mfa-screen.tsx",
   "features/notifications/notifications-page.tsx -> features/auth/use-marketplace-screen.ts",
   "features/profiles/profile-page.tsx -> features/auth/mfa-auth.tsx",
   "features/profiles/profile-page.tsx -> features/auth/mfa-screen.tsx",
   "features/profiles/profile-page.tsx -> features/auth/use-marketplace-screen.ts",
   "features/profiles/profile-page.tsx -> features/listings/owned-listings.tsx",
-  "features/profiles/public-student-profile.tsx -> features/listings/listing-card.tsx",
   "features/transactions/transactions-page.tsx -> features/auth/mfa-screen.tsx",
   "features/transactions/transactions-page.tsx -> features/auth/use-marketplace-screen.ts",
 ]);

@@ -6,7 +6,7 @@ import {
   type BrowseListing,
   type BrowseOptions,
 } from "@/features/browse/search/filter-listings";
-import { ListingCard } from "@/features/listings/listing-card";
+import { ListingCard } from "@/entities/listing";
 import type { Tables } from "@/integrations/supabase/types";
 import { camfleaApi } from "@/lib/camflea-api";
 import { Search, X } from "lucide-react";
