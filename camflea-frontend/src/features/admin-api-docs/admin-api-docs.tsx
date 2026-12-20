@@ -11,13 +11,13 @@ import {
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { SwaggerOperationRow } from "@/features/admin/api-docs/admin-api-operation";
+import { SwaggerOperationRow } from "@/features/admin-api-docs/admin-api-operation";
 
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
-import { executeApiEndpoint, getEdgeFunctionsBaseUrl } from "@/features/admin/api-docs/api-docs-runner";
+import { executeApiEndpoint, getEdgeFunctionsBaseUrl } from "@/features/admin-api-docs/api-docs-runner";
 import {
   buildOpenApiDocument,
   CAMFLEA_API_ENDPOINTS,
@@ -26,7 +26,7 @@ import {
   type ApiEndpointSpec,
   type ApiMethod,
   type ApiTag,
-} from "@/features/admin/api-docs/api-docs-spec";
+} from "@/features/admin-api-docs/api-docs-spec";
 
 type MethodFilter = "ALL" | ApiMethod;
 type AuthFilter = "all" | ApiAuthLevel;

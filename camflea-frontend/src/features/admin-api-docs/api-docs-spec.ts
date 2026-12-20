@@ -1,12 +1,12 @@
-import { authEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-auth";
-import { listingsEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-listings";
-import { marketplaceEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-marketplace";
-import { messagesEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-messages";
-import { profilesEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-profiles";
-import { safetyEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-safety";
-import { serverEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-server";
-import { storageEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-storage";
-import { transactionsEndpoints } from "@/features/admin/api-docs/endpoints/api-docs-transactions";
+import { authEndpoints } from "@/features/admin-api-docs/endpoints/api-docs-auth";
+import { listingsEndpoints } from "@/features/admin-api-docs/endpoints/api-docs-listings";
+import { marketplaceEndpoints } from "@/features/admin-api-docs/endpoints/api-docs-marketplace";
+import { messagesEndpoints } from "@/features/admin-api-docs/endpoints/api-docs-messages";
+import { profilesEndpoints } from "@/features/admin-api-docs/endpoints/api-docs-profiles";
+import { safetyEndpoints } from "@/features/admin-api-docs/endpoints/api-docs-safety";
+import { serverEndpoints } from "@/features/admin-api-docs/endpoints/api-docs-server";
+import { storageEndpoints } from "@/features/admin-api-docs/endpoints/api-docs-storage";
+import { transactionsEndpoints } from "@/features/admin-api-docs/endpoints/api-docs-transactions";
 
 import type { ApiEndpointSpec, ApiTag } from "./api-docs-types";
 export type {

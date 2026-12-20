@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { MarketplaceDataProvider } from "@/app/marketplace-data/marketplace-data-context";
 import { NavBar } from "@/components/shell/nav-bar";
-import { AdminApiDocs } from "@/features/admin/api-docs/admin-api-docs";
+import { AdminApiDocs } from "@/features/admin-api-docs/admin-api-docs";
 import { TransactionMonitoring } from "@/features/admin/transactions/admin-transactions";
 import { AuthPage } from "@/features/auth/auth-page";
 import { BrowsePage } from "@/features/browse/catalog/browse-page";

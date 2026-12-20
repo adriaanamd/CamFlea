@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { AdminApiDocs } from "@/features/admin/api-docs/admin-api-docs";
-import { CAMFLEA_API_ENDPOINTS } from "@/features/admin/api-docs/api-docs-spec";
+import { AdminApiDocs } from "@/features/admin-api-docs/admin-api-docs";
+import { CAMFLEA_API_ENDPOINTS } from "@/features/admin-api-docs/api-docs-spec";
 
 describe("AdminApiDocs", () => {
   it("renders OpenAPI header, KPI totals, and domain tag groups", () => {

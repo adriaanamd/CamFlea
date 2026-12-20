@@ -1,5 +1,5 @@
 import { invokeFunction } from "@/lib/api/transport";
-import type { ApiEndpointSpec } from "@/features/admin/api-docs/api-docs-spec";
+import type { ApiEndpointSpec } from "@/features/admin-api-docs/api-docs-spec";
 
 export type ApiExecutionResult =
   | {
