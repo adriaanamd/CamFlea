@@ -154,3 +154,27 @@
   color: var(--cf-ink-muted);
   font-size: 0.78rem;
 }
+
+@media (max-width: 900px) {
+  .field-wrap input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
+  .field-wrap textarea,
+  .field-wrap select,
+  .listing-form input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
+  .listing-form textarea,
+  .listing-form select,
+  .message-composer input,
+  .message-seller-form input {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .photo-preview-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .listing-submit {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

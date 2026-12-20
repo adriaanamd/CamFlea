@@ -21,10 +21,10 @@
   margin: 0;
   color: var(--cf-ink);
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3.45rem);
+  font-size: clamp(1.9rem, 4vw, 3.45rem);
   font-weight: 600;
   letter-spacing: -0.035em;
-  line-height: 0.98;
+  line-height: 1.06;
 }
 
 .page-heading h1 em {
@@ -105,6 +105,7 @@
 
 .catalog-tools {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
@@ -130,13 +131,48 @@
   font-weight: 650;
 }
 
+.native-select {
+  padding: 0 0.75rem;
+  border: 1px solid var(--cf-border);
+  border-radius: 10px;
+  background: var(--cf-panel, var(--cf-surface));
+}
+
 .select-wrap select:focus,
 .native-select:focus {
   outline: 0;
 }
 
+.native-select:focus-visible {
+  outline: 3px solid var(--cf-green-hover);
+  outline-offset: 2px;
+}
+
 .listing-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
   gap: 1rem;
+}
+
+@media (max-width: 767px) {
+  .page-heading,
+  .content-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .category-chip {
+    min-height: 44px;
+    padding-inline: 0.95rem;
+    font-size: 0.84rem;
+  }
+
+  .select-wrap,
+  .select-wrap select,
+  .native-select {
+    min-height: 44px;
+    font-size: 1rem;
+  }
 }

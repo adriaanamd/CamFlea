@@ -37,6 +37,12 @@
   --radius: 1.25rem;
   --font-display: "Fraunces", Georgia, serif;
   --font-body: "Epilogue", ui-sans-serif, sans-serif;
+  --cf-safe-top: env(safe-area-inset-top, 0px);
+  --cf-safe-right: env(safe-area-inset-right, 0px);
+  --cf-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --cf-safe-left: env(safe-area-inset-left, 0px);
+  --cf-mobile-header-height: 64px;
+  --cf-mobile-nav-height: 64px;
 }
 
 @theme inline {
@@ -75,14 +81,16 @@
 
 html {
   min-width: 320px;
+  overflow-x: clip;
   background: var(--background);
   scroll-behavior: smooth;
 }
 
 body {
   min-width: 320px;
-  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
+  overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body);
@@ -91,7 +99,7 @@ body {
 
 body::before {
   position: fixed;
-  z-index: 100;
+  z-index: 0;
   inset: 0;
   pointer-events: none;
   content: "";

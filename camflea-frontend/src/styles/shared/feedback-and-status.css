@@ -46,6 +46,11 @@
   color: var(--cf-danger);
 }
 
+.dark :is(.feedback-state-error, .feedback-state-unavailable) .feedback-state-icon {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
 .feedback-state-spinner {
   animation: camflea-spin 1s linear infinite;
 }
@@ -117,52 +122,31 @@
 
 @media (max-width: 980px) {
   .camflea-header {
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
+    gap: 0.5rem 0.75rem;
     padding-block: 0.6rem;
   }
 
   .camflea-brand {
-    min-width: 100px;
+    min-width: 96px;
   }
 
   .camflea-brand img {
-    width: 98px;
-  }
-
-  .camflea-nav {
-    order: 3;
-    flex-basis: 100%;
-    overflow-x: auto;
-    justify-content: flex-start;
-    padding-bottom: 0.15rem;
-    scrollbar-width: none;
-  }
-
-  .camflea-nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .camflea-nav-group {
-    justify-content: flex-start;
+    width: 102px;
   }
 }
 
 @media (max-width: 560px) {
+  .feedback-state {
+    margin: 1rem auto;
+    padding: 1.5rem 1.15rem;
+  }
+
   .camflea-header-account {
     margin-left: auto;
   }
 
   .camflea-account-chip span {
     display: none;
-  }
-
-  .camflea-nav-link {
-    padding-inline: 0.7rem;
-  }
-
-  .camflea-nav-link span:not(.camflea-nav-count) {
-    font-size: 0.77rem;
   }
 }
 
