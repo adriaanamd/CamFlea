@@ -300,7 +300,7 @@ export function AdminUserDetailDialog({
         {user ? (
           <>
             <DialogHeader>
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 items-center gap-3 pr-10">
                 <div
                   className={`admin-avatar admin-avatar-lg${
                     user.status === "banned"

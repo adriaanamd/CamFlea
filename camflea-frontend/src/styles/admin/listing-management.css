@@ -88,6 +88,7 @@
   color: var(--cf-ink);
   font-size: 1.02rem;
   font-weight: 750;
+  overflow-wrap: anywhere;
 }
 
 .admin-item-price {
@@ -105,12 +106,14 @@
 }
 
 .admin-item-excerpt {
+  display: -webkit-box;
   margin: 0;
   overflow: hidden;
   color: var(--cf-ink-muted);
   font-size: 0.82rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .admin-item-meta-line {
@@ -125,4 +128,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

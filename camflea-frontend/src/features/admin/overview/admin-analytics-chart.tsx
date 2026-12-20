@@ -222,14 +222,14 @@ function renderColumnBars(values: AdminDistribution[]): ReactNode {
 
 function renderDonutChart(values: AdminDistribution[]) {
   return (
-    <PieChart>
+    <PieChart margin={{ top: 4, right: 4, bottom: 4, left: 4 }}>
       <ChartTooltip content={<ChartTooltipContent labelFormatter={formatTooltipCategory} />} />
       <Pie
         data={values}
         dataKey="count"
         nameKey="label"
-        innerRadius={54}
-        outerRadius={80}
+        innerRadius={44}
+        outerRadius={68}
         paddingAngle={2}
         cornerRadius={3}
         stroke="var(--cf-panel, #fff)"
@@ -240,7 +240,7 @@ function renderDonutChart(values: AdminDistribution[]) {
           <Cell key={value.label} fill={chartColor(index)} />
         ))}
       </Pie>
-      <Legend verticalAlign="bottom" height={34} iconType="circle" />
+      <Legend verticalAlign="bottom" iconType="circle" wrapperStyle={{ paddingTop: 8 }} />
     </PieChart>
   );
 }
@@ -251,7 +251,7 @@ function renderAreaChart(
   valueLabel: string,
 ) {
   return (
-    <AreaChart data={values} margin={{ top: 8, right: 16, bottom: 34, left: 24 }}>
+    <AreaChart data={values} margin={{ top: 8, right: 12, bottom: 26, left: 4 }}>
       <defs>
         <linearGradient id="admin-listing-trend-fill" x1="0" y1="0" x2="0" y2="1">
           <stop offset="5%" stopColor="var(--cf-green)" stopOpacity={0.35} />
@@ -264,13 +264,15 @@ function renderAreaChart(
         tickFormatter={(value) => formatMonthLabel(String(value))}
         axisLine={false}
         tickLine={false}
-        label={{ value: categoryLabel, position: "insideBottom", offset: -18 }}
+        minTickGap={24}
+        label={{ value: categoryLabel, position: "insideBottom", offset: -16 }}
       />
       <YAxis
+        width={38}
         allowDecimals={false}
         axisLine={false}
         tickLine={false}
-        label={{ value: valueLabel, angle: -90, position: "insideLeft", offset: 8 }}
+        label={{ value: valueLabel, angle: -90, position: "insideLeft", offset: 10 }}
       />
       <ChartTooltip content={<ChartTooltipContent labelFormatter={formatTooltipCategory} />} />
       <Area

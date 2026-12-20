@@ -1,6 +1,6 @@
 .admin-listing-preview {
   width: min(calc(100vw - 2rem), 58rem);
-  max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
 }
 
@@ -56,12 +56,20 @@
 
 .admin-listing-preview-thumbnails {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
   gap: 0.5rem;
+  padding-bottom: 0.15rem;
+  scrollbar-width: none;
+}
+
+.admin-listing-preview-thumbnails::-webkit-scrollbar {
+  display: none;
 }
 
 .admin-listing-preview-thumbnail {
   display: grid;
+  flex: none;
   place-items: center;
   height: 4rem;
   width: 4rem;
@@ -90,6 +98,7 @@
   display: grid;
   align-content: start;
   gap: 0.9rem;
+  min-width: 0;
 }
 
 .admin-listing-preview-tags {
@@ -127,6 +136,7 @@
 
 .admin-listing-preview-meta-grid > p {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .admin-listing-preview-description {
@@ -145,6 +155,7 @@
 .admin-listing-preview-description p {
   margin: 0;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   color: var(--cf-ink-muted);
   font-size: 0.85rem;
   line-height: 1.55;

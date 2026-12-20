@@ -94,7 +94,7 @@ export function RestrictUserAction({
                 setError("");
               }}
               disabled={pending}
-              className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              className="min-h-11 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 lg:min-h-10 lg:text-sm"
             >
               {DURATION_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -115,7 +115,7 @@ export function RestrictUserAction({
                 value={customExpiresAt}
                 onChange={(event) => setCustomExpiresAt(event.target.value)}
                 disabled={pending}
-                className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                className="min-h-11 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 lg:min-h-10 lg:text-sm"
               />
             </div>
           ) : null}

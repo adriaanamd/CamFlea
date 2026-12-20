@@ -65,12 +65,13 @@
   display: grid;
   align-content: start;
   gap: 0.35rem;
+  min-width: 0;
   padding: 1.05rem 1.1rem;
   border: 1px solid var(--cf-border);
   border-radius: 12px;
   background: var(--cf-panel, #fff);
   box-shadow: none;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .admin-distribution-card h3 {
@@ -172,7 +173,7 @@
 }
 
 .admin-horizontal-bar-track {
-  height: 0.65rem;
+  height: 0.85rem;
   border-radius: 999px;
   background: var(--cf-green-wash);
 }
@@ -208,10 +209,14 @@
   display: grid;
   min-height: 250px;
   height: 250px;
-  grid-template-columns: repeat(auto-fit, minmax(3.5rem, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(4rem, 1fr);
   align-items: stretch;
   gap: 0.65rem;
-  padding: 0.5rem 0.25rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 1.75rem 0.25rem 0.25rem;
+  scrollbar-width: thin;
   background-image: repeating-linear-gradient(
     to bottom,
     transparent 0,
@@ -293,6 +298,7 @@
 }
 
 .admin-chart-bar-interaction:hover .admin-chart-bar-tooltip,
+.admin-chart-bar-interaction:focus .admin-chart-bar-tooltip,
 .admin-chart-bar-interaction:focus-visible .admin-chart-bar-tooltip {
   opacity: 1;
   transform: translate(-50%, 0);
@@ -324,7 +330,8 @@
 }
 
 .admin-chart-container.admin-chart-donut {
-  height: 250px;
+  height: auto;
+  min-height: 250px;
 }
 
 .admin-chart-container .recharts-cartesian-axis-tick-value,
