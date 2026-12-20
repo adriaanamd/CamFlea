@@ -22,7 +22,7 @@ import {
 type Listing = Tables<"marketplace_listings">;
 export type BrowsePageData = {
   listings: Listing[];
-  sellers: Record<string, { name: string; school?: string | null }>;
+  sellers: Record<string, { name: string; school?: string | null; department?: string | null }>;
 };
 type BrowseProps = {
   listings?: (Listing & { seller?: string })[];
