@@ -8,6 +8,12 @@
   cursor: pointer;
 }
 
+@media (max-width: 900px) {
+  .camflea-sidebar .camflea-logout {
+    display: none;
+  }
+}
+
 :root.dark {
   color-scheme: dark;
   --cf-panel: #192d22;

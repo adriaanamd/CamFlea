@@ -1,5 +1,5 @@
 .camflea-shell {
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .camflea-header {
@@ -52,7 +52,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  min-height: 42px;
+  min-height: 44px;
   border-radius: 999px;
   color: var(--cf-ink-muted);
   font-size: 0.84rem;

@@ -19,17 +19,17 @@
 }
 
 @media (max-width: 900px) {
-  .camflea-nav {
+  .camflea-nav:not(.camflea-nav-drawer) {
     width: 100%;
     align-items: stretch;
   }
 
-  .camflea-nav-link,
-  .camflea-nav-cta {
+  .camflea-nav:not(.camflea-nav-drawer) .camflea-nav-link,
+  .camflea-nav:not(.camflea-nav-drawer) .camflea-nav-cta {
     box-sizing: border-box;
     flex: 1 1 0;
     width: auto;
-    height: 52px;
+    height: 54px;
     margin: 0;
   }
 }

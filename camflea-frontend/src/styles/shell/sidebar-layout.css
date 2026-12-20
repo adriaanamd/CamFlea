@@ -16,7 +16,7 @@
 .camflea-sidebar,
 .side-rail {
   align-self: start;
-  height: calc(100vh - 84px);
+  height: calc(100dvh - 84px);
   min-height: 0;
   overflow-y: auto;
 }
@@ -25,5 +25,6 @@
   .camflea-sidebar,
   .side-rail {
     height: auto;
+    overflow-y: visible;
   }
 }

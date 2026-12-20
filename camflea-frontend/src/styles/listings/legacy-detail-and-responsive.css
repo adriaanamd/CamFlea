@@ -10,10 +10,11 @@
 }
 
 .detail-panel {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   width: min(900px, 100%);
-  max-height: min(720px, 92vh);
+  max-height: min(720px, 92dvh);
   overflow: auto;
   border-radius: 22px;
   background: var(--cf-panel, #fff);
@@ -86,12 +87,10 @@
 }
 
 @media (max-width: 900px) {
-  .camflea-layout,
   .market-layout {
     grid-template-columns: 1fr;
   }
 
-  .camflea-sidebar,
   .side-rail {
     position: static;
     min-height: auto;
@@ -100,9 +99,7 @@
     padding: 0.75rem 1rem;
   }
 
-  .camflea-sidebar-label,
   .side-caption,
-  .camflea-sidebar-note,
   .campus-note,
   .rail-footer,
   .rail-divider,
@@ -110,28 +107,23 @@
     display: none;
   }
 
-  .camflea-nav,
-  .side-nav,
-  .camflea-nav-group {
+  .side-nav {
     flex-direction: row;
     overflow-x: auto;
     scrollbar-width: none;
   }
 
-  .camflea-nav::-webkit-scrollbar,
   .side-nav::-webkit-scrollbar {
     display: none;
   }
 
-  .camflea-nav-link,
   .side-link {
     width: auto;
     flex: none;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0.55rem 0.7rem;
   }
 
-  .camflea-nav-link.is-active,
   .side-link.active {
     box-shadow: inset 0 -3px 0 var(--cf-green);
   }
