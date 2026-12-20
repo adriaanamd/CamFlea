@@ -8,7 +8,7 @@ import {
 import type { ReactElement } from "react";
 import * as api from "@/lib/camflea-api";
 import { describe, expect, it, vi } from "vitest";
-import { AccountStatusProvider } from "@/components/account/account-status-context";
+import { AccountStatusProvider } from "@/entities/student/ui/account-status-context";
 import { ListingDetail } from "@/features/listings/listing-detail";
 import { routeTree } from "@/routeTree.gen";
 

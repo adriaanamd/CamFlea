@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { AccountStatusBanner } from "@/components/account/account-status-banner";
+import { AccountStatusBanner } from "@/entities/student/ui/account-status-banner";
 
 describe("AccountStatusBanner", () => {
   it("explains a timed restriction", () => {

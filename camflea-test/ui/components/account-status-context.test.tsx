@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   AccountStatusProvider,
   useAccountStatus,
-} from "@/components/account/account-status-context";
+} from "@/entities/student/ui/account-status-context";
 
 function Probe() {
   const account = useAccountStatus();

@@ -10,8 +10,8 @@ import {
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/shell/app-shell";
-import { AccountStatusProvider } from "@/components/account/account-status-context";
-import { BannedAccountModal } from "@/components/account/banned-account-modal";
+import { AccountStatusProvider } from "@/entities/student/ui/account-status-context";
+import { BannedAccountModal } from "@/entities/student/ui/banned-account-modal";
 import { authClient, camfleaApi, resolvePhotoUrls } from "@/lib/camflea-api";
 import {
   effectiveAccountStatus,

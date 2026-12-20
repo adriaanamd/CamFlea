@@ -4,7 +4,7 @@ import {
   canUseMarketplace,
   type AccountStatus,
   type AccountStatusSnapshot,
-} from "@/lib/domain/account-status";
+} from "../model/account-status";
 
 export type AccountStatusValue = AccountStatusSnapshot & {
   canUseMarketplace: boolean;

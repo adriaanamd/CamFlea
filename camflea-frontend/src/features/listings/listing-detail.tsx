@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/ui/dialog";
 import { camfleaApi, currentUserId, resolvePhotoUrls } from "@/lib/camflea-api";
-import { useOptionalAccountStatus } from "@/components/account/account-status-context";
+import { useOptionalAccountStatus } from "@/entities/student/ui/account-status-context";
 import { StatusPill } from "@/shared/ui/feedback/status-pill";
 export function ListingDetail({
   listing,

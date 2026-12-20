@@ -1,4 +1,4 @@
-import type { AccountStatus } from "@/lib/domain/account-status";
+import type { AccountStatus } from "../model/account-status";
 
 export function AccountStatusBanner({
   status,
