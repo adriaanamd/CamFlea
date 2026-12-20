@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 
 import { AccountStatusBanner } from "@/entities/student/ui/account-status-banner";
-import { NavBar } from "@/components/shell/nav-bar";
+import { NavBar } from "./nav-bar";
 import { ProgramThemeProvider } from "@/shared/ui/theme/program-theme-provider";
-import type { AccountStatusSnapshot } from "@/lib/domain/account-status";
+import type { AccountStatusSnapshot } from "@/entities/student";
 
-type AppShellProps = {
+export type AppShellProps = {
   children: ReactNode;
   user: {
     firstName: string;

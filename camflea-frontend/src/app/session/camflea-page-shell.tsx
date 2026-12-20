@@ -9,7 +9,7 @@ import {
 } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 
-import { AppShell } from "@/components/shell/app-shell";
+import { AppShell } from "@/widgets/app-shell/ui/app-shell";
 import { AccountStatusProvider } from "@/entities/student/ui/account-status-context";
 import { BannedAccountModal } from "@/entities/student/ui/banned-account-modal";
 import { authClient, camfleaApi, resolvePhotoUrls } from "@/lib/camflea-api";

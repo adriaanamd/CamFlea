@@ -5,7 +5,7 @@ import { LogOut, Menu } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { ConfirmAction } from "@/shared/ui/feedback/confirm-action";
-import { Navigation } from "@/components/shell/navigation";
+import { Navigation } from "./navigation";
 import {
   Sheet,
   SheetContent,
@@ -14,7 +14,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/shared/ui/sheet";
-import { authClient } from "@/lib/camflea-api";
+import { authApi as authClient } from "@/features/authentication";
 
 export type NavBarProps = {
   children?: ReactNode;

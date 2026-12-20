@@ -6,7 +6,7 @@ import { createMemoryHistory, createRouter, RouterContextProvider } from "@tanst
 import { describe, expect, it, vi } from "vitest";
 
 import { MarketplaceDataProvider } from "@/app/marketplace-data/marketplace-data-context";
-import { NavBar } from "@/components/shell/nav-bar";
+import { NavBar } from "@/widgets/app-shell/ui/nav-bar";
 import { AdminApiDocs } from "@/features/admin-api-docs/admin-api-docs";
 import { TransactionMonitoring } from "@/features/admin/transactions/admin-transactions";
 import { AuthPage } from "@/features/auth/auth-page";
