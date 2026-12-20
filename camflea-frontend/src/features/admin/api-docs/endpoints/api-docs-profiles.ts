@@ -12,7 +12,7 @@ export const profilesEndpoints: ApiEndpointSpec[] = [
     description:
       "Accepts up to 100 comma-separated user UUIDs and returns a `{ [userId]: fullName }` map.",
     auth: "optional",
-    sourceFile: "camflea-supabase/functions/profiles-lookup/handler.ts",
+    sourceFile: "camflea-backend/supabase/functions/profiles-lookup/handler.ts",
     rpcsAndTables: ["student_profiles"],
     kind: "edge-function",
     queryParams: [
@@ -44,7 +44,7 @@ export const profilesEndpoints: ApiEndpointSpec[] = [
       "Accepts a JSON array of up to 100 user UUIDs and returns a `{ [userId]: fullName }` map.",
     auth: "optional",
     clientMethod: "camfleaApi.profileNames(ids)",
-    sourceFile: "camflea-supabase/functions/profiles-lookup/handler.ts",
+    sourceFile: "camflea-backend/supabase/functions/profiles-lookup/handler.ts",
     rpcsAndTables: ["student_profiles"],
     kind: "edge-function",
     contentType: "application/json",
@@ -76,7 +76,7 @@ export const profilesEndpoints: ApiEndpointSpec[] = [
       "Fetches public profile fields (`user_id`, `first_name`, `last_name`, `school`, `program`, `year_level`, `profile_image`, `bio`) and listings grouped into `available`, `reserved`, and `sold` sections as permitted by RLS.",
     auth: "authenticated",
     clientMethod: "camfleaApi.publicStudentProfile(studentId)",
-    sourceFile: "camflea-supabase/functions/profiles-public-get/handler.ts",
+    sourceFile: "camflea-backend/supabase/functions/profiles-public-get/handler.ts",
     rpcsAndTables: ["student_profiles", "marketplace_listings"],
     kind: "edge-function",
     queryParams: [
@@ -122,7 +122,7 @@ export const profilesEndpoints: ApiEndpointSpec[] = [
       "Accepts `multipart/form-data` with profile text fields and an optional `photo` file (JPEG/PNG/WebP <= 5 MB) uploaded to `camflea-listings/<userId>/avatar/`. Cleans up the uploaded avatar if the DB update fails.",
     auth: "authenticated",
     clientMethod: "camfleaApi.updateOwnProfile(formData)",
-    sourceFile: "camflea-supabase/functions/profiles-update/index.ts",
+    sourceFile: "camflea-backend/supabase/functions/profiles-update/index.ts",
     rpcsAndTables: ["student_profiles", "storage:camflea-listings"],
     kind: "edge-function",
     contentType: "multipart/form-data",

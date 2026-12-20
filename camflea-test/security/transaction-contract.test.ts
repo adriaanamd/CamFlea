@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 const migrationPath = path.resolve(
   process.cwd(),
-  "../camflea-supabase/migrations/20261113090000_camflea_mvp_hardening.sql",
+  "../camflea-backend/supabase/migrations/20261113090000_camflea_mvp_hardening.sql",
 );
 
 describe("transaction authorization contract", () => {

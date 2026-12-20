@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const sql = readFileSync(
-  path.resolve(process.cwd(), "../camflea-supabase/migrations/20261116130000_user_moderation_controls.sql"),
+  path.resolve(process.cwd(), "../camflea-backend/supabase/migrations/20261116130000_user_moderation_controls.sql"),
   "utf8",
 );
 

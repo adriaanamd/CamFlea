@@ -9,7 +9,7 @@ import {
   CAMFLEA_API_TAGS,
 } from "@/features/admin/api-docs/api-docs-spec";
 
-const functionsDir = path.resolve(process.cwd(), "../camflea-supabase/functions");
+const functionsDir = path.resolve(process.cwd(), "../camflea-backend/supabase/functions");
 const camfleaApiPath = path.resolve(process.cwd(), "src/lib/camflea-api.ts");
 
 describe("CamFlea API docs OpenAPI specification", () => {

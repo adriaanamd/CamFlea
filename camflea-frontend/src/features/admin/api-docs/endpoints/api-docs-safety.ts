@@ -13,7 +13,7 @@ export const safetyEndpoints: ApiEndpointSpec[] = [
       "Validates report reason against allowed policy categories, prevents self-reporting, verifies listing/seller ownership, optionally uploads up to 5 evidence photos (JPEG/PNG/WebP <= 5 MB) to `report-photo`, and inserts into `marketplace_reports`.",
     auth: "authenticated",
     clientMethod: "camfleaApi.submitReport(...)",
-    sourceFile: "camflea-supabase/functions/reports-submit/handler.ts",
+    sourceFile: "camflea-backend/supabase/functions/reports-submit/handler.ts",
     rpcsAndTables: ["marketplace_listings", "marketplace_reports", "storage:report-photo"],
     kind: "edge-function",
     contentType: "application/json",
@@ -82,7 +82,7 @@ export const safetyEndpoints: ApiEndpointSpec[] = [
       "Requires `admin` or `moderator` role. Reads `marketplace_reports.attachments` and generates 10-minute signed URLs from the `report-photo` bucket.",
     auth: "staff",
     clientMethod: "camfleaApi.reportEvidence(reportId)",
-    sourceFile: "camflea-supabase/functions/report-evidence/handler.ts",
+    sourceFile: "camflea-backend/supabase/functions/report-evidence/handler.ts",
     rpcsAndTables: ["rpc:has_role", "marketplace_reports", "storage:report-photo"],
     kind: "edge-function",
     queryParams: [
@@ -120,7 +120,7 @@ export const safetyEndpoints: ApiEndpointSpec[] = [
       "Returns 25 reports per page filtered by status. Non-staff callers receive `{ allowed: false, reports: [] }` cleanly on GET.",
     auth: "staff",
     clientMethod: "camfleaApi.staffReports(status, page)",
-    sourceFile: "camflea-supabase/functions/staff-reports/handler.ts",
+    sourceFile: "camflea-backend/supabase/functions/staff-reports/handler.ts",
     rpcsAndTables: ["rpc:has_role", "marketplace_reports"],
     kind: "edge-function",
     queryParams: [
@@ -165,7 +165,7 @@ export const safetyEndpoints: ApiEndpointSpec[] = [
     description: "Requires `admin` or `moderator` role. Calls `marketplace_review_report` RPC.",
     auth: "staff",
     clientMethod: "camfleaApi.reviewReport(id, status)",
-    sourceFile: "camflea-supabase/functions/staff-reports/handler.ts",
+    sourceFile: "camflea-backend/supabase/functions/staff-reports/handler.ts",
     rpcsAndTables: ["rpc:has_role", "rpc:marketplace_review_report"],
     kind: "edge-function",
     contentType: "application/json",
@@ -210,7 +210,7 @@ export const safetyEndpoints: ApiEndpointSpec[] = [
       "Requires `admin` role (`has_role('admin')`). Runs 4 parallel queries for student profiles (`admin_list_student_profiles`), listings, transactions, and reports.",
     auth: "admin",
     clientMethod: "camfleaApi.adminWorkspace()",
-    sourceFile: "camflea-supabase/functions/admin-workspace/handler.ts",
+    sourceFile: "camflea-backend/supabase/functions/admin-workspace/handler.ts",
     rpcsAndTables: [
       "rpc:has_role",
       "rpc:admin_list_student_profiles",
@@ -243,7 +243,7 @@ export const safetyEndpoints: ApiEndpointSpec[] = [
       "Multiplexed admin mutation endpoint supporting `warn` (`admin_warn_user`), `account-status` (`admin_set_account_status`), `listing-flags` (`admin_set_listing_flags`), and `delete-listing` (`admin_delete_listing`).",
     auth: "admin",
     clientMethod: "camfleaApi.adminAction(body)",
-    sourceFile: "camflea-supabase/functions/admin-workspace/handler.ts",
+    sourceFile: "camflea-backend/supabase/functions/admin-workspace/handler.ts",
     rpcsAndTables: [
       "rpc:has_role",
       "rpc:admin_warn_user",

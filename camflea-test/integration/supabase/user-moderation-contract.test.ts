@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const migrationPath = path.resolve(
   process.cwd(),
-  "../camflea-supabase/migrations/20261116130000_user_moderation_controls.sql",
+  "../camflea-backend/supabase/migrations/20261116130000_user_moderation_controls.sql",
 );
 
 describe("user moderation migration", () => {

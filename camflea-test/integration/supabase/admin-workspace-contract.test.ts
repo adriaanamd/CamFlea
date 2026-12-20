@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 const migrationPath = path.resolve(
   process.cwd(),
-  "../camflea-supabase/migrations/20261113120000_admin_workspace.sql",
+  "../camflea-backend/supabase/migrations/20261113120000_admin_workspace.sql",
 );
 
 describe("admin workspace database contract", () => {

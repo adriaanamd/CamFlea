@@ -13,7 +13,7 @@ export const marketplaceEndpoints: ApiEndpointSpec[] = [
       "Hydrates the client marketplace state in parallel. For anonymous or MFA-unverified callers, returns public `listings` with empty private arrays and `userId: null`.",
     auth: "optional",
     clientMethod: "camfleaApi.bootstrap()",
-    sourceFile: "camflea-supabase/functions/marketplace-bootstrap/handler.ts",
+    sourceFile: "camflea-backend/supabase/functions/marketplace-bootstrap/handler.ts",
     rpcsAndTables: [
       "marketplace_listings",
       "marketplace_transactions",
@@ -50,7 +50,7 @@ export const marketplaceEndpoints: ApiEndpointSpec[] = [
       "Scores listings using content-based similarity, collaborative/community signals (`marketplace_intelligence_signals`, cached 30s per viewer), freshness decay, and pinned/verified boosts. Excludes the viewer's own listings.",
     auth: "optional",
     clientMethod: "camfleaApi.landingListings() / camfleaApi.browseListings()",
-    sourceFile: "camflea-supabase/functions/intelligence-feed/handler.ts",
+    sourceFile: "camflea-backend/supabase/functions/intelligence-feed/handler.ts",
     rpcsAndTables: [
       "marketplace_listings",
       "student_profiles",
@@ -96,7 +96,7 @@ export const marketplaceEndpoints: ApiEndpointSpec[] = [
     description:
       "Historical Edge Function path re-exporting `createIntelligenceFeedHandler` so legacy clients receive identical ranked feed behavior.",
     auth: "optional",
-    sourceFile: "camflea-supabase/functions/listings-list/handler.ts",
+    sourceFile: "camflea-backend/supabase/functions/listings-list/handler.ts",
     rpcsAndTables: [
       "marketplace_listings",
       "student_profiles",
@@ -133,7 +133,7 @@ export const marketplaceEndpoints: ApiEndpointSpec[] = [
       "Matches a student's help question against CamFlea's 13-topic campus marketplace guide using keyword scoring, with optional Groq LLM topic classification when `useAI` is `true` and `GROQ_API_KEY` is configured.",
     auth: "authenticated",
     clientMethod: "camfleaApi.askHelp(question, useAI)",
-    sourceFile: "camflea-supabase/functions/help-answer/index.ts",
+    sourceFile: "camflea-backend/supabase/functions/help-answer/index.ts",
     rpcsAndTables: ["external:api.groq.com (optional)"],
     kind: "edge-function",
     contentType: "application/json",

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-const seedPath = path.resolve(process.cwd(), "../camflea-supabase/seed.sql");
+const seedPath = path.resolve(process.cwd(), "../camflea-backend/supabase/seed.sql");
 const gitignorePath = path.resolve(process.cwd(), "../.gitignore");
 
 describe("CamFlea demo seed contract", () => {
@@ -32,6 +32,6 @@ describe("CamFlea demo seed contract", () => {
     expect(sql).not.toMatch(/@camflea\.test/);
 
     const gitignore = readFileSync(gitignorePath, "utf8");
-    expect(gitignore).toContain("camflea-supabase/seed-credentials.local.md");
+    expect(gitignore).toContain("camflea-backend/supabase/seed-credentials.local.md");
   });
 });
