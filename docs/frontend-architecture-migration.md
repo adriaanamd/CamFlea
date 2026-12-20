@@ -206,15 +206,15 @@ storage, or RPC queries, and previously routed all calls through
 
 ## 5. Migration Phases & Progress
 
-- [x] Phase 0 — Assessment and Baseline
-- [ ] Phase 1 — Architectural Foundation (boundary rules, lint enforcement, query keys, SSR-safe transport tests)
-- [ ] Phase 2 — Shared Infrastructure (`shared/api`, `shared/lib`, `shared/config`, `shared/hooks`, `shared/ui`)
-- [ ] Phase 3 — Domain Entities (`listing`, `student`, `transaction`, `message`, `notification`, `feedback`, `report`)
-- [ ] Phase 4 — Feature Migration (cohesive vertical slices)
-- [ ] Phase 5 — Widgets, Pages, and Routes simplification
-- [ ] Phase 6 — State & API Optimization (query key factories, account isolation, realtime cleanup, api-docs test)
-- [ ] Phase 7 — Cleanup (remove legacy facades & dead code, tighten enforcement)
-- [ ] Phase 8 — Final Verification & Deliverables
+- [x] Phase 0 — Assessment and Baseline (Commits 1–2)
+- [x] Phase 1 — Architectural Foundation (Commits 3–5)
+- [x] Phase 2 — Shared Infrastructure (Commits 6–11)
+- [x] Phase 3 — Domain Entities (Commits 12–18)
+- [x] Phase 4 — Feature Migration (Commits 19–33)
+- [x] Phase 5 — Widgets, Pages, and App Layer (Commits 34–40)
+- [x] Phase 6 — State & API Optimization (Commits 41–43)
+- [x] Phase 7 — Cleanup & Compatibility Facade (Commits 44–45)
+- [x] Phase 8 — Final Verification & Deliverables (Commit 46)
 
 ## 6. Documented Exceptions
 
@@ -222,9 +222,41 @@ storage, or RPC queries, and previously routed all calls through
 | --- | --- |
 | `router.tsx <-> routeTree.gen.ts` | Required by TanStack Router code generation. |
 | `src/server/*.server.ts` | Legacy server-side repository helpers covered directly by `camflea-test/integration/server/*` contract tests. Preserved unchanged to avoid breaking backend contract coverage. |
-| `src/styles.css` root manifest | Preserves TanStack Start `?url` stylesheet import in `__root.tsx` and exact CSS cascade order. |
+| `src/styles.css` root manifest | Preserves TanStack Start `?url` stylesheet import in `__root.tsx` and exact CSS cascade order (verified by `css-cascade-order.test.ts`). |
+| `src/lib/camflea-api.ts` (113-line facade) | Thin zero-logic delegation facade preserving existing legacy `features/*` callers and test spies (`vi.spyOn(camfleaApi, "signedUrls")`). All endpoint definitions now live in `shared/api/*`, `entities/*/api/*`, and `features/*/api/*`. |
+| `src/integrations/supabase/*` re-exports | Thin re-exports delegating to `src/shared/api/supabase/*` so existing test mocks and server helpers remain intact. |
 
-## 7. Backend-Dependent Limitations
+## 7. Before-and-After Architectural Comparison
+
+| Metric | Before (`b555ff4`) | After (46 commits) |
+| --- | --- | --- |
+| FSD upward layer violations | 1 | **0** (enforced by ESLint + `check-architecture.mjs`) |
+| Same-layer cross-slice imports | 17 | **0** (enforced by `check-architecture.mjs`) |
+| Unexpected circular dependencies | 0 (1 framework cycle) | **0** (1 framework cycle) |
+| Direct DB/RPC/storage queries in `.tsx` | 0 | **0** (enforced by `no-direct-queries-in-tsx.test.ts`) |
+| Routes importing `features/*` directly | 14 | **0** (enforced by `routes-delegate-to-pages.test.ts`) |
+| `src/lib/camflea-api.ts` size | 375 lines (monolith) | **113 lines** (thin delegation facade) |
+| Backend files modified (`camflea-backend/`) | — | **0** |
+| Max frontend file length (`.ts`/`.tsx`/`.css`) | 695 lines (≤ 700) | **695 lines (≤ 700)** |
+| ESLint errors / warnings | 0 / 12 | **0 / 12** |
+| TypeScript (`tsc --noEmit`) errors | 0 | **0** |
+| Vitest test files / tests passed | 66 files / 304 tests | **109 files / 381 tests** |
+| Production build CSS bundle | 256.36 kB (gzip 41.27 kB) | **256.36 kB (gzip 41.27 kB)** |
+| SSR-safe MFA token guard | Module-level (unsafe on SSR) | **Browser-guarded** (`typeof window !== "undefined"`) |
+| Account switch cache reset | `["marketplace", "bootstrap"]` only | **Full `queryClient.cancelQueries()` + `queryClient.clear()`** |
+| OpenAPI contract test scope | `src/lib/camflea-api.ts` only | **All `src/` domain API modules** |
+
+## 8. Final Verification Results
+
+| Check | Result | Details |
+| --- | --- | --- |
+| `npm --prefix camflea-frontend run lint` | PASS | 0 errors, 12 baseline `react-refresh/only-export-components` warnings; 700-line cap & FSD static graph check both pass |
+| `npx --prefix camflea-frontend tsc --noEmit -p camflea-frontend/tsconfig.json` | PASS | 0 errors |
+| `npm --prefix camflea-frontend run test` | PASS | 109 test files passed, 381 tests passed (36.93s) |
+| `npm --prefix camflea-frontend run build` | PASS | Client + Nitro SSR built cleanly in 862ms |
+| `git diff --stat b555ff4..HEAD -- camflea-backend/` | PASS | 0 files changed |
+
+## 9. Remaining Technical Debt & Backend-Dependent Limitations
 
 - The `marketplace-bootstrap` Edge Function currently returns combined profile,
   listings, transactions, notifications, and messages in one call. Frontend
@@ -233,3 +265,13 @@ storage, or RPC queries, and previously routed all calls through
 - `storage-signed-urls` enforces a maximum batch size of 50 paths per call; the
   frontend continues chunking requests in batches of 50 in
   `src/shared/api/storage.ts`.
+- Follow-up docs alignment: update `AGENTS.md` to reference
+  `src/shared/api/transport.ts`, `src/entities/*/api/`, and
+  `src/features/*/api/` alongside the thin `src/lib/camflea-api.ts` facade.
+- Legacy UI screens still residing inside `src/features/{admin,browse,listings,legal,profiles}/`
+  are exported through `src/pages/*` and `src/widgets/*` public boundaries;
+  they can be physically relocated into `src/pages/*/ui/` and `src/widgets/*/ui/`
+  incrementally as those test suites migrate off legacy mock paths.
+- Baseline TanStack Router `replaceRouteChunk` circular-dependency warning and
+  Node 22 `localStorage` experimental warning remain unchanged from before the
+  refactoring.
