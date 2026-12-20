@@ -1,7 +1,7 @@
-import { EmptyState } from "@/components/layout/empty-state";
-import { Field } from "@/components/layout/form-field";
-import { PageTitle } from "@/components/layout/page-title";
-import { SignInPrompt } from "@/components/layout/sign-in-prompt";
+import { EmptyState } from "@/shared/ui/layout/empty-state";
+import { Field } from "@/shared/ui/layout/form-field";
+import { PageTitle } from "@/shared/ui/layout/page-title";
+import { SignInPrompt } from "@/shared/ui/layout/sign-in-prompt";
 import { MfaSecurityPanel } from "@/features/auth/mfa-auth";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";

@@ -1,6 +1,6 @@
-import { ConfirmAction } from "@/components/feedback/confirm-action";
-import { Field } from "@/components/layout/form-field";
-import { StatusPill } from "@/components/feedback/status-pill";
+import { ConfirmAction } from "@/shared/ui/feedback/confirm-action";
+import { Field } from "@/shared/ui/layout/form-field";
+import { StatusPill } from "@/shared/ui/feedback/status-pill";
 import { Button } from "@/shared/ui/button";
 import { Textarea } from "@/shared/ui/textarea";
 import {

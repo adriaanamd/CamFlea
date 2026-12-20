@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { FeedbackState } from "@/components/feedback/feedback-state";
+import { FeedbackState } from "@/shared/ui/feedback/feedback-state";
 
 describe("FeedbackState", () => {
   it.each([

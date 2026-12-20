@@ -12,8 +12,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import { ConfirmAction } from "@/components/feedback/confirm-action";
-import { StatusPill } from "@/components/feedback/status-pill";
+import { ConfirmAction } from "@/shared/ui/feedback/confirm-action";
+import { StatusPill } from "@/shared/ui/feedback/status-pill";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import {

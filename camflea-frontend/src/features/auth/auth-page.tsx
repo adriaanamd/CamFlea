@@ -1,4 +1,4 @@
-import { Field } from "@/components/layout/form-field";
+import { Field } from "@/shared/ui/layout/form-field";
 import { PasswordInput } from "@/features/auth/password-input";
 import { SignupAgreements } from "@/features/auth/signup-agreements";
 import { Button } from "@/shared/ui/button";

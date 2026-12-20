@@ -1,5 +1,5 @@
 import { EyeOff, MessageCircle, RotateCcw } from "lucide-react";
-import { ConfirmAction } from "@/components/feedback/confirm-action";
+import { ConfirmAction } from "@/shared/ui/feedback/confirm-action";
 import { Button } from "@/shared/ui/button";
 import type { Tables } from "@/integrations/supabase/types";
 

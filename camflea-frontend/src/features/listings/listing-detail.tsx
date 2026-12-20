@@ -8,7 +8,7 @@ import { Button } from "@/shared/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/shared/ui/dialog";
 import { camfleaApi, currentUserId, resolvePhotoUrls } from "@/lib/camflea-api";
 import { useOptionalAccountStatus } from "@/components/account/account-status-context";
-import { StatusPill } from "@/components/feedback/status-pill";
+import { StatusPill } from "@/shared/ui/feedback/status-pill";
 export function ListingDetail({
   listing,
   seller = "Campus student",

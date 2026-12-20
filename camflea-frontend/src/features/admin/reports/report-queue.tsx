@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AlertCircle, Calendar, Check, Flag, ShieldCheck } from "lucide-react";
 
-import { StatusPill } from "@/components/feedback/status-pill";
+import { StatusPill } from "@/shared/ui/feedback/status-pill";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { Label } from "@/shared/ui/label";

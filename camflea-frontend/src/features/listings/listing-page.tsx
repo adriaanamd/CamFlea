@@ -1,4 +1,4 @@
-import { FeedbackState } from "@/components/feedback/feedback-state";
+import { FeedbackState } from "@/shared/ui/feedback/feedback-state";
 import { ListingDetail } from "@/features/listings/listing-detail";
 import type { Tables } from "@/integrations/supabase/types";
 import { camfleaApi } from "@/lib/camflea-api";

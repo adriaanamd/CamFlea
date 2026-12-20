@@ -1,10 +1,10 @@
-import { ThemeSwitch } from "@/components/theme/theme-switch";
+import { ThemeSwitch } from "@/shared/ui/theme/theme-switch";
 import { useState, type ReactNode } from "react";
 
 import { LogOut, Menu } from "lucide-react";
 import { Link, useNavigate } from "@tanstack/react-router";
 
-import { ConfirmAction } from "@/components/feedback/confirm-action";
+import { ConfirmAction } from "@/shared/ui/feedback/confirm-action";
 import { Navigation } from "@/components/shell/navigation";
 import {
   Sheet,

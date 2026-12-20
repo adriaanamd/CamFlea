@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ConfirmAction } from "@/components/feedback/confirm-action";
+import { ConfirmAction } from "@/shared/ui/feedback/confirm-action";
 import { Button } from "@/shared/ui/button";
 import { camfleaApi, resolvePhotoUrls, type Listing } from "@/lib/camflea-api";
 import type { ListingInput } from "@/lib/validation/listing";
 import { formatListingPrice } from "@/features/listings/format-listing-price";
-import { StatusPill } from "@/components/feedback/status-pill";
+import { StatusPill } from "@/shared/ui/feedback/status-pill";
 import { ListingForm } from "./listing-form";
 
 export function OwnedListings({

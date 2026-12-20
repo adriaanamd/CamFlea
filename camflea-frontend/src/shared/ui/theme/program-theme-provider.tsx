@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { getProgramTheme } from "@/lib/program-theme";
+import { getProgramTheme } from "@/shared/lib/program-theme";
 
 export function ProgramThemeProvider({ program }: { program?: string | null | undefined }) {
   const theme = getProgramTheme(program);
