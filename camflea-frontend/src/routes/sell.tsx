@@ -1,4 +1,4 @@
-import { SellPage } from "@/features/listings/sell-page";
+import { SellPage } from "@/pages/sell";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/sell")({

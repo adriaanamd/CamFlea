@@ -1,4 +1,4 @@
-import { ListingPage } from "@/features/listings/listing-page";
+import { ListingPage } from "@/pages/listing";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/listing/$listingId")({ component: ListingRoute });

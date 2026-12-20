@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { BrowseMarketplacePage } from "@/features/browse/catalog/browse-page";
+import { BrowseMarketplacePage } from "@/pages/browse";
 
 export const Route = createFileRoute("/browse")({
   head: () => ({

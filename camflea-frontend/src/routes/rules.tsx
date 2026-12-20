@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { LegalPage } from "@/features/legal/legal-page";
+import { LegalPage } from "@/pages/legal";
 
 export const Route = createFileRoute("/rules")({
   head: () => ({ meta: [{ title: "Rules and Regulations · CamFlea" }] }),
