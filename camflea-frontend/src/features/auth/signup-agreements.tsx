@@ -6,7 +6,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 
-import { agreements } from "@/features/legal/agreements";
+import { agreements } from "@/shared/config/agreements";
 
 export function SignupAgreements() {
   return (

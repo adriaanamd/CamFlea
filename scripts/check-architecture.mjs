@@ -27,7 +27,6 @@ export const LEGACY_CROSS_SLICE_EXCEPTIONS = new Set([
   "features/admin/listings/admin-item-management.tsx -> features/listings/format-listing-price.ts",
   "features/admin/listings/admin-listing-preview.tsx -> features/listings/format-listing-price.ts",
   "features/admin/transactions/admin-transactions.tsx -> features/listings/format-listing-price.ts",
-  "features/auth/signup-agreements.tsx -> features/legal/agreements.ts",
   "features/browse/catalog/browse-page.tsx -> features/listings/listing-card.tsx",
   "features/browse/landing/landing-hero.tsx -> features/listings/format-listing-price.ts",
   "features/browse/landing/landing-product-card.tsx -> features/listings/format-listing-price.ts",
