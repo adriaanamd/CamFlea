@@ -2,8 +2,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { AccountStatusProvider } from "@/entities/student/ui/account-status-context";
-import { ConversationList } from "@/features/messages/conversation-list";
-import { MessageThread } from "@/features/messages/message-thread";
+import { ConversationList } from "@/widgets/chat-panel";
+import { MessageThread } from "@/widgets/chat-panel";
 import { refreshOnMessageEvent } from "@/features/messages/realtime";
 
 describe("message thread", () => {

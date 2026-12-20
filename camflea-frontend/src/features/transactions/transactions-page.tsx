@@ -6,7 +6,7 @@ import { camfleaApi, type Transaction } from "@/lib/camflea-api";
 import { canTakeTransactionAction, type TransactionAction } from "@/lib/camflea-workflow";
 import { useState } from "react";
 import { toast } from "sonner";
-import { TransactionList } from "./transaction-list";
+import { TransactionList } from "@/widgets/transaction-dashboard";
 
 export function TransactionsPage() {
   const screen = useMarketplaceScreen();

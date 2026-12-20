@@ -7,7 +7,7 @@ import { camfleaApi, type Notification } from "@/lib/camflea-api";
 import { Bell } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { NotificationList, NotificationToolbar } from "./notification-list";
+import { NotificationList, NotificationToolbar } from "@/widgets/notification-panel";
 
 export function NotificationsPage() {
   const screen = useMarketplaceScreen();

@@ -5,8 +5,8 @@ import { Button } from "@/shared/ui/button";
 import { camfleaApi, currentUserId, subscribeToTables } from "@/lib/camflea-api";
 import type { Tables } from "@/integrations/supabase/types";
 import { listConversations, listThread, markThreadRead, sendMessage } from "./api";
-import { ConversationList, type Conversation } from "./conversation-list";
-import { MessageThread } from "./message-thread";
+import { ConversationList, type Conversation } from "@/widgets/chat-panel";
+import { MessageThread } from "@/widgets/chat-panel";
 import { refreshOnMessageEvent } from "./realtime";
 
 type Message = Tables<"marketplace_messages">;

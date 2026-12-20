@@ -12,7 +12,7 @@ import { TransactionMonitoring } from "@/features/admin/transactions/admin-trans
 import { AuthPage } from "@/features/auth/auth-page";
 import { BrowsePage } from "@/features/browse/catalog/browse-page";
 import { MediaUploader } from "@/features/listings/media-uploader";
-import { MessageThread } from "@/features/messages/message-thread";
+import { MessageThread } from "@/widgets/chat-panel";
 import { renderErrorPage } from "@/lib/error-page";
 import { routeTree } from "@/routeTree.gen";
 

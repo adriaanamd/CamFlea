@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   NotificationList,
   NotificationToolbar,
-} from "@/features/notifications/notification-list";
+} from "@/widgets/notification-panel";
 import type { Notification, Profile } from "@/lib/camflea-api";
 
 describe("notification toolbar", () => {

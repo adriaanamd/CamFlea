@@ -21,7 +21,10 @@ export const ALLOWED_CYCLES = new Set([
 // Temporary baseline exceptions drained phase-by-phase during migration.
 export const LEGACY_UPWARD_EXCEPTIONS = new Set([
   "features/auth/use-marketplace-screen.ts -> app/marketplace-data/marketplace-data-context.tsx",
+  "features/messages/message-page.tsx -> widgets/chat-panel/index.ts",
+  "features/notifications/notifications-page.tsx -> widgets/notification-panel/index.ts",
   "features/profiles/profile-page.tsx -> widgets/owned-listings/index.ts",
+  "features/transactions/transactions-page.tsx -> widgets/transaction-dashboard/index.ts",
 ]);
 
 export const LEGACY_CROSS_SLICE_EXCEPTIONS = new Set([

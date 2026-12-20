@@ -6,7 +6,7 @@ import {
   RouterContextProvider,
 } from "@tanstack/react-router";
 import { describe, expect, it, vi } from "vitest";
-import { TransactionList } from "@/features/transactions/transaction-list";
+import { TransactionList } from "@/widgets/transaction-dashboard";
 import type { Listing, Profile, Transaction } from "@/lib/camflea-api";
 import { routeTree } from "@/routeTree.gen";
 
