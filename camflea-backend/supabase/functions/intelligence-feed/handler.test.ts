@@ -52,7 +52,7 @@ function createMockHandler(options: {
     },
   };
   return createIntelligenceFeedHandler({
-    getAuthContext: async () => ({ db, user: options.user }) as never,
+    getAuthContext: () => Promise.resolve({ db, user: options.user }) as never,
   });
 }
 
