@@ -63,7 +63,7 @@ function createDeps(user: { id: string } | null = { id: senderId }) {
     uploadedPaths,
     removedPaths,
     handler: createMessagesSendHandler({
-      getAuthContext: async () => ({ db, user }) as never,
+      getAuthContext: () => Promise.resolve({ db, user }) as never,
     }),
   };
 }
