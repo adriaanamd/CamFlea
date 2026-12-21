@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "strict": true
+  },
+  "fmt": {
+    "lineWidth": 100,
+    "indentWidth": 2,
+    "semiColons": true,
+    "singleQuote": false
+  },
+  "lint": {
+    "rules": {
+      "tags": ["recommended"]
+    }
+  },
+  "tasks": {
+    "fmt:check": "deno fmt --check supabase/functions",
+    "lint": "deno lint supabase/functions",
+    "test": "deno test --allow-env --allow-read supabase/functions",
+    "check": "deno check supabase/functions/*/index.ts"
+  },
+  "exclude": ["supabase/migrations"]
+}
