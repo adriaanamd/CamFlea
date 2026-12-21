@@ -1,5 +1,4 @@
 import { ApiError } from "../../_shared/http.ts";
-import { sendMfaEmail } from "../../_shared/mfa-email.ts";
 import {
   type AuthContext,
   requireUser,
@@ -44,13 +43,13 @@ export async function getAuthSessionSnapshot(ctx: AuthContext) {
 }
 
 export type MfaChallengeOptions = {
-  sendEmail?: (to: string, code: string) => Promise<void>;
+  sendEmail: (to: string, code: string) => Promise<void>;
   createCode?: () => string;
 };
 
 export async function createEmailMfaChallenge(
   ctx: AuthContext,
-  options: MfaChallengeOptions = {},
+  options: MfaChallengeOptions,
 ) {
   const user = requireUserBeforeMfa(ctx);
   if (!user.email) throw new Error("The account has no email address.");
@@ -61,7 +60,7 @@ export async function createEmailMfaChallenge(
     throw new Error("Could not create an email verification challenge.");
   }
 
-  await (options.sendEmail ?? sendMfaEmail)(user.email, code);
+  await options.sendEmail(user.email, code);
   return {
     challengeId: challenge.challenge_id,
     expiresAt: challenge.expires_at,
