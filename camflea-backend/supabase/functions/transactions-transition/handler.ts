@@ -1,6 +1,7 @@
-import { type AuthContext, getAuthContext, requireUser, unwrap } from "../_shared/client.ts";
-import { createEndpoint } from "../_shared/endpoint.ts";
-import { optStr, parseJsonBody, str } from "../_shared/validation.ts";
+import { type AuthContext, getAuthContext } from "../_shared/security.ts";
+import { createEndpoint } from "../_shared/http.ts";
+import { parseJsonBody } from "../_shared/validation.ts";
+import { transitionTransaction } from "../_domains/transactions/service.ts";
 
 export type TransactionsTransitionDeps = {
   getAuthContext(req: Request): Promise<AuthContext>;
@@ -13,17 +14,7 @@ export function createTransactionsTransitionHandler(
 ) {
   return createEndpoint(["POST"], "transactions-transition", async (req) => {
     const ctx = await deps.getAuthContext(req);
-    requireUser(ctx);
     const body = await parseJsonBody(req);
-    const reason = optStr(body, "reason", 500);
-
-    unwrap(
-      await ctx.db.rpc("marketplace_transition_transaction", {
-        _transaction_id: str(body, "transactionId", 64),
-        _action: str(body, "action", 32),
-        ...(reason ? { _reason: reason } : {}),
-      }),
-    );
-    return { ok: true };
+    return await transitionTransaction(ctx, body);
   });
 }

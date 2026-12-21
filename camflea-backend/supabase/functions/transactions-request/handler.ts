@@ -1,6 +1,7 @@
-import { type AuthContext, getAuthContext, requireUser, unwrap } from "../_shared/client.ts";
-import { createEndpoint } from "../_shared/endpoint.ts";
-import { parseJsonBody, str } from "../_shared/validation.ts";
+import { type AuthContext, getAuthContext } from "../_shared/security.ts";
+import { createEndpoint } from "../_shared/http.ts";
+import { parseJsonBody } from "../_shared/validation.ts";
+import { requestPurchase } from "../_domains/transactions/service.ts";
 
 export type TransactionsRequestDeps = {
   getAuthContext(req: Request): Promise<AuthContext>;
@@ -13,14 +14,7 @@ export function createTransactionsRequestHandler(
 ) {
   return createEndpoint(["POST"], "transactions-request", async (req) => {
     const ctx = await deps.getAuthContext(req);
-    requireUser(ctx);
     const body = await parseJsonBody(req);
-
-    unwrap(
-      await ctx.db.rpc("marketplace_request_purchase", {
-        _transaction_id: str(body, "transactionId", 64),
-      }),
-    );
-    return { ok: true };
+    return await requestPurchase(ctx, body);
   });
 }
