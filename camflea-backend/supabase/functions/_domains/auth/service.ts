@@ -1,9 +1,5 @@
 import { ApiError } from "../../_shared/http.ts";
-import {
-  type AuthContext,
-  requireUser,
-  requireUserBeforeMfa,
-} from "../../_shared/security.ts";
+import { type AuthContext, requireUser, requireUserBeforeMfa } from "../../_shared/security.ts";
 import { type Body, str } from "../../_shared/validation.ts";
 import {
   createMfaChallengeRecord,

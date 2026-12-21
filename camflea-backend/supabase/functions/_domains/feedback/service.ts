@@ -6,7 +6,8 @@ export async function getSellerReviews(ctx: AuthContext, sellerId: string | null
   requireUser(ctx);
   if (!sellerId) throw new ApiError("Seller required");
   return {
-    reviews: (unwrap(await ctx.db.rpc("seller_reviews", { _seller_id: sellerId })) ?? []) as unknown[],
+    reviews:
+      (unwrap(await ctx.db.rpc("seller_reviews", { _seller_id: sellerId })) ?? []) as unknown[],
   };
 }
 

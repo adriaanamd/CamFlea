@@ -38,7 +38,10 @@ Deno.test("isSafeStoragePath rejects traversal, backslashes, and foreign prefixe
   assertEqual(isSafeStoragePath("user-1/a\\b.jpg", "user-1/"), false);
   assertEqual(isSafeStoragePath("user-1//photo.jpg", "user-1/"), false);
   assertEqual(isSafeStoragePath("user-2/photo.jpg", "user-1/"), false);
-  assertThrows(() => assertSafeStoragePath("user-1/../evil.jpg", "user-1/"), "Invalid storage path.");
+  assertThrows(
+    () => assertSafeStoragePath("user-1/../evil.jpg", "user-1/"),
+    "Invalid storage path.",
+  );
 });
 
 Deno.test("isUuid and requireUuid reject malformed UUIDs including 36 hyphens", () => {
@@ -51,7 +54,10 @@ Deno.test("isUuid and requireUuid reject malformed UUIDs including 36 hyphens", 
 Deno.test("parsePositiveFutureIsoDate rejects NaN and past timestamps", () => {
   const now = Date.parse("2026-12-21T00:00:00Z");
   assertEqual(parsePositiveFutureIsoDate("2026-12-22T00:00:00Z", now), "2026-12-22T00:00:00Z");
-  assertThrows(() => parsePositiveFutureIsoDate("not-a-date", now), "Invalid restriction expiration.");
+  assertThrows(
+    () => parsePositiveFutureIsoDate("not-a-date", now),
+    "Invalid restriction expiration.",
+  );
   assertThrows(
     () => parsePositiveFutureIsoDate("2026-12-20T00:00:00Z", now),
     "Restriction expiration must be in the future.",

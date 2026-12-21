@@ -7,7 +7,16 @@ on:
     paths:
       - "camflea-backend/supabase/functions/**"
       - "camflea-backend/supabase/config.toml"
+      - "camflea-backend/deno.json"
+      - "scripts/check-backend-architecture.mjs"
       - "scripts/deploy-functions.mjs"
+      - ".github/workflows/deploy-edge-functions.yml"
+  pull_request:
+    paths:
+      - "camflea-backend/supabase/functions/**"
+      - "camflea-backend/supabase/config.toml"
+      - "camflea-backend/deno.json"
+      - "scripts/check-backend-architecture.mjs"
       - ".github/workflows/deploy-edge-functions.yml"
   workflow_dispatch:
 
@@ -19,8 +28,41 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify:
+    name: Verify Backend Quality Gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Verify backend architecture boundaries
+        run: |
+          node --test scripts/check-backend-architecture.test.mjs
+          node scripts/check-backend-architecture.mjs
+
+      - name: Check formatting, lint, types, and tests
+        working-directory: camflea-backend
+        run: |
+          deno task fmt:check
+          deno task lint
+          deno task check
+          deno task test
+
   deploy:
     name: Deploy Edge Functions
+    needs: verify
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

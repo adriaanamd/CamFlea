@@ -51,9 +51,11 @@ export function computeDepartmentRelatedScore(
     ? Math.max(0, Math.min(1, rawListingScore))
     : 0;
   const peerCategoryScore = mapScore(signals.department_categories, listing.category);
-  const score = Math.min(1, keywordScore * 0.5 + peerListingScore * 0.35 + peerCategoryScore * 0.15);
-  const isRelated =
-    keywordScore >= KEYWORD_RELATED_THRESHOLD ||
+  const score = Math.min(
+    1,
+    keywordScore * 0.5 + peerListingScore * 0.35 + peerCategoryScore * 0.15,
+  );
+  const isRelated = keywordScore >= KEYWORD_RELATED_THRESHOLD ||
     peerListingScore >= DEPARTMENT_PEER_THRESHOLDS.listing ||
     peerCategoryScore >= DEPARTMENT_PEER_THRESHOLDS.category;
   return { score, keywordScore, peerListingScore, peerCategoryScore, isRelated };

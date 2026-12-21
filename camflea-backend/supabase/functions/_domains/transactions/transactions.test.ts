@@ -14,7 +14,10 @@ Deno.test("transactions service forwards guarded RPC calls and omits empty reaso
 
   assertEqual((await addListingToCart(ctx, { listingId: "l-1" })).ok, true);
   assertEqual((await requestPurchase(ctx, { transactionId: "t-1" })).ok, true);
-  assertEqual((await transitionTransaction(ctx, { transactionId: "t-1", action: "accept" })).ok, true);
+  assertEqual(
+    (await transitionTransaction(ctx, { transactionId: "t-1", action: "accept" })).ok,
+    true,
+  );
   assertEqual(
     (await transitionTransaction(ctx, {
       transactionId: "t-1",
@@ -27,7 +30,10 @@ Deno.test("transactions service forwards guarded RPC calls and omits empty reaso
   assertDeepEqual(calls, [
     { name: "marketplace_add_to_cart", args: { _listing_id: "l-1" } },
     { name: "marketplace_request_purchase", args: { _transaction_id: "t-1" } },
-    { name: "marketplace_transition_transaction", args: { _transaction_id: "t-1", _action: "accept" } },
+    {
+      name: "marketplace_transition_transaction",
+      args: { _transaction_id: "t-1", _action: "accept" },
+    },
     {
       name: "marketplace_transition_transaction",
       args: { _transaction_id: "t-1", _action: "cancel", _reason: "Changed mind" },

@@ -1,5 +1,14 @@
-import { assertDeepEqual, assertEqual, assertThrowsAsync, assertTrue } from "../../_testing/assertions.ts";
-import { createMockAuthContext, createQueryChain, TEST_JPEG_BYTES } from "../../_testing/mock-db.ts";
+import {
+  assertDeepEqual,
+  assertEqual,
+  assertThrowsAsync,
+  assertTrue,
+} from "../../_testing/assertions.ts";
+import {
+  createMockAuthContext,
+  createQueryChain,
+  TEST_JPEG_BYTES,
+} from "../../_testing/mock-db.ts";
 import { getPublicStudentProfile, lookupProfileNames, updateOwnProfile } from "./service.ts";
 
 const userId = "00000000-0000-4000-8000-000000000001";
@@ -61,6 +70,9 @@ Deno.test("updateOwnProfile uploads avatar and logs cleanup error on DB failure"
     "update failed",
   );
   assertEqual(removed.length, 1);
-  assertTrue(removed[0]![0]!.startsWith(`${userId}/avatar/`), "Avatar must stay under user prefix.");
+  assertTrue(
+    removed[0]![0]!.startsWith(`${userId}/avatar/`),
+    "Avatar must stay under user prefix.",
+  );
   assertEqual(logs.length, 1);
 });

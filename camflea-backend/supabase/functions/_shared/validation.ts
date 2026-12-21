@@ -53,9 +53,7 @@ export function strList(body: Body, key: string, maxItems = 100): string[] {
 }
 
 export function num(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0
-    ? value
-    : null;
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
 }
 
 export function uuidField(body: Body, key: string): string {

@@ -39,9 +39,7 @@ export async function detectImageExtension(file: File): Promise<ImageExtension |
       : null;
   }
   if (file.type === "image/png") {
-    return bytes.length >= 8 && PNG_MAGIC.every((byte, idx) => bytes[idx] === byte)
-      ? "png"
-      : null;
+    return bytes.length >= 8 && PNG_MAGIC.every((byte, idx) => bytes[idx] === byte) ? "png" : null;
   }
   if (file.type === "image/webp") {
     const decoder = new TextDecoder();

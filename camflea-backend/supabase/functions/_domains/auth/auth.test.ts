@@ -29,7 +29,10 @@ Deno.test("getAuthSessionSnapshot reports roleCheckFailed when role RPC errors",
   const db = {
     from: (table: string) =>
       table === "student_profiles"
-        ? createQueryChain({ data: { first_name: "Ana", profile_image: null, program: "BSCS" }, error: null })
+        ? createQueryChain({
+          data: { first_name: "Ana", profile_image: null, program: "BSCS" },
+          error: null,
+        })
         : createQueryChain({ data: null, error: null, count: 3 }),
     rpc: (name: string) =>
       name === "has_role"

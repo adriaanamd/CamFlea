@@ -24,7 +24,9 @@ export function createReportsSubmitHandler(deps: ReportsSubmitDeps = defaultDeps
       ? Object.fromEntries([...form.entries()].filter(([key]) => key !== "files"))
       : await parseJsonBody(req);
     const files = form
-      ? form.getAll("files").filter((value): value is File => value instanceof File && value.size > 0)
+      ? form.getAll("files").filter((value): value is File =>
+        value instanceof File && value.size > 0
+      )
       : [];
     return await submitReport(ctx, body, files);
   });

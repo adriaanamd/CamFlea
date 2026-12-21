@@ -41,8 +41,8 @@ export async function fetchBootstrapData(db: SupabaseClient, authedUserId: strin
     .order("created_at", { ascending: false })
     .limit(BOOTSTRAP_LIMITS.listings);
 
-  const [listingsRes, transactionsRes, notificationsRes, messagesRes, feedbackRes] =
-    await Promise.all([
+  const [listingsRes, transactionsRes, notificationsRes, messagesRes, feedbackRes] = await Promise
+    .all([
       listingsQuery,
       authedUserId
         ? db

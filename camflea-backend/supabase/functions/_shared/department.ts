@@ -23,16 +23,18 @@ export function resolveDepartment(program: string | null | undefined): Departmen
   if (prefixCode) return prefixCode.toLowerCase() as DepartmentCode;
 
   if (
-    /COMPUTER SCIENCE|INFORMATION TECHNOLOGY|INFORMATION SYSTEMS|ENTERTAINMENT AND MULTIMEDIA COMPUTING|\b(BSCS|BSIT|BSIS|BSEMC)\b/.test(
-      value,
-    )
+    /COMPUTER SCIENCE|INFORMATION TECHNOLOGY|INFORMATION SYSTEMS|ENTERTAINMENT AND MULTIMEDIA COMPUTING|\b(BSCS|BSIT|BSIS|BSEMC)\b/
+      .test(
+        value,
+      )
   ) {
     return "ccs";
   }
   if (
-    /ACCOUNTANCY|BUSINESS ADMINISTRATION|CUSTOMS ADMINISTRATION|ACCOUNTING INFORMATION SYSTEM|\b(BSA|BSBA|BSCA|BSAIS)\b/.test(
-      value,
-    )
+    /ACCOUNTANCY|BUSINESS ADMINISTRATION|CUSTOMS ADMINISTRATION|ACCOUNTING INFORMATION SYSTEM|\b(BSA|BSBA|BSCA|BSAIS)\b/
+      .test(
+        value,
+      )
   ) {
     return "cba";
   }
@@ -43,9 +45,10 @@ export function resolveDepartment(program: string | null | undefined): Departmen
     return "chtm";
   }
   if (
-    /COMMUNICATION|EDUCATION|PHYSICAL EDUCATION|TEACHER CERTIFICATE|\b(BEED|BSED|BPED|BACOMM|ABCOMM|TCP)\b/.test(
-      value,
-    )
+    /COMMUNICATION|EDUCATION|PHYSICAL EDUCATION|TEACHER CERTIFICATE|\b(BEED|BSED|BPED|BACOMM|ABCOMM|TCP)\b/
+      .test(
+        value,
+      )
   ) {
     return "ceas";
   }

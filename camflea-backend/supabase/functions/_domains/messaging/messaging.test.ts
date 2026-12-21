@@ -1,6 +1,15 @@
-import { assertDeepEqual, assertEqual, assertThrowsAsync, assertTrue } from "../../_testing/assertions.ts";
+import {
+  assertDeepEqual,
+  assertEqual,
+  assertThrowsAsync,
+  assertTrue,
+} from "../../_testing/assertions.ts";
 import { createMockAuthContext, createQueryChain, TEST_PNG_BYTES } from "../../_testing/mock-db.ts";
-import { listMessagesWithSignedUrls, markThreadRead, sendMessageWithAttachments } from "./service.ts";
+import {
+  listMessagesWithSignedUrls,
+  markThreadRead,
+  sendMessageWithAttachments,
+} from "./service.ts";
 
 const senderId = "00000000-0000-4000-8000-000000000001";
 const peerId = "00000000-0000-4000-8000-000000000002";
@@ -56,7 +65,13 @@ Deno.test("sendMessageWithAttachments rejects invalid WebP bytes shorter than 12
     rpc: () => {
       throw new Error("Should not call RPC");
     },
-    storage: { from: () => ({ upload: () => { throw new Error("Should not upload"); } }) },
+    storage: {
+      from: () => ({
+        upload: () => {
+          throw new Error("Should not upload");
+        },
+      }),
+    },
   };
   await assertThrowsAsync(
     () =>
@@ -79,13 +94,15 @@ Deno.test("listMessagesWithSignedUrls validates participant UUID and logs signin
       }),
     storage: {
       from: () => ({
-        createSignedUrls: () =>
-          Promise.resolve({ data: null, error: { message: "sign error" } }),
+        createSignedUrls: () => Promise.resolve({ data: null, error: { message: "sign error" } }),
       }),
     },
   };
   const ctx = createMockAuthContext(db, { user: { id: senderId } });
-  await assertThrowsAsync(() => listMessagesWithSignedUrls(ctx, "bad-uuid"), "Invalid participant.");
+  await assertThrowsAsync(
+    () => listMessagesWithSignedUrls(ctx, "bad-uuid"),
+    "Invalid participant.",
+  );
 
   const messages = await listMessagesWithSignedUrls(ctx, peerId, {
     logSink: (line) => logs.push(line),

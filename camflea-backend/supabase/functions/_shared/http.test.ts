@@ -7,7 +7,10 @@ Deno.test("jsonResponse and errorResponse apply CORS and security headers", asyn
   assertEqual(res.headers.get("Content-Type"), "application/json");
   assertEqual(res.headers.get("Cache-Control"), "no-store");
   assertEqual(res.headers.get("X-Content-Type-Options"), "nosniff");
-  assertEqual(res.headers.get("Access-Control-Allow-Origin"), corsHeaders["Access-Control-Allow-Origin"]);
+  assertEqual(
+    res.headers.get("Access-Control-Allow-Origin"),
+    corsHeaders["Access-Control-Allow-Origin"],
+  );
 
   const errRes = errorResponse("Bad input.", 422);
   assertEqual(errRes.status, 422);

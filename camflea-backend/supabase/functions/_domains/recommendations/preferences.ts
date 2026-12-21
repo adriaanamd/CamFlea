@@ -8,7 +8,9 @@ export const PREFERENCE_THRESHOLDS = {
   collaborative: 0.35,
 } as const;
 
-export function viewerCategoryShares(interactions: readonly FeedInteraction[]): Map<string, number> {
+export function viewerCategoryShares(
+  interactions: readonly FeedInteraction[],
+): Map<string, number> {
   const weights = new Map<string, number>();
   let total = 0;
   for (const interaction of interactions) {

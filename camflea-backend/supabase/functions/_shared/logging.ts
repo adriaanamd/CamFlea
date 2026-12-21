@@ -35,7 +35,10 @@ export function serializeError(error: unknown): SerializedError {
   if (typeof error === "string") {
     return { name: "Error", message: error };
   }
-  if (error && typeof error === "object" && typeof (error as { message?: unknown }).message === "string") {
+  if (
+    error && typeof error === "object" &&
+    typeof (error as { message?: unknown }).message === "string"
+  ) {
     return { name: "Error", message: (error as { message: string }).message };
   }
   return { name: "Error", message: "Unknown error" };

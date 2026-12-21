@@ -19,8 +19,14 @@ Deno.test("extractBearerToken strictly requires Bearer scheme", () => {
 });
 
 Deno.test("validateSupabaseEnv fails loudly when env vars are missing", () => {
-  assertThrows(() => validateSupabaseEnv(undefined, "anon"), "Supabase environment is not configured.");
-  assertThrows(() => validateSupabaseEnv("https://example.supabase.co", ""), "Supabase environment is not configured.");
+  assertThrows(
+    () => validateSupabaseEnv(undefined, "anon"),
+    "Supabase environment is not configured.",
+  );
+  assertThrows(
+    () => validateSupabaseEnv("https://example.supabase.co", ""),
+    "Supabase environment is not configured.",
+  );
   const env = validateSupabaseEnv("https://example.supabase.co", "anon-key");
   assertEqual(env.supabaseUrl, "https://example.supabase.co");
   assertEqual(env.supabaseAnonKey, "anon-key");
@@ -32,15 +38,16 @@ Deno.test("getAuthContext treats non-Bearer Authorization as anonymous", async (
     headers: { Authorization: "Basic dXNlcjpwYXNz" },
   });
   const ctx = await getAuthContext(req, {
-    createClient: () => ({
-      auth: {
-        getUser: () => {
-          getUserCalled = true;
-          return Promise.resolve({ data: { user: null } });
+    createClient: () =>
+      ({
+        auth: {
+          getUser: () => {
+            getUserCalled = true;
+            return Promise.resolve({ data: { user: null } });
+          },
         },
-      },
-      rpc: () => Promise.resolve({ data: null, error: null }),
-    }) as never,
+        rpc: () => Promise.resolve({ data: null, error: null }),
+      }) as never,
   });
   assertEqual(ctx.user, null);
   assertEqual(getUserCalled, false);
@@ -53,12 +60,13 @@ Deno.test("getAuthContext fails closed with 500 when MFA status RPC errors", asy
   await assertThrowsAsync(
     () =>
       getAuthContext(req, {
-        createClient: () => ({
-          auth: {
-            getUser: () => Promise.resolve({ data: { user: { id: "u1" } } }),
-          },
-          rpc: () => Promise.resolve({ data: null, error: { message: "rpc down" } }),
-        }) as never,
+        createClient: () =>
+          ({
+            auth: {
+              getUser: () => Promise.resolve({ data: { user: { id: "u1" } } }),
+            },
+            rpc: () => Promise.resolve({ data: null, error: { message: "rpc down" } }),
+          }) as never,
       }),
     "Unable to verify account security.",
   );

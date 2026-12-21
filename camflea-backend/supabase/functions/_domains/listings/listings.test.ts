@@ -1,7 +1,17 @@
-import { assertDeepEqual, assertEqual, assertThrows, assertThrowsAsync } from "../../_testing/assertions.ts";
+import {
+  assertDeepEqual,
+  assertEqual,
+  assertThrows,
+  assertThrowsAsync,
+} from "../../_testing/assertions.ts";
 import { createMockAuthContext, createQueryChain } from "../../_testing/mock-db.ts";
 import { buildCreateListingRow, buildManageListingChanges } from "./validation.ts";
-import { createListing, getListingOrTitles, manageOwnedListing, toggleListingWatch } from "./service.ts";
+import {
+  createListing,
+  getListingOrTitles,
+  manageOwnedListing,
+  toggleListingWatch,
+} from "./service.ts";
 
 const sellerId = "00000000-0000-4000-8000-000000000001";
 const listingId = "00000000-0000-4000-8000-000000000002";

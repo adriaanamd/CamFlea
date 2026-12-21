@@ -50,9 +50,7 @@ export async function signMessageAttachments(
   for (let i = 0; i < paths.length; i += 100) chunks.push(paths.slice(i, i + 100));
 
   const signed = await Promise.all(
-    chunks.map((chunk) =>
-      db.storage.from(MESSAGE_PHOTOS_BUCKET).createSignedUrls(chunk, 3600)
-    ),
+    chunks.map((chunk) => db.storage.from(MESSAGE_PHOTOS_BUCKET).createSignedUrls(chunk, 3600)),
   );
   for (const { data, error } of signed) {
     if (error) {

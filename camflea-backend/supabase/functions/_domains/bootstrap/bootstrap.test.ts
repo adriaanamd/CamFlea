@@ -64,7 +64,9 @@ Deno.test("loadMarketplaceBootstrap maps reviewed flag and caps listing/transact
       return chain;
     },
   };
-  const payload = await loadMarketplaceBootstrap(createMockAuthContext(db, { user: { id: userId } }));
+  const payload = await loadMarketplaceBootstrap(
+    createMockAuthContext(db, { user: { id: userId } }),
+  );
   assertEqual(payload.userId, userId);
   assertEqual(
     (payload.transactions[0] as { reviewed?: boolean }).reviewed,

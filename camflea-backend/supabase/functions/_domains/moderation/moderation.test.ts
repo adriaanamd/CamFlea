@@ -1,5 +1,9 @@
 import { assertEqual, assertThrowsAsync } from "../../_testing/assertions.ts";
-import { createMockAuthContext, createQueryChain, TEST_JPEG_BYTES } from "../../_testing/mock-db.ts";
+import {
+  createMockAuthContext,
+  createQueryChain,
+  TEST_JPEG_BYTES,
+} from "../../_testing/mock-db.ts";
 import {
   getAdminWorkspaceData,
   getReportEvidenceUrls,
@@ -85,7 +89,9 @@ Deno.test("getAdminWorkspaceData enforces admin role and returns all four collec
         : Promise.resolve({ data: [{ user_id: userId }], error: null }),
     from: () => createQueryChain({ data: [{ id: "1" }], error: null }),
   };
-  const workspace = await getAdminWorkspaceData(createMockAuthContext(db, { user: { id: userId } }));
+  const workspace = await getAdminWorkspaceData(
+    createMockAuthContext(db, { user: { id: userId } }),
+  );
   assertEqual(workspace.users.length, 1);
   assertEqual(workspace.listings.length, 1);
 });

@@ -24,11 +24,28 @@ function makeListing(overrides: Partial<FeedListing> & { id: string }): FeedList
 
 Deno.test("rankFeed preserves strict 6-tier personalized ordering and deterministic ties", () => {
   const listings: FeedListing[] = [
-    makeListing({ id: "t5", title: "Tent", category: "Sports", seller_id: "chtm", is_pinned: true }),
+    makeListing({
+      id: "t5",
+      title: "Tent",
+      category: "Sports",
+      seller_id: "chtm",
+      is_pinned: true,
+    }),
     makeListing({ id: "t4", title: "Mug", category: "Crafts", seller_id: "cahs" }),
-    makeListing({ id: "t3", title: "Arduino Kit", description: "Microcontroller", category: "Tech", seller_id: "cba" }),
+    makeListing({
+      id: "t3",
+      title: "Arduino Kit",
+      description: "Microcontroller",
+      category: "Tech",
+      seller_id: "cba",
+    }),
     makeListing({ id: "t2", title: "Belt", category: "Clothes", seller_id: "ccs" }),
-    makeListing({ id: "t1", title: "Python Algorithms Notes", category: "Crafts", seller_id: "cba" }),
+    makeListing({
+      id: "t1",
+      title: "Python Algorithms Notes",
+      category: "Crafts",
+      seller_id: "cba",
+    }),
     makeListing({ id: "t0", title: "Crochet Keychain", category: "Crafts", seller_id: "ccs" }),
     makeListing({ id: "own", title: "My Item", seller_id: "viewer" }),
   ];
@@ -55,11 +72,20 @@ Deno.test("rankFeed falls back to hybrid ordering for anonymous callers and brea
   const listings: FeedListing[] = [
     makeListing({ id: "b", seller_id: "ccs", created_at: "2026-12-19T00:00:00Z" }),
     makeListing({ id: "a", seller_id: "ccs", created_at: "2026-12-19T00:00:00Z" }),
-    makeListing({ id: "popular", category: "Books", seller_id: "cba", created_at: "2026-12-20T00:00:00Z" }),
+    makeListing({
+      id: "popular",
+      category: "Books",
+      seller_id: "cba",
+      created_at: "2026-12-20T00:00:00Z",
+    }),
   ];
   const ranked = rankFeed(
     listings,
-    { viewer_department: "ccs", seller_departments: { ccs: "ccs", cba: "cba" }, community: { books: 1 } },
+    {
+      viewer_department: "ccs",
+      seller_departments: { ccs: "ccs", cba: "cba" },
+      community: { books: 1 },
+    },
     null,
     { now: NOW },
   );

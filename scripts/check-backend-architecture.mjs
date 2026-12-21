@@ -8,19 +8,10 @@ const THIN_ENTRYPOINT_MAX_LINES = 10;
 const PURE_DOMAIN_FILE_PATTERN =
   /(?:^|\/)(?:scoring|tiers|preferences|department-relevance|rank-feed|validation|rules|guide|types)\.ts$/;
 
-// Baseline violations drained phase-by-phase during backend refactoring.
-export const LEGACY_CROSS_FUNCTION_EXCEPTIONS = new Set([
-  "listings-list/handler.ts -> intelligence-feed/handler.ts",
-]);
+// Baseline violations drained to zero during Phase 2 backend refactoring.
+export const LEGACY_CROSS_FUNCTION_EXCEPTIONS = new Set([]);
 
-export const LEGACY_THICK_ENTRYPOINT_EXCEPTIONS = new Set([
-  "feedback/index.ts",
-  "help-answer/index.ts",
-  "listings-manage/index.ts",
-  "messages-list/index.ts",
-  "messages-mark-read/index.ts",
-  "profiles-update/index.ts",
-]);
+export const LEGACY_THICK_ENTRYPOINT_EXCEPTIONS = new Set([]);
 
 function stripComments(source) {
   return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
