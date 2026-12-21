@@ -6,9 +6,7 @@ const viewer = { id: "00000000-0000-4000-8000-000000000002" };
 function assertEqual(actual: unknown, expected: unknown) {
   if (actual !== expected) {
     throw new Error(
-      `Expected ${JSON.stringify(expected)}, received ${
-        JSON.stringify(actual)
-      }.`,
+      `Expected ${JSON.stringify(expected)}, received ${JSON.stringify(actual)}.`,
     );
   }
 }
@@ -74,7 +72,7 @@ function createDeps({
   return {
     calls,
     handler: createProfilesPublicGetHandler({
-      getAuthContext: async () => ({ db, user }) as never,
+      getAuthContext: () => Promise.resolve({ db, user }) as never,
     }),
   };
 }

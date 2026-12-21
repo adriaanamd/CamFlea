@@ -6,9 +6,7 @@ const recipientId = "00000000-0000-4000-8000-000000000002";
 function assertEqual(actual: unknown, expected: unknown) {
   if (actual !== expected) {
     throw new Error(
-      `Expected ${JSON.stringify(expected)}, received ${
-        JSON.stringify(actual)
-      }.`,
+      `Expected ${JSON.stringify(expected)}, received ${JSON.stringify(actual)}.`,
     );
   }
 }
@@ -63,7 +61,7 @@ function createDeps(user: { id: string } | null = { id: senderId }) {
     uploadedPaths,
     removedPaths,
     handler: createMessagesSendHandler({
-      getAuthContext: async () => ({ db, user }) as never,
+      getAuthContext: () => Promise.resolve({ db, user }) as never,
     }),
   };
 }
@@ -120,10 +118,12 @@ Deno.test("messages-send accepts multiple signed image attachments through the g
   form.append("photos", new File([png], "one.png", { type: "image/png" }));
   form.append("photos", new File([png], "two.png", { type: "image/png" }));
 
-  const response = await handler(new Request("https://camflea.test/messages-send", {
-    method: "POST",
-    body: form,
-  }));
+  const response = await handler(
+    new Request("https://camflea.test/messages-send", {
+      method: "POST",
+      body: form,
+    }),
+  );
 
   assertEqual(response.status, 200);
   assertEqual(uploadedPaths.length, 2);

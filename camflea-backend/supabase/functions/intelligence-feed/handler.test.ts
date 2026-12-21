@@ -52,7 +52,7 @@ function createMockHandler(options: {
     },
   };
   return createIntelligenceFeedHandler({
-    getAuthContext: async () => ({ db, user: options.user }) as never,
+    getAuthContext: () => Promise.resolve({ db, user: options.user }) as never,
   });
 }
 
@@ -99,7 +99,13 @@ Deno.test("intelligence-feed ranks browse listings by department and exposes sel
       interactions: [],
     },
     profiles: [
-      { user_id: ccsSellerId, first_name: "Ana", last_name: "Dev", school: "Main", program: "BSCS" },
+      {
+        user_id: ccsSellerId,
+        first_name: "Ana",
+        last_name: "Dev",
+        school: "Main",
+        program: "BSCS",
+      },
       { user_id: cbaSellerId, first_name: "Ben", last_name: "Biz", school: "Main", program: "BSA" },
     ],
   });

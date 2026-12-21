@@ -1,6 +1,7 @@
-import { type AuthContext, getAuthContext, requireUser, unwrap } from "../_shared/client.ts";
-import { createEndpoint } from "../_shared/endpoint.ts";
-import { parseJsonBody, str } from "../_shared/validation.ts";
+import { type AuthContext, getAuthContext } from "../_shared/security.ts";
+import { createEndpoint } from "../_shared/http.ts";
+import { parseJsonBody } from "../_shared/validation.ts";
+import { addListingToCart } from "../_domains/transactions/service.ts";
 
 export type TransactionsCartAddDeps = {
   getAuthContext(req: Request): Promise<AuthContext>;
@@ -13,14 +14,7 @@ export function createTransactionsCartAddHandler(
 ) {
   return createEndpoint(["POST"], "transactions-cart-add", async (req) => {
     const ctx = await deps.getAuthContext(req);
-    requireUser(ctx);
     const body = await parseJsonBody(req);
-
-    unwrap(
-      await ctx.db.rpc("marketplace_add_to_cart", {
-        _listing_id: str(body, "listingId", 64),
-      }),
-    );
-    return { ok: true };
+    return await addListingToCart(ctx, body);
   });
 }

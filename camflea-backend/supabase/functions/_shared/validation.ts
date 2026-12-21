@@ -1,25 +1,22 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { ApiError, unwrap } from "./client.ts";
+import { requireUuid } from "./media.ts";
+import { PROFILE_PROJECTION } from "./projections.ts";
 
-export const LISTING_BUCKET = "camflea-listings";
+export {
+  LISTING_BUCKET,
+  LISTING_PROJECTION,
+  MESSAGE_PHOTOS_BUCKET,
+  MESSAGE_PROJECTION,
+  NOTIFICATION_PROJECTION,
+  PROFILE_PROJECTION,
+  PUBLIC_PROFILE_PROJECTION,
+  REPORT_PHOTO_BUCKET,
+  REPORT_PROJECTION,
+  TRANSACTION_PROJECTION,
+} from "./projections.ts";
 
-export const PROFILE_PROJECTION =
-  "user_id,first_name,last_name,school,program,year_level,profile_image,bio,is_banned,created_at,updated_at";
-
-export const LISTING_PROJECTION =
-  "id,title,description,category,condition,meeting_place,price_type,price,price_min,price_max,photos,seller_id,status,is_pinned,is_verified,created_at,updated_at";
-
-export const TRANSACTION_PROJECTION =
-  "id,buyer_id,seller_id,listing_id,status,cancellation_reason,listing_title_snapshot,price_type_snapshot,price_snapshot,price_min_snapshot,price_max_snapshot,created_at,updated_at";
-
-export const NOTIFICATION_PROJECTION =
-  "id,recipient_id,sender_id,listing_id,kind,content,is_read,created_at,updated_at";
-
-export const MESSAGE_PROJECTION =
-  "id,listing_id,sender_id,recipient_id,body,attachments,is_read,created_at,updated_at";
-
-export const REPORT_PROJECTION =
-  "id,reporter_id,listing_id,reported_user_id,reason,details,attachments,status,created_at,updated_at";
+export { isUuid, parsePositiveFutureIsoDate, requireUuid, UUID_PATTERN } from "./media.ts";
 
 export type Body = Record<string, unknown>;
 
@@ -56,9 +53,24 @@ export function strList(body: Body, key: string, maxItems = 100): string[] {
 }
 
 export function num(value: unknown): number | null {
-  return typeof value === "number" && Number.isFinite(value) && value >= 0
-    ? value
-    : null;
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+export function uuidField(body: Body, key: string): string {
+  return requireUuid(str(body, key, 64), key);
+}
+
+export function boolField(body: Body, key: string): boolean {
+  if (typeof body[key] !== "boolean") throw new ApiError(`Invalid ${key}.`);
+  return body[key] as boolean;
+}
+
+export function parseCsvIds(raw: string | null, maxItems = 100): string[] {
+  return (raw ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean)
+    .slice(0, maxItems);
 }
 
 export async function profilesByIds<T = Record<string, unknown>>(

@@ -1,6 +1,7 @@
-import { type AuthContext, getAuthContext, requireUser, unwrap } from "../_shared/client.ts";
-import { createEndpoint } from "../_shared/endpoint.ts";
-import { parseJsonBody, str } from "../_shared/validation.ts";
+import { type AuthContext, getAuthContext } from "../_shared/security.ts";
+import { createEndpoint } from "../_shared/http.ts";
+import { parseJsonBody } from "../_shared/validation.ts";
+import { markNotificationsRead } from "../_domains/notifications/service.ts";
 
 export type NotificationsReadDeps = {
   getAuthContext(req: Request): Promise<AuthContext>;
@@ -13,18 +14,7 @@ export function createNotificationsReadHandler(
 ) {
   return createEndpoint(["POST"], "notifications-read", async (req) => {
     const ctx = await deps.getAuthContext(req);
-    requireUser(ctx);
     const body = await parseJsonBody(req);
-
-    if (body["all"] === true) {
-      unwrap(await ctx.db.rpc("marketplace_mark_all_notifications_read"));
-    } else {
-      unwrap(
-        await ctx.db.rpc("marketplace_mark_notification_read", {
-          _notification_id: str(body, "id", 64),
-        }),
-      );
-    }
-    return { ok: true };
+    return await markNotificationsRead(ctx, body);
   });
 }
