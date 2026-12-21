@@ -62,7 +62,7 @@ function createDeps(user: { id: string } | null = { id: reporterId }) {
     uploads,
     removed,
     handler: createReportsSubmitHandler({
-      getAuthContext: async () => ({ db, user }) as never,
+      getAuthContext: () => Promise.resolve({ db, user }) as never,
     }),
   };
 }

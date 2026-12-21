@@ -64,7 +64,7 @@ function createHandler(staff: boolean) {
     },
   };
   return createReportEvidenceHandler({
-    getAuthContext: async () => ({ db, user: { id: staffId } }) as never,
+    getAuthContext: () => Promise.resolve({ db, user: { id: staffId } }) as never,
   });
 }
 
