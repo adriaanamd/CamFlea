@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { ApiError, unwrap } from "./client.ts";
+import { requireUuid } from "./media.ts";
 import { PROFILE_PROJECTION } from "./projections.ts";
 
 export {
@@ -58,14 +59,7 @@ export function num(value: unknown): number | null {
 }
 
 export function uuidField(body: Body, key: string): string {
-  const value = str(body, key, 64);
-  if (
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-      .test(value)
-  ) {
-    throw new ApiError(`Invalid ${key}.`);
-  }
-  return value;
+  return requireUuid(str(body, key, 64), key);
 }
 
 export function boolField(body: Body, key: string): boolean {
