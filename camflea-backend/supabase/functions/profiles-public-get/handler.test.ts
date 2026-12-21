@@ -74,7 +74,7 @@ function createDeps({
   return {
     calls,
     handler: createProfilesPublicGetHandler({
-      getAuthContext: async () => ({ db, user }) as never,
+      getAuthContext: () => Promise.resolve({ db, user }) as never,
     }),
   };
 }
